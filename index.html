@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XINZUI.LABS</title>
+<meta name="description" content="XINZUI.LABS">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#141a2e;--muted:#5a6478;--line:#e1e7f0;--soft:#eef2f7;--blue:#1565c0;--blue2:#0b6bff;--green:#1fa855}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fff;-webkit-tap-highlight-color:transparent}
+a,button{cursor:pointer}
+a:focus-visible,input:focus-visible{outline:3px solid #93a7d9;outline-offset:3px}
+.wrap{width:min(920px,100%);margin:0 auto;padding:28px 18px 34px}
+header{text-align:center;padding:18px 0 8px}
+header img{width:min(620px,100%);height:auto;display:block;margin:0 auto}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.search{margin:26px auto 18px;max-width:560px}
+.search label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.search input{width:100%;height:52px;border:1px solid var(--line);border-radius:14px;background:var(--soft);padding:0 16px;font-size:16px;color:var(--ink)}
+.search input::placeholder{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.card{border:1px solid var(--line);border-radius:20px;padding:22px;text-decoration:none;color:inherit;background:#fff;transition:border-color .15s,transform .15s}
+.card:hover{border-color:#b9c6e8;transform:translateY(-2px)}
+.card:active{transform:translateY(0)}
+.top{display:flex;align-items:center;gap:16px}
+.logo{width:76px;height:76px;border-radius:18px;object-fit:cover;border:1px solid var(--line);background:#fff;flex:0 0 auto}
+.name{font-size:22px;font-weight:800;letter-spacing:.02em;line-height:1.15}
+.domain{color:var(--muted);font-size:14px;margin-top:5px;overflow-wrap:anywhere}
+.status{display:inline-flex;align-items:center;gap:7px;margin-top:10px;font-size:12px;font-weight:800;letter-spacing:.08em;color:#14632b}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--green)}
+.open{margin-top:20px;height:48px;border-radius:12px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;letter-spacing:.06em}
+.soon{border-style:dashed;color:var(--muted)}
+.soon .logo{display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:var(--blue);background:var(--soft)}
+.soon .open{background:var(--soft);color:var(--muted)}
+.empty{display:none;text-align:center;color:var(--muted);padding:28px 0}
+footer{text-align:center;color:var(--muted);font-size:13px;line-height:1.7;margin-top:34px}
+footer b{color:var(--ink)}
+@media(max-width:640px){.wrap{padding:18px 14px 28px}.grid{grid-template-columns:1fr}.card{padding:18px}.logo{width:68px;height:68px}.name{font-size:20px}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header>
+<img src="assets/logo.webp" width="1515" height="324" alt="XINZUI.LABS 2026" fetchpriority="high">
+<h1>XINZUI.LABS</h1>
+</header>
+
+<div class="search">
+<label for="q">Cari aplikasi</label>
+<input id="q" type="search" placeholder="Cari aplikasi" autocomplete="off">
+</div>
+
+<section class="grid" id="grid" aria-label="Aplikasi">
+<a class="card" href="https://data.weare.web.id/oh" data-name="check oh cek oh data item">
+  <div class="top">
+    <img class="logo" src="assets/check-oh.webp" width="256" height="256" alt="Logo CHECK OH">
+    <div>
+      <div class="name">CHECK OH</div>
+      <div class="domain">data.weare.web.id/oh</div>
+      <div class="status"><span class="dot"></span>LIVE</div>
+    </div>
+  </div>
+  <div class="open">BUKA</div>
+</a>
+
+<a class="card" href="https://clerek.web.id" data-name="clerk 0rp clerek clerk 1000">
+  <div class="top">
+    <img class="logo" src="assets/clerk.webp" width="256" height="256" alt="Logo CLERK 0 RP">
+    <div>
+      <div class="name">CLERK 0 RP</div>
+      <div class="domain">clerek.web.id</div>
+      <div class="status"><span class="dot"></span>LIVE</div>
+    </div>
+  </div>
+  <div class="open">BUKA</div>
+</a>
+
+<div class="card soon" data-name="coming soon">
+  <div class="top">
+    <div class="logo" aria-hidden="true">+</div>
+    <div>
+      <div class="name">COMING SOON</div>
+      <div class="domain">xinzui.labs</div>
+    </div>
+  </div>
+  <div class="open">SEGERA</div>
+</div>
+</section>
+<div class="empty" id="empty">Tidak ditemukan.</div>
+
+<footer>
+powered by<br>
+<b>xinzui.labs - sumatera</b><br>
+Copyright©2026 XINZUI.LABS
+</footer>
+</main>
+<script>
+const q=document.getElementById('q'),cards=[...document.querySelectorAll('.card')],empty=document.getElementById('empty');
+q.addEventListener('input',()=>{
+  const v=q.value.trim().toLowerCase();let shown=0;
+  cards.forEach(c=>{const ok=!v||c.dataset.name.includes(v);c.style.display=ok?'':'none';if(ok)shown++});
+  empty.style.display=shown?'none':'block';
+});
+</script>
+</body>
+</html>
