@@ -1,7 +1,11 @@
-// XINZUI.LABS GitHub Pages: frontend static, API tetap Worker.
+// XINZUI.LABS frontend static GitHub Pages + Vercel, API tetap Worker.
+// Vercel: API lewat rewrite same-origin /xinzui-labs/api/* -> Worker,
+// cookie sesi jadi first-party (cross-site cookie diblokir browser HP,
+// login Vercel gagal). Pages: tetap fetch cross-origin ke Worker.
 (function () {
   var BASE = '/xinzui-labs';
-  var API = 'https://portal.weare.web.id';
+  var VERCEL = location.hostname.endsWith('.vercel.app');
+  var API = VERCEL ? BASE : 'https://portal.weare.web.id';
   window.__XZ_BASE = BASE;
   window.__XZ_API = API;
   function pathApi(p) {
@@ -11,11 +15,19 @@
   function urlApi(v) {
     try {
       var u = new URL(v, location.href);
-      if ((u.origin === location.origin || u.origin === API) && pathApi(u.pathname)) {
-        return API + u.pathname + u.search + u.hash;
+      var p = u.pathname;
+      if (p.indexOf(BASE + '/') === 0) p = p.slice(BASE.length);
+      if ((u.origin === location.origin ||
+           u.origin === 'https://portal.weare.web.id') && pathApi(p)) {
+        return API + p + u.search + u.hash;
       }
     } catch (e) {}
     return null;
+  }
+  function headerClient(headers) {
+    headers.set('X-Portal-Client', VERCEL ? 'vercel' : 'github-pages');
+    if (VERCEL) headers.set('X-Portal-Proxy', '1');
+    return headers;
   }
   var fetchAsli = window.fetch.bind(window);
   window.fetch = function (input, init) {
@@ -28,7 +40,7 @@
       tujuan = urlApi(input.url);
       if (tujuan) {
         var headers0 = new Headers(input.headers);
-        headers0.set('X-Portal-Client', location.hostname.endsWith('.vercel.app') ? 'vercel' : 'github-pages');
+        headerClient(headers0);
         input = new Request(tujuan, {
           method: input.method, headers: headers0,
           body: ['GET', 'HEAD'].includes(input.method) ? undefined : input.body,
@@ -41,7 +53,7 @@
     }
     if (tujuan) {
       var headers = new Headers(init.headers || {});
-      headers.set('X-Portal-Client', location.hostname.endsWith('.vercel.app') ? 'vercel' : 'github-pages');
+      headerClient(headers);
       init = Object.assign({}, init, {
         headers: headers, credentials: 'include', mode: 'cors'
       });
