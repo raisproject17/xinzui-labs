@@ -19,6 +19,8 @@
       if (p.indexOf(BASE + '/') === 0) p = p.slice(BASE.length);
       if ((u.origin === location.origin ||
            u.origin === 'https://portal.weare.web.id') && pathApi(p)) {
+        // Vercel trailingSlash:true me-308 API tanpa slash akhir.
+        if (VERCEL && p.slice(-1) !== '/') p += '/';
         return API + p + u.search + u.hash;
       }
     } catch (e) {}
