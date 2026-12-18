@@ -5,7 +5,7 @@
 (function () {
   var BASE = '/xinzui-labs';
   var VERCEL = location.hostname.endsWith('.vercel.app');
-  var API = VERCEL ? BASE : 'https://portal.weare.web.id';
+  var API = VERCEL ? '/api' : 'https://portal.weare.web.id';
   window.__XZ_BASE = BASE;
   window.__XZ_API = API;
   function pathApi(p) {
@@ -21,6 +21,8 @@
            u.origin === 'https://portal.weare.web.id') && pathApi(p)) {
         // Vercel trailingSlash:true me-308 API tanpa slash akhir.
         if (VERCEL && p.slice(-1) !== '/') p += '/';
+        // Function proxy /api/[...slug]: /api + path API Worker.
+        if (VERCEL) return '/api' + p + u.search + u.hash;
         return API + p + u.search + u.hash;
       }
     } catch (e) {}

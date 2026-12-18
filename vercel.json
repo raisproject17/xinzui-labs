@@ -19,22 +19,6 @@
   ],
   "rewrites": [
     {
-      "source": "/xinzui-labs/api/:path*",
-      "destination": "https://portal.weare.web.id/api/:path*"
-    },
-    {
-      "source": "/xinzui-labs/app/:app/api/:path*",
-      "destination": "https://portal.weare.web.id/app/:app/api/:path*"
-    },
-    {
-      "source": "/xinzui-labs/oh/api/:path*",
-      "destination": "https://portal.weare.web.id/oh/api/:path*"
-    },
-    {
-      "source": "/api/:path*",
-      "destination": "https://portal.weare.web.id/api/:path*"
-    },
-    {
       "source": "/xinzui-labs/",
       "destination": "/index.html"
     },
