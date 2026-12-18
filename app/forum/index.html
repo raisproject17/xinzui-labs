@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="id"><head>
+<script src="/xinzui-labs/assets/pages-api.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FORUM DISKUSI — XINZUI.LABS</title><meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/png" href="/xinzui-labs/assets/favicon.png">
+<link rel="manifest" href="/xinzui-labs/manifest.webmanifest">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#141a2e;background:#efeae2}
+.wrap{width:min(760px,100%);margin:0 auto;padding:16px 12px calc(150px + env(safe-area-inset-bottom,0px))}
+header{display:flex;gap:12px;align-items:center;background:#075e54;color:#fff;border-radius:18px;padding:14px 16px}
+header img{width:52px;height:52px;border-radius:14px;background:#fff}
+header h1{font-size:20px;margin:0}
+.log{display:flex;flex-direction:column;gap:8px;padding:16px 2px}
+.bubble{max-width:84%;align-self:flex-start;background:#fff;border-radius:12px;border-top-left-radius:2px;padding:9px 11px;white-space:pre-line;overflow-wrap:anywhere;box-shadow:0 1px 2px rgba(20,26,46,.14);font-size:15px}
+.bubble a.chat-link,.fbubble a.chat-link,.wa-bubble a.chat-link,.gelembung a.chat-link{color:#0277bd;text-decoration:underline;overflow-wrap:anywhere;word-break:break-word}
+.bubble.saya{align-self:flex-end;background:#d9fdd3;border-radius:12px;border-top-right-radius:2px}
+.bubble .label{display:block;font-size:12px;font-weight:900;color:#128c4a;margin-bottom:3px}
+.bubble.saya .label{color:#075e54}
+.bubble img{max-width:300px;width:100%;border-radius:10px;margin-top:6px;display:block}
+.bubble .filechip{display:flex;gap:8px;align-items:center;background:rgba(20,26,46,.06);border-radius:10px;padding:10px;margin-top:6px;color:#141a2e;text-decoration:none;font-weight:700;overflow-wrap:anywhere}
+.bubble .meta{display:block;text-align:right;font-size:11px;color:#667781;margin-top:4px}
+.bubble.admin{align-self:flex-start;background:#e7f0fd}
+.bubble.admin .label{color:#1565c0}
+.quote{background:rgba(20,26,46,.06);border-left:4px solid #25d366;border-radius:8px;padding:7px 9px;margin-bottom:7px;font-size:13px}
+.quote b{display:block;color:#075e54;font-size:12px}
+.quote span{display:block;color:#3b4a54;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reply-bar{display:flex;gap:10px;align-items:center;background:#fff;padding:9px 12px;border-top:1px solid #e1e7f0}
+.reply-bar[hidden]{display:none}.reply-bar .grow{flex:1;min-width:0}
+.reply-bar button{background:#eef2f7;color:#141a2e;border:0;border-radius:50%;width:44px;height:44px;cursor:pointer}
+.bubble-menu-btn{float:right;background:transparent;border:0;color:#667781;min-height:24px;padding:0 2px;font-size:16px;line-height:1;cursor:pointer}
+.ctx-menu{position:fixed;z-index:99996;background:#fff;border:1px solid #e1e7f0;border-radius:16px;box-shadow:0 18px 48px rgba(20,26,46,.3);padding:8px;min-width:200px}
+.ctx-menu[hidden]{display:none}.ctx-menu button{display:block;width:100%;text-align:left;background:#fff;color:#141a2e;border:0;padding:12px;border-radius:10px;min-height:44px;cursor:pointer}
+.pinned{margin:14px 0 2px;background:#fff8e1;border:1px solid #f2d492;border-left:5px solid #f0b429;border-radius:14px;padding:12px 14px;box-shadow:0 1px 3px rgba(20,26,46,.12)}
+.pinned .pin-head{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:900;color:#8a6100;letter-spacing:.04em}
+.pinned .pin-head span{flex:1}
+.pinned .pin-head button{border:0;background:rgba(20,26,46,.06);border-radius:50%;width:36px;height:36px;font-size:17px;cursor:pointer;color:#5a6478}
+.pinned .pin-body{white-space:pre-line;overflow-wrap:anywhere;font-size:15px;line-height:1.5;margin-top:8px}
+.pinned.collapsed .pin-body{display:none}
+.pinned.collapsed{cursor:pointer}
+.kosong{text-align:center;color:#667781;font-size:14px;padding:40px 0}
+.msg{display:none;border-radius:12px;padding:12px 14px;margin:10px 0;font-weight:700;white-space:pre-line}
+.msg.ok{display:block;background:#e7f6ec;color:#14632b}.msg.err{display:block;background:#fdecec;color:#b00020}
+.compose-wrap{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:45;background:#f0f2f5;border-top:1px solid #e1e7f0}
+.compose-inner{width:min(760px,100%);margin:0 auto}
+.preview{display:flex;gap:10px;align-items:center;background:#fff;padding:10px 12px}
+.preview[hidden]{display:none}
+.preview img{width:52px;height:52px;object-fit:cover;border-radius:10px}
+.preview .nama{flex:1;font-size:13px;font-weight:700;overflow-wrap:anywhere}
+.preview button{background:#eef2f7;color:#b00020;border:0;border-radius:50%;width:52px;height:52px;font-size:20px;cursor:pointer}
+.compose{display:flex;gap:8px;align-items:flex-end;padding:10px}
+.compose textarea{flex:1;background:#fff;border:0;border-radius:24px;min-height:52px;max-height:120px;padding:14px 16px;resize:none;font-size:16px;font-family:inherit;color:#141a2e}
+.ikon{flex:0 0 auto;width:52px;height:52px;border-radius:50%;padding:0;border:0;display:flex;align-items:center;justify-content:center;background:#fff;color:#54656f;cursor:pointer}
+.ikon.kirim{background:#25d366;color:#fff}
+.ikon svg{width:24px;height:24px}
+#forumMsg{margin:0;border-radius:0}
+.bottombar{position:fixed;z-index:50;background:rgba(255,255,255,.58);backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);border:1px solid rgba(255,255,255,.72);border-radius:20px;left:14px;right:14px;bottom:calc(8px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:4px;box-shadow:0 10px 28px rgba(16,55,110,.16);contain:layout paint}
+.bb-btn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:48px;padding:4px 2px;background:transparent;color:#8a94a6;border:0;border-radius:16px;font-size:10.5px;font-weight:700;text-decoration:none;font-family:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.bb-btn svg{width:21px;height:21px;flex:0 0 auto}
+.bb-btn.aktif{color:#fff;background:linear-gradient(135deg,rgba(20,99,255,.92),rgba(0,166,255,.88))}
+.sheet{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:60;background:#fff;border:1px solid #e1e7f0;border-radius:18px;padding:16px;box-shadow:0 18px 48px rgba(20,26,46,.28)}
+.sheet[hidden]{display:none}
+.sheet h2{margin:0 0 6px;font-size:18px}.sheet .muted{color:#5a6478;font-size:14px}
+.sheet button{margin-top:12px;border:0;border-radius:12px;background:#eef2f7;color:#141a2e;font-weight:800;padding:0 22px;min-height:48px;cursor:pointer;width:100%}
+</style></head><body>
+<main class="wrap">
+<header><img src="/xinzui-labs/assets/icon-192.png" alt="Logo XINZUI.LABS"><div style="flex:1"><div style="font-size:12px;font-weight:900">PORTAL XINZUI.LABS 2026 V1.00</div><h1>FORUM DISKUSI</h1></div><button type="button" id="btnNotifForum" hidden style="border:0;border-radius:12px;background:#25d366;color:#fff;font-weight:800;padding:0 16px;min-height:48px;cursor:pointer">NOTIF</button></header>
+<div class="msg" id="forumMsgTop"></div>
+<section class="pinned" id="forumPinned" aria-label="Pesan pinned forum">
+<div class="pin-head"><span>📌 PINNED</span><button type="button" id="btnPinnedTutup" aria-label="Tutup pinned">×</button></div>
+<div class="pin-body" id="forumPinnedBody">hii selamat datang di forum diskusi.
+semua data kalian disini di samarkann untuk privasi. kalian bebas berdiskusi dengan sehat
+
+berdiskusi hanya untuk menanyakan hal fitur,laporan error, tambhakan fitur dll.
+
+tidak untuk
+❌ Porn (chat, diskusi)
+❌ Rasis ,Sara
+❌ Politik
+
+
+best regard
+
+xinzui.labs - Sumatera</div>
+</section>
+<div class="log" id="forumLog"><div class="kosong">Memuat…</div></div>
+</main>
+
+<div class="sheet" id="menuSheet" hidden>
+<h2>FORUM DISKUSI</h2>
+<div class="muted">Diskusi member</div>
+<button type="button" id="btnSheetCctv">AKSES CCTV · COMING SOON</button>
+<button type="button" onclick="location.href='/xinzui-labs/app/music-mp3/'">MUSIC MP3</button>
+<button type="button" id="btnSheetTutup">TUTUP</button>
+</div>
+
+<div class="compose-wrap"><div class="compose-inner">
+<div class="msg" id="forumMsg"></div>
+<div class="reply-bar" id="forumReplyBar" hidden><div class="grow"><div class="quote" style="margin:0"><b id="forumReplyNama">Member</b><span id="forumReplyPesan"></span></div></div><button type="button" id="btnForumReplyBatal" aria-label="Batal balas">&times;</button></div>
+<div class="preview" id="forumPreview" hidden>
+<img id="forumPreviewImg" alt="Preview file" hidden>
+<div class="nama" id="forumPreviewNama"></div>
+<button type="button" id="btnForumHapusFile" aria-label="Hapus file">&times;</button>
+</div>
+<div class="compose">
+<button type="button" class="ikon" id="btnForumLampiran" aria-label="Lampirkan file">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.4 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
+<input id="forumGambar" type="file" accept="image/*,application/pdf,text/plain,.pdf,.txt" aria-label="File forum" hidden>
+<textarea id="forumText" placeholder="Pesan" aria-label="Pesan" rows="1"></textarea>
+<button type="button" class="ikon kirim" id="btnForumKirim" aria-label="Kirim pesan">
+<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21.85 12 3.4 3.6l-.01 6.53L14 12 3.39 13.87z"/></svg></button>
+</div>
+</div></div>
+
+<nav class="bottombar" aria-label="Navigasi aplikasi">
+<button type="button" class="bb-btn" id="navMenu">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+<span>Menu</span></button>
+<a class="bb-btn" href="/xinzui-labs/#chat">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/></svg>
+<span>Live Chat</span></a>
+<a class="bb-btn aktif" href="/xinzui-labs/app/forum/" aria-current="page">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+<span>Forum</span></a>
+<a class="bb-btn" href="/xinzui-labs/#beranda">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10.5 9-7.5 9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
+<span>Beranda</span></a>
+</nav>
+<div class="ctx-menu" id="ctxMenuForum" hidden role="menu"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const linkify=s=>{const t=String(s??'');const re=/(https?:\/\/[^\s<>"']+)/gi;let out='',last=0,m;
+ while((m=re.exec(t))){let url=m[1],tail='';
+  while(/[.,;:!?]$/.test(url)){tail=url.slice(-1)+tail;url=url.slice(0,-1)}
+  while(/[\)\]}]$/.test(url)){const tutup=url.slice(-1),buka={')':'(',']':'[','}':'{'}[tutup];
+   if(url.split(buka).length-1>=url.split(tutup).length-1)break;
+   tail=tutup+tail;url=url.slice(0,-1)}
+  out+=esc(t.slice(last,m.index))+'<a class="chat-link" href="'+esc(url)+
+   '" target="_blank" rel="noopener noreferrer">'+esc(url)+'</a>'+esc(tail);
+  last=m.index+m[1].length}
+ return out+esc(t.slice(last))};
+const FORUM_MAX=700*1024;
+let forumFile=null,clientIdBaru=null,forumSeq=0,forumList=[],forumBalas=null;
+async function api(path,opts={}){const r=await fetch(path,{headers:{'Content-Type':'application/json'},...opts});
+ const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.pesan||d.error||'Gagal');return d}
+function waktu(v){const d=new Date(v);if(isNaN(d))return '';
+ const jam=d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+ return d.toDateString()===new Date().toDateString()?jam:
+  d.toLocaleDateString('id-ID',{day:'numeric',month:'short'})+' '+jam}
+const fileCache={};
+async function muatFileForum(id,el){
+ if(fileCache[id]){pasangFile(el,fileCache[id]);return}
+ try{const d=await api('/api/portal/forum/file?id='+encodeURIComponent(id));
+  fileCache[id]=d;pasangFile(el,d);
+ }catch(e){el.textContent='File tidak tersedia'}
+}
+function pasangFile(el,d){
+ const tipe=d.tipeFile||'';
+ if(tipe.startsWith('image/')||String(d.gambar||'').startsWith('data:image/'))
+  el.innerHTML='<a href="'+esc(d.gambar)+'" target="_blank" rel="noopener"><img src="'+esc(d.gambar)+'" alt="Gambar forum"></a>';
+ else el.innerHTML='<a class="filechip" href="'+esc(d.gambar)+'" download="'+esc(d.namaFile||'file')+'">\u{1F4C4} '+esc(d.namaFile||'File')+'</a>';
+}
+function renderForum(list,paksaScroll){
+ const log=$('forumLog');
+ const dekatBawah=document.documentElement.scrollHeight-window.scrollY-window.innerHeight<220;
+ if(!list||!list.length){log.innerHTML='<div class="kosong">Belum ada pesan</div>';return}
+ log.innerHTML=list.map((c,idx)=>{
+  let isi='<button type="button" class="bubble-menu-btn" data-ctx-forum-member="'+idx+'" aria-label="Menu pesan">⋯</button>'+
+   '<span class="label">'+esc(c.label||'Member')+'</span>';
+  if(c.balas)isi+='<div class="quote"><b>'+esc(c.balas.label||'Member')+'</b><span>'+linkify(c.balas.pesan||'')+'</span></div>';
+  if(c.pesan)isi+=linkify(c.pesan);
+  if(c.adaFile)isi+='<span data-forum-file="'+esc(c.id)+'">Memuat file…</span>';
+  const meta=waktu(c.dibuat);
+  return '<div class="bubble'+(c.saya?' saya':c.admin?' admin':'')+'" data-ctx-forum-row="'+idx+'">'+isi+
+   (meta?'<span class="meta">'+esc(meta)+'</span>':'')+'</div>';
+ }).join('');
+ log.querySelectorAll('[data-forum-file]').forEach(el=>muatFileForum(el.dataset.forumFile,el));
+ if(paksaScroll||dekatBawah)window.scrollTo(0,document.documentElement.scrollHeight);
+}
+async function loadForum(paksaScroll){
+ const seq=++forumSeq;
+ const d=await api('/api/portal/forum');
+ if(seq!==forumSeq)return d;
+ forumList=d.forum||[];
+ renderForum(forumList,paksaScroll);
+ // Buka Forum = sudah dibaca, badge unread portal dibersihkan.
+ try{const x=new XMLHttpRequest();x.open('POST','/api/portal/forum/read');
+  x.setRequestHeader('Content-Type','application/json');x.send('{}');}catch(e){}
+ if(d.diblokir){const m=$('forumMsgTop');
+  m.textContent='Akun diblokir dari forum';m.className='msg err';
+  $('btnForumKirim').disabled=true;}
+ return d;
+}
+function fileDataUrl(file){return new Promise((res,rej)=>{const img=new Image();
+ const url=URL.createObjectURL(file);
+ img.onload=()=>{const max=900;const sc=Math.min(1,max/Math.max(img.width,img.height));
+ const c=document.createElement('canvas');c.width=Math.round(img.width*sc);
+ c.height=Math.round(img.height*sc);
+ c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+ URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',0.82))};
+ img.onerror=rej;img.src=url})}
+function fileKeDataUrl(f){return new Promise((res,rej)=>{const r=new FileReader();
+ r.onload=()=>res(r.result);r.onerror=()=>rej(new Error('File tidak terbaca'));r.readAsDataURL(f)})}
+function hapusForumFile(){forumFile=null;$('forumGambar').value='';
+ $('forumPreview').hidden=true;$('forumPreviewImg').hidden=true;$('forumPreviewNama').textContent=''}
+$('btnForumHapusFile').onclick=hapusForumFile;
+$('btnForumLampiran').onclick=()=>$('forumGambar').click();
+$('forumGambar').onchange=async()=>{
+ const f=$('forumGambar').files[0];const m=$('forumMsg');m.className='msg';
+ if(!f)return;
+ try{
+  const tipe=f.type||(/\.pdf$/i.test(f.name)?'application/pdf':/\.txt$/i.test(f.name)?'text/plain':'');
+  if(!(tipe.startsWith('image/')||tipe==='application/pdf'||tipe==='text/plain'))
+   throw new Error('File hanya gambar, PDF, atau teks');
+  const dataUrl=tipe.startsWith('image/')?await fileDataUrl(f):await fileKeDataUrl(f);
+  if(dataUrl.length>FORUM_MAX)throw new Error('File terlalu besar, maks 700KB');
+  forumFile={dataUrl,nama:f.name,tipe};
+  $('forumPreviewNama').textContent=f.name+' ('+Math.max(1,Math.round(dataUrl.length/1024))+'KB)';
+  const img=$('forumPreviewImg');
+  if(tipe.startsWith('image/')){img.src=dataUrl;img.hidden=false}else img.hidden=true;
+  $('forumPreview').hidden=false;
+ }catch(e){hapusForumFile();m.textContent=e.message;m.className='msg err'}
+};
+// Enter di textarea = baris baru (perilaku bawaan), kirim hanya lewat tombol kirim.
+$('forumText').addEventListener('input',e=>{const t=e.target;
+ t.style.height='auto';t.style.height=Math.min(120,t.scrollHeight)+'px'});
+$('btnForumKirim').onclick=async()=>{
+ const m=$('forumMsg');m.className='msg';
+ const pesan=$('forumText').value.trim();
+ try{
+  if(!pesan&&!forumFile)throw new Error('Tulis pesan atau lampirkan file');
+  if(!clientIdBaru)clientIdBaru=[...crypto.getRandomValues(new Uint8Array(16))]
+   .map(b=>b.toString(16).padStart(2,'0')).join('');
+  const d=await api('/api/portal/forum',{method:'POST',body:JSON.stringify({
+   pesan,clientId:clientIdBaru,balasId:forumBalas?forumBalas.id:null,
+   gambar:forumFile?forumFile.dataUrl:'',
+   nama_file:forumFile?forumFile.nama:'',tipe_file:forumFile?forumFile.tipe:''})});
+  clientIdBaru=null;setForumBalas(null);
+  $('forumText').value='';$('forumText').style.height='auto';hapusForumFile();
+  if(d.pesanForum){
+   forumSeq++;
+   if(!forumList.some(x=>String(x.id)===String(d.pesanForum.id)&&x.id!=null))
+    forumList=[...forumList,d.pesanForum];
+   renderForum(forumList,true);
+  }
+  await loadForum(true);
+ }catch(e){m.textContent=e.message;m.className='msg err'}
+};
+
+function setForumBalas(c){
+ forumBalas=c?{id:c.id,label:c.label||'Member',
+  pesan:c.pesan||(c.adaFile?'📎 File':'')}:null;
+ $('forumReplyBar').hidden=!forumBalas;
+ if(forumBalas){$('forumReplyNama').textContent=forumBalas.label;
+  $('forumReplyPesan').textContent=forumBalas.pesan;$('forumText').focus()}
+}
+$('btnForumReplyBatal').onclick=()=>setForumBalas(null);
+(function(){
+ const menu=$('ctxMenuForum');let aksi=[];
+ function tutup(){menu.hidden=true}
+ function buka(x,y,c){
+  if(!c)return;
+  aksi=[{label:'↩ Balas',fn:()=>setForumBalas(c)},
+   {label:'⧉ Salin',fn:()=>{if(navigator.clipboard)
+     navigator.clipboard.writeText(c.pesan||'').catch(()=>{})}}];
+  menu.innerHTML=aksi.map((a,i)=>'<button type="button" data-ctx-forum-aksi="'+i+'">'+
+   esc(a.label)+'</button>').join('');
+  menu.hidden=false;
+  menu.style.left=Math.min(x,window.innerWidth-220)+'px';
+  menu.style.top=Math.min(y,window.innerHeight-140)+'px';
+  menu.querySelectorAll('[data-ctx-forum-aksi]').forEach(b=>b.onclick=()=>{
+   tutup();aksi[Number(b.dataset.ctxForumAksi)].fn()});
+ }
+ let timer=null,tx=0,ty=0;
+ document.addEventListener('pointerdown',e=>{
+  const el=e.target.closest&&e.target.closest('[data-ctx-forum-row]');
+  if(!el||e.target.closest('button,a,input,textarea'))return;
+  tx=e.clientX;ty=e.clientY;clearTimeout(timer);
+  const c=forumList[Number(el.dataset.ctxForumRow)];
+  timer=setTimeout(()=>buka(tx,ty,c),550);
+ },{passive:true});
+ ['pointerup','pointercancel','pointermove'].forEach(n=>
+  document.addEventListener(n,()=>clearTimeout(timer),{passive:true}));
+ document.addEventListener('contextmenu',e=>{
+  const el=e.target.closest&&e.target.closest('[data-ctx-forum-row]');
+  if(!el||e.target.closest('a'))return;e.preventDefault();
+  buka(e.clientX,e.clientY,forumList[Number(el.dataset.ctxForumRow)]);
+ },true);
+ document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-ctx-forum-member]');
+  if(b){e.stopPropagation();const r=b.getBoundingClientRect();
+   buka(r.left-170,r.bottom+4,forumList[Number(b.dataset.ctxForumMember)]);return}
+  if(!e.target.closest||!e.target.closest('#ctxMenuForum'))tutup();
+ });
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')tutup()});
+})();
+// Pinned welcome: pertama buka tampil penuh; sesudah ditutup jadi bar kecil di atas, ketuk untuk baca lagi.
+(function(){
+ const pin=$('forumPinned');if(!pin)return;
+ const KEY='xinzui_forum_welcome_v1';
+ let dibaca=false;try{dibaca=localStorage.getItem(KEY)==='1'}catch(e){}
+ if(dibaca)pin.classList.add('collapsed');
+ $('btnPinnedTutup').onclick=e=>{e.stopPropagation();pin.classList.add('collapsed');
+  try{localStorage.setItem(KEY,'1')}catch(err){}};
+ pin.onclick=()=>{if(pin.classList.contains('collapsed'))pin.classList.remove('collapsed')};
+})();
+(function(){
+ const b=$('btnNotifForum');
+ const segar=()=>{b.hidden=!('Notification' in window)||
+  Notification.permission!=='default'};
+ b.onclick=async()=>{try{await Notification.requestPermission()}catch(e){}segar()};
+ segar();
+})();
+$('navMenu').onclick=()=>{$('menuSheet').hidden=!$('menuSheet').hidden};
+$('btnSheetTutup').onclick=()=>$('menuSheet').hidden=true;
+$('btnSheetCctv').onclick=()=>popupCard({judul:'AKSES CCTV',teks:'COMING SOON'});
+// PWA hanya portal: cegah prompt install per aplikasi.
+window.addEventListener('beforeinstallprompt',e=>e.preventDefault());
+loadForum(true).catch(e=>{
+ if(/Login|Belum aktif|tidak dapat mengakses/i.test(e.message)){location.href='/xinzui-labs/';return}
+ const m=$('forumMsgTop');m.textContent=e.message;m.className='msg err';
+});
+setInterval(()=>{if(!document.hidden)loadForum(false).catch(e=>{
+ if(/Login|Belum aktif|tidak dapat mengakses/i.test(e.message)){location.href='/xinzui-labs/';return}
+ const m=$('forumMsgTop');m.textContent=e.message;m.className='msg err';
+})},10000);
+</script>
+<script src="/xinzui-labs/assets/process.js"></script></body></html>

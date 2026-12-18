@@ -1,0 +1,241 @@
+<!doctype html><html lang="id"><head>
+<script src="/xinzui-labs/assets/pages-api.js"></script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MUSIC MP3 | XINZUI.LABS</title><meta name="theme-color" content="#0f0f0f">
+<link rel="icon" href="/xinzui-labs/assets/music-mp3.svg"><style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f0f0f;color:#fff;padding-bottom:calc(210px + env(safe-area-inset-bottom,0px))}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(15,15,15,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.08);padding:12px 16px;display:flex;align-items:center;gap:12px}
+.topbar img{width:42px;height:42px;border-radius:12px}.topbar h1{font-size:19px;margin:0;letter-spacing:.3px}
+.topbar .toko{font-size:12px;color:#aaa;font-weight:700}.topbar .portal-brand{font-size:11px;font-weight:900;letter-spacing:.02em;color:#ff4e45}
+.wrap{width:min(980px,100%);margin:0 auto;padding:16px 12px}
+.cari{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 6px 6px 18px;transition:border-color .2s,background .2s}
+.cari:focus-within{border-color:rgba(255,255,255,.45);background:rgba(255,255,255,.14)}
+.cari svg{width:22px;height:22px;flex:none;color:#ccc}
+.cari input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font-size:16px;min-height:44px}
+.cari input::placeholder{color:#999}
+.cari button{flex:none;border:0;border-radius:999px;background:#fff;color:#0f0f0f;font-weight:800;font-size:15px;padding:0 22px;min-height:44px;cursor:pointer;transition:transform .15s}
+.cari button:active{transform:scale(.96)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:9px 16px;font-weight:700;font-size:14px;cursor:pointer;transition:background .2s,transform .15s}
+.chip:active{transform:scale(.96)}.chip:hover{background:rgba(255,255,255,.18)}
+.msg{min-height:22px;font-weight:700;margin:12px 2px;color:#aaa}.msg.err{color:#ff6b61}
+.lagu{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:transparent;color:#fff;border:0;border-radius:16px;padding:10px;margin-bottom:4px;cursor:pointer;font-family:inherit;transition:background .2s;animation:masuk .35s ease both}
+.lagu:hover{background:rgba(255,255,255,.07)}
+.lagu:active{background:rgba(255,255,255,.12)}
+@keyframes masuk{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.lagu .cover{position:relative;flex:none}
+.lagu img{width:76px;height:76px;object-fit:cover;border-radius:12px;background:#222;display:block}
+.lagu .info{flex:1;min-width:0}
+.lagu b{display:block;font-size:15px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.lagu small{color:#aaa;font-weight:600;font-size:13px}
+.lagu .dur{color:#aaa;font-weight:700;font-size:13px;flex:none}
+.lagu.aktif{background:rgba(255,255,255,.1)}
+.lagu.aktif b{color:#ff4e45}
+.eq{position:absolute;inset:0;display:none;align-items:flex-end;justify-content:center;gap:3px;padding-bottom:10px;background:rgba(0,0,0,.45);border-radius:12px}
+.lagu.aktif .eq{display:flex}
+.eq i{width:4px;background:#fff;border-radius:2px;animation:eq .7s ease-in-out infinite alternate}
+.eq i:nth-child(1){height:12px}.eq i:nth-child(2){height:20px;animation-delay:.15s}
+.eq i:nth-child(3){height:9px;animation-delay:.3s}.eq i:nth-child(4){height:16px;animation-delay:.45s}
+.eq.jeda i{animation-play-state:paused;height:6px}
+@keyframes eq{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+.skeleton{display:flex;gap:14px;align-items:center;padding:10px}
+.skeleton .sk-img{width:76px;height:76px;border-radius:12px;background:rgba(255,255,255,.09);flex:none}
+.skeleton .sk-line{height:14px;border-radius:7px;background:rgba(255,255,255,.09);margin-bottom:8px}
+.skeleton .sk-line.pendek{width:45%}
+.skeleton div{flex:1}
+.skeleton *{animation:pulse 1.1s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:.45}to{opacity:1}}
+#playerBar{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:9998;background:rgba(33,33,33,.92);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.12);border-radius:20px;box-shadow:0 18px 44px rgba(0,0,0,.55);padding:12px 14px;max-width:1076px;margin:0 auto;animation:naik .35s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes naik{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.now{display:flex;gap:12px;align-items:center}
+.now img{width:54px;height:54px;border-radius:10px;object-fit:cover;background:#222;flex:none}
+.now .meta{flex:1;min-width:0}
+.now .judul{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now .artis{color:#aaa;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kontrol{display:flex;gap:6px;align-items:center;justify-content:center;margin-top:8px}
+.kontrol button{border:0;background:transparent;color:#fff;width:48px;height:48px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s,transform .15s}
+.kontrol button:hover{background:rgba(255,255,255,.12)}
+.kontrol button:active{transform:scale(.92)}
+.kontrol button svg{width:26px;height:26px}
+.kontrol #btnPlay{background:#fff;color:#0f0f0f;width:56px;height:56px}
+.kontrol #btnPlay svg{width:30px;height:30px}
+.kontrol button.on{color:#ff4e45}
+.progres{display:flex;gap:10px;align-items:center;margin-top:4px}
+.progres span{font-size:12px;color:#aaa;font-weight:700;min-width:36px;text-align:center;font-variant-numeric:tabular-nums}
+#progress{flex:1;accent-color:#ff0000;height:28px;cursor:pointer}
+.volume{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:2px;color:#aaa}
+.volume svg{width:20px;height:20px}
+#volume{width:130px;accent-color:#fff;cursor:pointer}
+@media(max-width:430px){.topbar h1{font-size:16px}.lagu img{width:64px;height:64px}.volume{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#portalBar{position:fixed;left:14px;right:14px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:9999;display:flex;gap:3px;background:rgba(33,33,33,.66);backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);border:1px solid rgba(255,255,255,.16);border-radius:20px;box-shadow:0 10px 28px rgba(0,0,0,.42);padding:4px;contain:layout paint;max-width:1076px;margin:0 auto}
+#portalBar a,#portalBar button,#portalBar .pb-app{flex:1 1 0;min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-align:center;text-decoration:none;font:700 12px system-ui,sans-serif;color:#aaa;padding:4px 2px;border:0;border-radius:16px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:transparent;white-space:nowrap;cursor:pointer}
+#portalBar .pb-ico{font-size:19px;line-height:1}#portalBar .pb-lbl{font-size:10px;line-height:1.15;white-space:normal;text-align:center}
+#portalBar .pb-app{background:#fff;color:#0f0f0f}
+#sheetBackdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9997}
+#sheet{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:9998;background:#212121;border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:14px;box-shadow:0 18px 48px rgba(0,0,0,.6);max-width:1076px;margin:0 auto}
+#sheet .ps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#sheet a.kuning{background:#fff7d6!important;border:1px solid #f2d06b;color:#7a5600}
+#sheet a{min-height:52px;display:flex;align-items:center;justify-content:center;text-align:center;background:rgba(255,255,255,.08);color:#fff;border-radius:14px;text-decoration:none;font-weight:800;font-size:12px;padding:6px}
+</style></head><body>
+<header class="topbar"><img src="/xinzui-labs/assets/icon-192.png" alt="Logo XINZUI.LABS"><div><div class="portal-brand">PORTAL XINZUI.LABS 2026 V1.00</div><h1>MUSIC MP3</h1><div class="toko" id="tokoLbl">Cari · Putar</div></div></header>
+<main class="wrap">
+<form id="fCari"><div class="cari">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+<input id="q" placeholder="Cari lagu atau artis" autocomplete="off" aria-label="Cari lagu atau artis">
+<button type="submit">Cari</button></div></form>
+<div class="chips" id="chips"></div>
+<div class="msg" id="msg"></div><div id="hasil"></div>
+</main>
+<div id="playerBar" hidden>
+<div class="now"><img id="coverPutar" alt="">
+<div class="meta"><div class="judul" id="judulPutar">-</div><div class="artis" id="artisPutar"></div></div></div>
+<div class="progres"><span id="waktuKini">0:00</span>
+<input type="range" id="progress" min="0" max="1000" value="0" aria-label="Progress lagu">
+<span id="waktuTotal">0:00</span></div>
+<div class="kontrol">
+<button type="button" id="btnShuffle" aria-label="Acak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
+<button type="button" id="btnPrev" aria-label="Lagu sebelumnya"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button>
+<button type="button" id="btnPlay" aria-label="Putar / jeda"><svg id="ikonPlay" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+<button type="button" id="btnNext" aria-label="Lagu berikutnya"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button>
+<button type="button" id="btnRepeat" aria-label="Ulangi lagu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></button>
+</div>
+<div class="volume">
+<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/></svg>
+<input type="range" id="volume" min="0" max="100" value="100" aria-label="Volume">
+</div>
+<audio id="audio" preload="auto"></audio>
+</div>
+<div id="sheetBackdrop" hidden></div>
+<div id="sheet" role="dialog" aria-label="Menu aplikasi" hidden><div class="ps-grid"><a href="/xinzui-labs/app/inventory/">INVENTORY</a><a href="/xinzui-labs/app/planogram/">PLANOGRAM</a><a href="/xinzui-labs/app/jadwal-so/">JADWAL SO</a><a href="/xinzui-labs/app/daily-performance/">DAILY PERFORMANCE</a><a class="kuning" href="#" onclick="popupCard({judul:\'STOCK OPNAME V1\',teks:'maintenance'});return false">STOCK OPNAME V1<br><small>maintenance</small></a><a href="/xinzui-labs/app/stock-opname-v2/">STOCK OPNAME V2</a><a href="/xinzui-labs/app/report-23-24/">REPORT 23 & 24</a><a href="/xinzui-labs/app/clerk/">CLERK 0 RP</a><a href="/xinzui-labs/app/mutasi-per-plu/">MUTASI PER PLU</a><a class="kuning" href="#" onclick="popupCard({judul:\'AKSES CCTV\',teks:'COMING SOON'});return false">AKSES CCTV</a><a href="/xinzui-labs/app/music-mp3/">MUSIC MP3</a><a href="/xinzui-labs/app/lpb-pda/">LPB PDA</a><a href="/xinzui-labs/app/report-39/">REPORT 39</a><a href="/xinzui-labs/app/penjualan-kasir-sementara/">PENJUALAN KASIR SEMENTARA</a><a href="/xinzui-labs/app/forum/">FORUM DISKUSI</a></div></div>
+<nav id="portalBar" aria-label="Navigasi aplikasi">
+<button type="button" id="menuBtn"><span class="pb-ico">&#9776;</span><span class="pb-lbl">Menu</span></button>
+<a href="/xinzui-labs/#chat"><span class="pb-ico">&#128172;</span><span class="pb-lbl">Live Chat</span></a>
+<span class="pb-app" aria-current="page"><span class="pb-ico">&#9835;</span><span class="pb-lbl">MUSIC MP3</span></span>
+<a href="/xinzui-labs/#beranda"><span class="pb-ico">&#8962;</span><span class="pb-lbl">Beranda</span></a></nav>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+window.addEventListener('beforeinstallprompt',e=>e.preventDefault());
+const sheet=$('sheet'),backdrop=$('sheetBackdrop');
+$('menuBtn').onclick=()=>{const buka=sheet.hidden;sheet.hidden=!buka;backdrop.hidden=!buka};
+backdrop.onclick=()=>{sheet.hidden=true;backdrop.hidden=true};
+const audio=$('audio');
+let antrean=[],idxAktif=-1,acak=false,ulangi=false,geser=false;
+const IKON_PLAY='<path d="M8 5v14l11-7z"/>';
+const IKON_JEDA='<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>';
+function fmt(d){if(!isFinite(d)||d<0)return '0:00';const m=Math.floor(d/60),s=Math.floor(d%60);
+ return m+':'+String(s).padStart(2,'0')}
+function tandaiAktif(){
+ document.querySelectorAll('.lagu').forEach((el,i)=>{
+  el.classList.toggle('aktif',i===idxAktif);
+  const eq=el.querySelector('.eq');
+  if(eq)eq.classList.toggle('jeda',audio.paused);
+ });
+}
+function putar(i){
+ if(i<0||i>=antrean.length)return;
+ idxAktif=i;const l=antrean[i];
+ $('playerBar').hidden=false;
+ $('judulPutar').textContent=l.judul||'-';
+ $('artisPutar').textContent=l.artis||'';
+ const cover=$('coverPutar');
+ if(l.thumbnail){cover.src=l.thumbnail;cover.hidden=false}else cover.hidden=true;
+ $('progress').value=0;$('waktuKini').textContent='0:00';$('waktuTotal').textContent=l.durasi||'0:00';
+ audio.src='https://portal.weare.web.id/app/music-mp3/api/stream?id='+encodeURIComponent(l.id);
+ audio.play().catch(()=>{});
+ tandaiAktif();
+ const el=document.querySelector('.lagu[data-i="'+i+'"]');
+ if(el)el.scrollIntoView({behavior:'smooth',block:'nearest'});
+ if('mediaSession' in navigator){
+  try{navigator.mediaSession.metadata=new MediaMetadata({title:l.judul||'MUSIC MP3',
+   artist:l.artis||'XINZUI.LABS',
+   artwork:l.thumbnail?[{src:l.thumbnail,sizes:'512x512',type:'image/jpeg'}]:[]})}catch(e){}
+ }
+}
+function berikut(otomatis){
+ if(!antrean.length)return;
+ if(otomatis&&ulangi){audio.currentTime=0;audio.play().catch(()=>{});return}
+ let i;
+ if(acak&&antrean.length>1){do{i=Math.floor(Math.random()*antrean.length)}while(i===idxAktif)}
+ else i=idxAktif+1;
+ if(i>=antrean.length){if(otomatis){$('ikonPlay').innerHTML=IKON_PLAY;tandaiAktif();return}i=0}
+ putar(i);
+}
+$('btnPlay').onclick=()=>{
+ if(idxAktif<0){if(antrean.length)putar(0);return}
+ if(audio.paused)audio.play().catch(()=>{});else audio.pause();
+};
+$('btnNext').onclick=()=>berikut(false);
+$('btnPrev').onclick=()=>{
+ if(audio.currentTime>3){audio.currentTime=0;return}
+ putar(idxAktif-1<0?antrean.length-1:idxAktif-1);
+};
+$('btnShuffle').onclick=e=>{acak=!acak;e.currentTarget.classList.toggle('on',acak)};
+$('btnRepeat').onclick=e=>{ulangi=!ulangi;e.currentTarget.classList.toggle('on',ulangi)};
+audio.onplay=()=>{$('ikonPlay').innerHTML=IKON_JEDA;tandaiAktif()};
+audio.onpause=()=>{$('ikonPlay').innerHTML=IKON_PLAY;tandaiAktif()};
+audio.onloadedmetadata=()=>{$('waktuTotal').textContent=fmt(audio.duration)};
+audio.ontimeupdate=()=>{
+ if(geser||!audio.duration)return;
+ $('progress').value=Math.round(audio.currentTime/audio.duration*1000);
+ $('waktuKini').textContent=fmt(audio.currentTime);
+};
+audio.onended=()=>berikut(true);
+audio.onerror=()=>{if(idxAktif>=0){$('msg').className='msg err';
+ $('msg').textContent='Lagu gagal diputar, coba lagu lain'}};
+$('progress').addEventListener('pointerdown',()=>{geser=true});
+$('progress').addEventListener('input',e=>{
+ if(audio.duration)$('waktuKini').textContent=fmt(Number(e.target.value)/1000*audio.duration);
+});
+$('progress').addEventListener('change',e=>{
+ geser=false;
+ if(audio.duration)audio.currentTime=Number(e.target.value)/1000*audio.duration;
+});
+$('volume').oninput=e=>{audio.volume=Number(e.target.value)/100};
+if('mediaSession' in navigator){
+ try{
+  navigator.mediaSession.setActionHandler('play',()=>audio.play().catch(()=>{}));
+  navigator.mediaSession.setActionHandler('pause',()=>audio.pause());
+  navigator.mediaSession.setActionHandler('nexttrack',()=>berikut(false));
+  navigator.mediaSession.setActionHandler('previoustrack',()=>$('btnPrev').click());
+ }catch(e){}
+}
+const CHIP=['Hindia','Tulus','Dewa 19','Sheila On 7','Nadin Amizah','Kunto Aji','Pamungkas','Ardhito Pramono'];
+$('chips').innerHTML=CHIP.map(c=>'<button type="button" class="chip">'+esc(c)+'</button>').join('');
+document.querySelectorAll('.chip').forEach(el=>el.onclick=()=>{
+ $('q').value=el.textContent;cari(el.textContent)});
+async function cari(q){
+ const msg=$('msg');
+ msg.className='msg';msg.textContent='';
+ $('hasil').innerHTML=Array.from({length:6},()=>
+  '<div class="skeleton"><div class="sk-img"></div><div><div class="sk-line"></div><div class="sk-line pendek"></div></div></div>').join('');
+ try{
+  const r=await fetch('/app/music-mp3/api/search?q='+encodeURIComponent(q),
+   {headers:{Accept:'application/json'}});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||!d.ok)throw new Error(d.pesan||'Gagal');
+  if(d.toko)$('tokoLbl').textContent=[d.toko.kodeToko,d.toko.namaToko].filter(Boolean).join(' · ');
+  antrean=d.hasil||[];idxAktif=-1;
+  msg.textContent=antrean.length?'':'Tidak ada hasil';
+  $('hasil').innerHTML=antrean.map((l,i)=>
+   '<button type="button" class="lagu" data-i="'+i+'" style="animation-delay:'+Math.min(i*35,420)+'ms">'+
+   '<span class="cover">'+(l.thumbnail?'<img src="'+esc(l.thumbnail)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<img alt="">')+
+   '<span class="eq"><i></i><i></i><i></i><i></i></span></span>'+
+   '<span class="info"><b>'+esc(l.judul)+'</b><small>'+esc(l.artis||'')+'</small></span>'+
+   '<span class="dur">'+esc(l.durasi||'')+'</span></button>'
+  ).join('');
+  document.querySelectorAll('.lagu').forEach(el=>
+   el.onclick=()=>putar(Number(el.dataset.i)));
+ }catch(err){$('hasil').innerHTML='';msg.className='msg err';msg.textContent=err.message}
+}
+$('fCari').onsubmit=e=>{
+ e.preventDefault();
+ const q=$('q').value.trim();
+ if(!q){const msg=$('msg');msg.className='msg err';msg.textContent='Isi judul lagu atau artis';return}
+ cari(q);
+};
+</script>
+<script src="/xinzui-labs/assets/process.js"></script></body></html>

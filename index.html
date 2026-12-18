@@ -1,112 +1,4174 @@
 <!doctype html>
-<html lang="id">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>XINZUI.LABS</title>
-<meta name="description" content="XINZUI.LABS">
-<meta name="theme-color" content="#ffffff">
-<link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="apple-touch-icon" href="assets/icon-192.png">
-<link rel="manifest" href="manifest.webmanifest">
+<html lang="id"><head>
+<script src="/xinzui-labs/assets/pages-api.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>XINZUI.LABS</title><meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="XINZUI.LABS"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" type="image/png" href="/xinzui-labs/assets/favicon.png">
+<link rel="apple-touch-icon" href="/xinzui-labs/assets/icon-192.png">
+<link rel="manifest" href="/xinzui-labs/manifest.webmanifest">
+<script>
+// Anti kedip login: sesi masih hidup (hint login + aktivitas <10 menit)
+// -> Beranda langsung tampil dari paint pertama, landing/login tidak
+// sempat muncul. /me tetap jadi penentu akhir di init.
+try{
+ var _exp=Number(localStorage.getItem('portal_exp')||0);
+ var _akt=Number(localStorage.getItem('portal_last_activity')||0);
+ if(localStorage.getItem('portal_logged_in')==='1'&&
+    Date.now()-_akt<10*60*1000&&(!_exp||_exp>Date.now()-10*60*1000))
+  document.documentElement.classList.add('sesi-hidup');
+}catch(e){}
+</script>
 <style>
-*{box-sizing:border-box}
-:root{--ink:#141a2e;--muted:#5a6478;--line:#e1e7f0;--soft:#eef2f7;--blue:#1565c0;--blue2:#0b6bff;--green:#1fa855}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fff;-webkit-tap-highlight-color:transparent}
-a,button{cursor:pointer}
-a:focus-visible,input:focus-visible{outline:3px solid #93a7d9;outline-offset:3px}
-.wrap{width:min(920px,100%);margin:0 auto;padding:28px 18px 34px}
-header{text-align:center;padding:18px 0 8px}
-header img{width:min(620px,100%);height:auto;display:block;margin:0 auto}
-h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.search{margin:26px auto 18px;max-width:560px}
-.search label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.search input{width:100%;height:52px;border:1px solid var(--line);border-radius:14px;background:var(--soft);padding:0 16px;font-size:16px;color:var(--ink)}
-.search input::placeholder{color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
-.card{border:1px solid var(--line);border-radius:20px;padding:22px;text-decoration:none;color:inherit;background:#fff;transition:border-color .15s,transform .15s}
-.card:hover{border-color:#b9c6e8;transform:translateY(-2px)}
-.card:active{transform:translateY(0)}
-.top{display:flex;align-items:center;gap:16px}
-.logo{width:76px;height:76px;border-radius:18px;object-fit:cover;border:1px solid var(--line);background:#fff;flex:0 0 auto}
-.name{font-size:22px;font-weight:800;letter-spacing:.02em;line-height:1.15}
-.domain{color:var(--muted);font-size:14px;margin-top:5px;overflow-wrap:anywhere}
-.status{display:inline-flex;align-items:center;gap:7px;margin-top:10px;font-size:12px;font-weight:800;letter-spacing:.08em;color:#14632b}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--green)}
-.open{margin-top:20px;height:48px;border-radius:12px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;letter-spacing:.06em}
-.soon{border-style:dashed;color:var(--muted)}
-.soon .logo{display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:var(--blue);background:var(--soft)}
-.soon .open{background:var(--soft);color:var(--muted)}
-.empty{display:none;text-align:center;color:var(--muted);padding:28px 0}
-footer{text-align:center;color:var(--muted);font-size:13px;line-height:1.7;margin-top:34px}
-footer b{color:var(--ink)}
-@media(max-width:640px){.wrap{padding:18px 14px 28px}.grid{grid-template-columns:1fr}.card{padding:18px}.logo{width:68px;height:68px}.name{font-size:20px}}
-@media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
-</style>
-</head>
-<body>
-<main class="wrap">
-<header>
-<img src="assets/logo.webp" width="1515" height="324" alt="XINZUI.LABS 2026" fetchpriority="high">
-<h1>XINZUI.LABS</h1>
-</header>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#141a2e;background:#fff}
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+body.logged-in{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+.wrap{width:min(920px,100%);margin:0 auto;padding:24px 16px 40px}
+header{text-align:center}header img{width:min(600px,100%);height:auto}
+header .brand-portal{display:none}body.logged-in header{text-align:left}
+body.logged-in header .logo-landing{display:none}
+body.logged-in header .brand-portal{display:flex;align-items:center;gap:10px}
+html.sesi-hidup:not(.siap) #landing,html.sesi-hidup:not(.siap) #snkCardLanding,
+html.sesi-hidup:not(.siap) #featureCard,html.sesi-hidup:not(.siap) #listAppCard,
+html.sesi-hidup:not(.siap) header .logo-landing{display:none!important}
+html.sesi-hidup:not(.siap) header{text-align:left}
+html.sesi-hidup:not(.siap) header .brand-portal{display:flex;align-items:center;gap:10px}
+[hidden]{display:none!important}
+html.sesi-hidup:not(.siap) .bottombar{display:grid}
+html.sesi-hidup:not(.siap) .chat-toggle{display:none}
+header .brand-portal img{width:44px;height:44px;border-radius:12px;object-fit:cover}
+header .brand-portal span{font-size:17px;font-weight:900;letter-spacing:.02em}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.card{border:1px solid #e1e7f0;border-radius:20px;padding:20px;background:#fff}
+.check{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;max-width:560px;margin:24px auto 0}
+input,textarea{width:100%;border:1px solid #e1e7f0;border-radius:12px;background:#eef2f7;padding:0 14px;font-size:16px;color:#141a2e}
+input{height:52px}textarea{padding:12px 14px;min-height:76px}
+button{cursor:pointer;border:0;border-radius:12px;background:#1565c0;color:#fff;font-weight:800;padding:0 22px;min-height:48px}
+button:disabled{background:#b9c6e8}.ghost{background:#eef2f7;color:#141a2e}.red{background:#d32f2f}
+.detail{max-width:560px;margin:16px auto 0}.detail dl{display:grid;grid-template-columns:130px 1fr;gap:8px 14px;margin:0}
+.detail dt{color:#5a6478}.detail dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.status{font-weight:900}.status.on{color:#14632b}.status.off{color:#b00020}
+.actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}.actions button{flex:1}
+.app.premium{opacity:.62}
+.app.premium .logo{filter:grayscale(1)}
+.app.premium .name{color:#8a94a6}
+.app.kuning{background:#fff7d6;border-color:#f2d06b}
+.app.kuning .logo{background:#ffedb3;border-color:#f2d06b}
+.app .ket{display:block;font-size:12px;font-weight:900;color:#9a6b00;margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:20px}
+.app{display:block;width:100%;text-align:left;text-decoration:none;color:inherit;font:inherit}
+.app .top{display:flex;gap:16px;align-items:center}
+.logo{width:76px;height:76px;border-radius:18px;object-fit:cover;border:1px solid #e1e7f0;background:#eef2f7}
+.logo.plus{display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#1565c0}
+.name{font-size:22px;font-weight:900}
+section{margin-top:16px}h2{font-size:20px;margin:0 0 14px}
+.muted{color:#5a6478;font-size:14px}
+.pkgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.pkg{border:2px solid #e1e7f0;border-radius:14px;padding:14px;text-align:left;background:#fff;color:#141a2e;min-height:64px}
+.pkg.terpilih{border-color:#1565c0;background:#e7f0fd;box-shadow:0 0 0 1px #1565c0 inset}
+.pkg b{display:block;font-size:17px}.pkg span{color:#5a6478;font-size:13px}
+#qrBox{display:flex;justify-content:center;margin:12px 0}#qrBox svg{width:min(300px,80vw);height:auto}
+img.qr{width:min(300px,80vw);height:auto;display:block;margin:12px auto}
+.msg{display:none;border-radius:12px;padding:14px;margin-top:14px;font-weight:700;white-space:pre-line}
+.msg.ok{display:block;background:#e7f6ec;color:#14632b}.msg.err{display:block;background:#fdecec;color:#b00020}
+.row{display:grid;grid-template-columns:1fr auto;gap:10px}
+.featgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.feat{border:1px solid #e1e7f0;border-radius:14px;padding:14px;background:#fff}
+.feat b{display:block;font-size:16px;margin-bottom:4px}.feat span{color:#5a6478;font-size:14px}
+.benefit-list{list-style:none;margin:0;padding:0;display:grid;gap:12px;font-size:16px;font-weight:700}
+.card-btn{display:block;width:100%;text-align:left;background:#fff;color:#141a2e;font:inherit}
+.card-btn .top{display:flex;gap:14px;align-items:center;justify-content:space-between}
+.card-btn .judul{font-size:20px;font-weight:900}
+.card-btn .chev{font-size:24px;color:#1565c0;transition:transform .2s}
+.card-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.collapse{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;
+ transition:grid-template-rows .38s ease,opacity .3s ease,visibility .38s}
+.collapse.open{grid-template-rows:1fr;opacity:1;visibility:visible}
+.collapse>.collapse-inner{overflow:hidden;min-height:0}
+.collapse .detail-isi{padding:16px 20px 4px}
+.snk-isi-landing{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef2f7;
+ border-radius:12px;padding:14px;font-size:14px;line-height:1.6;text-align:left}
+@media(prefers-reduced-motion:reduce){
+ .collapse,.card-btn .chev{transition:none}}
+#appGrid,#langganan,#profilCard,#featureCard,#beranda{scroll-margin-top:16px}
+.bottombar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid #e1e7f0;
+ display:none;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom,0px);
+ box-shadow:0 -6px 24px rgba(20,26,46,.08)}
+body.logged-in .bottombar{display:grid}
+.chat-toggle{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:56;
+ width:62px;height:62px;border-radius:50%;padding:0;background:#8a94a6;color:#fff;
+ display:flex;align-items:center;justify-content:center;box-shadow:0 10px 28px rgba(20,26,46,.32)}
+.chat-toggle svg{width:30px;height:30px}
+.chat-toggle.nyala{background:#25d366}
+body.logged-in .chat-toggle{display:none}
+.chat-toggle .bb-badge{top:-2px;left:auto;right:-2px}
+.bb-btn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+ min-height:64px;padding:8px 4px;background:transparent;color:#8a94a6;border-radius:0;font-size:12px;font-weight:700}
+.bb-btn svg{width:26px;height:26px;flex:0 0 auto}
+.bb-btn::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 4px 4px;background:transparent}
+.bb-btn.aktif{color:#1565c0;background:#e7f0fd}
+.bb-btn.aktif::before{background:#1565c0}
+#navChat.nyala{color:#128c4a}
+#navChat.nyala svg{filter:drop-shadow(0 0 5px rgba(37,211,102,.85))}
+.bb-badge{position:absolute;top:6px;left:calc(50% + 4px);min-width:20px;height:20px;padding:0 5px;border-radius:99px;
+ background:#25d366;color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;
+ box-shadow:0 0 0 2px #fff}
+.bb-badge[hidden]{display:none}
+.chat-panel{position:fixed;right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:55;
+ width:min(420px,calc(100vw - 24px));height:min(600px,calc(100dvh - 104px - env(safe-area-inset-bottom,0px)));
+ display:flex;flex-direction:column;background:#efeae2;border:1px solid #e1e7f0;border-radius:20px;overflow:hidden;
+ box-shadow:0 18px 48px rgba(20,26,46,.28)}
+.chat-panel[hidden]{display:none}
+body.logged-in .chat-panel{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+.chat-head{display:flex;align-items:center;gap:10px;background:#075e54;color:#fff;padding:12px 14px}
+.chat-head h2{margin:0;font-size:17px;flex:1}
+.chat-head button{background:transparent;color:#fff;min-height:52px;min-width:52px;padding:0;font-size:20px}
+.chatlog{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:14px 12px;scroll-behavior:smooth}
+.bubble{max-width:82%;align-self:flex-start;background:#fff;border-radius:12px;border-top-left-radius:2px;
+ padding:9px 11px;white-space:pre-line;overflow-wrap:anywhere;box-shadow:0 1px 2px rgba(20,26,46,.14);font-size:15px}
+.bubble.saya{align-self:flex-end;background:#d9fdd3;border-radius:12px;border-top-right-radius:2px}
+.bubble img{max-width:260px;width:100%;border-radius:10px;margin-top:6px;display:block}
+.bubble .filechip{display:flex;gap:8px;align-items:center;background:rgba(20,26,46,.06);border-radius:10px;
+ padding:10px;margin-top:6px;color:#141a2e;text-decoration:none;font-weight:700;overflow-wrap:anywhere}
+.bubble a.chat-link,.fbubble a.chat-link,.wa-bubble a.chat-link,.gelembung a.chat-link{color:#0277bd;text-decoration:underline;overflow-wrap:anywhere;word-break:break-word}
+.bubble .meta{display:block;text-align:right;font-size:11px;color:#667781;margin-top:4px}
+.ceklis{letter-spacing:-3px;margin-left:5px;font-weight:900}.ceklis.biru{color:#53bdeb}
+.quote{background:rgba(20,26,46,.06);border-left:4px solid #25d366;border-radius:8px;padding:7px 9px;margin-bottom:7px;font-size:13px}
+.quote b{display:block;color:#075e54;font-size:12px}
+.quote span{display:block;color:#3b4a54;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reply-bar{display:flex;gap:10px;align-items:center;background:#fff;border-top:1px solid #e1e7f0;padding:9px 12px}
+.reply-bar[hidden]{display:none}.reply-bar .grow{flex:1;min-width:0}
+.reply-bar button{background:#eef2f7;color:#141a2e;border-radius:50%;min-height:44px;min-width:44px;padding:0}
+.bubble-menu-btn{float:right;background:transparent;color:#667781;min-height:24px;padding:0 2px;font-size:16px;line-height:1}
+.ctx-menu{position:fixed;z-index:99996;background:#fff;border:1px solid #e1e7f0;border-radius:16px;box-shadow:0 18px 48px rgba(20,26,46,.3);padding:8px;min-width:200px}
+.ctx-menu[hidden]{display:none}.ctx-menu button{display:block;width:100%;text-align:left;background:#fff;color:#141a2e;padding:12px;border-radius:10px;min-height:44px}
+.chat-kosong{text-align:center;color:#667781;font-size:14px;margin:auto}
+.chat-preview{display:flex;gap:10px;align-items:center;background:#fff;border-top:1px solid #e1e7f0;padding:10px 12px}
+.chat-preview[hidden]{display:none}
+.chat-preview img{width:52px;height:52px;object-fit:cover;border-radius:10px}
+.chat-preview .nama{flex:1;font-size:13px;font-weight:700;overflow-wrap:anywhere}
+.chat-preview button{background:#eef2f7;color:#b00020;min-height:52px;min-width:52px;padding:0}
+.chat-compose{display:flex;gap:8px;align-items:flex-end;background:#f0f2f5;padding:10px}
+.chat-compose textarea{flex:1;background:#fff;border:0;border-radius:24px;min-height:52px;max-height:120px;padding:14px 16px;resize:none}
+.chat-compose .ikon{flex:0 0 auto;width:52px;height:52px;min-height:52px;border-radius:50%;padding:0;
+ display:flex;align-items:center;justify-content:center;background:#fff;color:#54656f}
+.chat-compose .kirim{background:#25d366;color:#fff}
+.chat-compose .ikon svg{width:24px;height:24px}
+#chatMsg{margin:0;border-radius:0}
+.snkrow{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.linkbtn{background:transparent;color:#1565c0;min-height:44px;padding:0 6px;font-size:14px;text-decoration:underline}
+#snkIsi{text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;max-height:52dvh;overflow-y:auto;
+ background:#eef2f7;border-radius:12px;padding:14px;font-size:14px;line-height:1.6}
+.modal{position:fixed;inset:0;background:rgba(20,26,46,.45);display:flex;align-items:center;justify-content:center;padding:18px;z-index:70}
+.modal[hidden]{display:none}.modal .box{background:#fff;border-radius:20px;padding:24px;width:min(420px,100%);max-height:calc(100dvh - 36px);overflow-y:auto;text-align:center}
+.modal img{width:96px;height:96px;border-radius:22px;object-fit:cover}
+.loginbox{display:grid;gap:10px;max-width:420px;margin:16px auto 0;text-align:left}
+label.snk{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#5a6478}
+.snk-check{display:flex;align-items:center;gap:10px;margin-top:16px;text-align:left;font-weight:700}
+.snk-check input{width:22px;height:22px;flex:0 0 22px;accent-color:#1565c0}
+label.snk input{width:auto;height:auto;margin-top:3px}
+footer{text-align:center;color:#5a6478;font-size:13px;line-height:1.7;margin-top:32px}
+#installCard{max-width:560px;margin:16px auto 0}
+#installCard .top{display:flex;gap:14px;align-items:center}
+#installCard img{width:56px;height:56px;border-radius:14px}
+.grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.app{padding:16px 10px;min-height:132px}
+.app .top{flex-direction:column;gap:10px;align-items:center;text-align:center}
+.app .logo{width:60px;height:60px;border-radius:16px}
+.app .name{font-size:13px;line-height:1.25;overflow-wrap:anywhere}
+@media(max-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:640px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.check{grid-template-columns:1fr}
+.app{padding:12px 4px;min-height:112px;border-radius:16px}
+.app .top{gap:8px}.app .logo{width:48px;height:48px;border-radius:13px}
+.app .name{font-size:10.5px;line-height:1.25;min-height:26px;display:flex;align-items:flex-start;justify-content:center}}
 
-<div class="search">
-<label for="q">Cari aplikasi</label>
-<input id="q" type="search" placeholder="Cari aplikasi" autocomplete="off">
+.welcome-card{background:linear-gradient(150deg,#ffffff 55%,#e7f0fd);border:1px solid #dbe7f5;
+ border-radius:24px;padding:26px 22px;box-shadow:0 14px 36px rgba(16,55,110,.10);text-align:left}
+.welcome-judul{font-size:26px;font-weight:900;letter-spacing:1px;color:#1463ff}
+.welcome-identitas{margin-top:14px;font-weight:800;line-height:1.9;font-size:16px}
+.welcome-teks{margin-top:18px;line-height:1.75;font-size:15px;color:#2b3852;white-space:pre-line}
+.feature-beranda{margin-top:14px;background:#fff;border:1px solid #dbe7f5;
+ border-radius:16px;padding:16px 18px;text-align:left}
+.feature-beranda h2{margin:0 0 10px;font-size:17px;letter-spacing:1px;color:#1463ff}
+.feature-beranda ul{margin:0;padding:0;list-style:none;font-weight:800;line-height:1.9;color:#2b3852}
+.saluran-beranda{margin-top:14px;background:linear-gradient(145deg,#ffffff,#e9fbef);border:1px solid #bfe8cc;
+ border-radius:16px;padding:16px 18px;text-align:left;color:#2b3852;line-height:1.7}
+.saluran-beranda p{margin:0 0 8px}
+.saluran-beranda .saluran-nama{font-weight:900;color:#128c4a}
+.saluran-beranda a{color:#0b6e39;font-weight:800;overflow-wrap:anywhere;word-break:break-word;touch-action:pan-y}
+.snk-beranda-btn{margin-top:18px;width:100%;display:flex;justify-content:space-between;
+ align-items:center;gap:10px;background:#eef4ff;color:#1463ff;border:1px solid #dbe7f5;
+ border-radius:14px;padding:13px 16px;font-weight:900;touch-action:pan-y}
+.snk-beranda-detail{margin-top:12px}
+.view-anim{animation:viewMasuk .38s cubic-bezier(.22,.9,.3,1)}
+@keyframes viewMasuk{from{opacity:0;transform:translateY(14px) scale(.995)}to{opacity:1;transform:none}}
+.bottombar{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));
+ max-width:760px;margin:0 auto;border:1px solid rgba(255,255,255,.65);border-radius:24px;
+ background:rgba(255,255,255,.62);backdrop-filter:blur(18px) saturate(160%);
+ -webkit-backdrop-filter:blur(18px) saturate(160%);
+ box-shadow:0 16px 40px rgba(16,55,110,.20);padding:6px;overflow:hidden}
+.nav-indicator{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/4);
+ border-radius:18px;background:linear-gradient(135deg,rgba(20,99,255,.92),rgba(0,166,255,.88));
+ box-shadow:0 8px 20px rgba(20,99,255,.35);
+ transform:translateX(calc(var(--nav-i,0)*100%));
+ transition:transform .42s cubic-bezier(.22,.9,.3,1)}
+.bb-btn{z-index:1;border-radius:18px;min-height:58px;transition:color .3s,transform .3s}
+.bb-btn::before{display:none}
+.bb-btn.aktif{color:#fff;background:transparent;transform:translateY(-1px)}
+#navChat.nyala{color:#128c4a}#navChat.nyala.aktif{color:#fff}
+body.logged-in{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+body.logged-in .chat-panel{bottom:calc(92px + env(safe-area-inset-bottom,0px));
+ left:12px;right:12px;width:auto;max-width:760px;margin:0 auto;
+ height:min(640px,calc(100dvh - 190px - env(safe-area-inset-bottom,0px)))}
+@media(prefers-reduced-motion:reduce){.view-anim{animation:none}.nav-indicator,.bb-btn{transition:none}}
+.app-landing{cursor:default}
+button,a,.card,.app,.bb-btn,.pkg,.card-btn{touch-action:pan-x pan-y}
+.app img,.app svg{pointer-events:none}
+.app{position:relative}
+.app-badge{position:absolute;top:8px;right:8px;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:#25d366;color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #fff;z-index:2}
+.app-badge[hidden]{display:none}
+
+/* Card aplikasi detail + warna soft per aplikasi (referensi user,
+   bukan copy mentah): icon garis berwarna di tile pastel, nama +
+   fungsi singkat, grid mobile tetap 4 per baris. */
+.grid{gap:10px}
+.app{--app:#2563eb;--app-soft:#dbeafe;--app-border:#bfdbfe;
+ padding:13px 5px 10px;min-height:132px;border:1.5px solid var(--app-border);
+ border-radius:18px;background:linear-gradient(180deg,#fff 58%,var(--app-soft));
+ box-shadow:0 5px 16px rgba(20,26,46,.06);overflow:hidden;
+ -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.app::before{content:"";position:absolute;top:0;left:18%;right:18%;height:3px;
+ border-radius:0 0 99px 99px;background:var(--app);opacity:.55}
+.app .top{flex-direction:column;gap:7px;align-items:center;text-align:center}
+.app .logo-wrap{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;
+ color:var(--app);background:var(--app-soft);
+ box-shadow:inset 0 0 0 1px var(--app-border),0 4px 10px rgba(20,26,46,.07)}
+.app .app-icon{width:30px;height:30px;display:block}
+.app .name{font-size:11px;line-height:1.22;font-weight:900;color:#17233b;
+ min-height:27px;display:flex;align-items:flex-start;justify-content:center}
+.app .fungsi{display:block;margin-top:2px;font-size:8.8px;line-height:1.28;
+ font-weight:650;color:#667085;min-height:23px;overflow:hidden;
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.app .ket{display:inline-block;margin-top:3px;padding:2px 6px;border-radius:99px;
+ background:#ffedb3;color:#8a5a00;font-size:8px;letter-spacing:.02em}
+.app.premium{opacity:.66;background:linear-gradient(180deg,#fff 55%,#eef1f5);
+ border-color:#d7dde7}
+.app.premium::before{background:#98a2b3}
+.app.premium .logo-wrap{color:#7a8494;background:#e8ecf1;box-shadow:inset 0 0 0 1px #d7dde7}
+.app.premium .name{color:#7a8494}
+.app.kuning{--app:#b7791f;--app-soft:#fff3c4;--app-border:#f2d06b;
+ background:linear-gradient(180deg,#fffdf2 45%,#fff3c4)}
+@media(min-width:641px){.app{min-height:142px;padding:15px 8px 12px}
+ .app .logo-wrap{width:56px;height:56px}.app .app-icon{width:34px;height:34px}
+ .app .name{font-size:12.5px}.app .fungsi{font-size:10px}}
+@media(max-width:380px){.grid{gap:7px}.app{min-height:126px;padding:11px 3px 9px;border-radius:16px}
+ .app .logo-wrap{width:45px;height:45px;border-radius:14px}.app .app-icon{width:27px;height:27px}
+ .app .name{font-size:10.3px}.app .fungsi{font-size:8.2px}}
+
+/* Bottom bar ramping + glass. */
+.bottombar{left:14px;right:14px;bottom:calc(8px + env(safe-area-inset-bottom,0px));
+ padding:4px;border-radius:20px;background:rgba(255,255,255,.58);
+ border:1px solid rgba(255,255,255,.72);
+ backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);
+ box-shadow:0 10px 28px rgba(16,55,110,.16);contain:layout paint}
+.nav-indicator{top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);border-radius:16px;
+ box-shadow:0 5px 14px rgba(20,99,255,.28);will-change:transform;
+ transition:transform .28s cubic-bezier(.22,.9,.3,1)}
+.bb-btn{min-height:48px;padding:4px 2px;gap:1px;border-radius:16px;font-size:10.5px;
+ touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+ transition:color .18s ease}
+.bb-btn svg{width:21px;height:21px}
+.bb-btn.aktif{transform:none}
+.bb-badge{top:2px;min-width:18px;height:18px;font-size:11px}
+body.logged-in{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+body.logged-in .chat-panel{bottom:calc(72px + env(safe-area-inset-bottom,0px));
+ height:min(640px,calc(100dvh - 160px - env(safe-area-inset-bottom,0px)))}
+
+/* Switch tab/refresh smooth: animasi hanya opacity+transform GPU,
+   tanpa forced reflow dan tanpa animasi layout collapse saat login. */
+.view-anim{animation:viewMasuk .2s ease-out;will-change:opacity,transform}
+@keyframes viewMasuk{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:none}}
+body.logged-in #appListDetail{transition:none}
+html{scroll-behavior:auto}
+@media(prefers-reduced-motion:reduce){.view-anim{animation:none}
+ .nav-indicator,.bb-btn{transition:none}}
+.test-banner{position:sticky;top:8px;z-index:80;display:flex;gap:10px;align-items:center;justify-content:space-between;background:#b45309;color:#fff;border-radius:14px;padding:10px 14px;font-weight:900;margin:10px 0}.test-banner button{background:#fff;color:#92400e;min-height:40px}
+</style></head><body><main class="wrap">
+<header><img class="logo-landing" src="/xinzui-labs/assets/logo-landing.webp" width="994" height="214" alt="XINZUI.LABS 2026"><div class="brand-portal"><img src="/xinzui-labs/assets/icon-192.png" alt="Logo XINZUI.LABS"><span>PORTAL XINZUI.LABS 2026 V1.00</span><span id="onlinePin" title="User akses web" style="margin-left:auto;background:#e8f7ee;color:#137333;border:1px solid #b7e3c6;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:900;white-space:nowrap">● - ONLINE</span></div><h1>XINZUI.LABS</h1></header>
+
+<section class="card" id="installCard" hidden>
+<div class="top"><img src="/xinzui-labs/assets/icon-192.png" alt="Logo XINZUI.LABS">
+<div class="name">INSTALL XINZUI.LABS</div></div>
+<div class="msg" id="installMsg"></div>
+<div class="actions"><button id="btnInstallPortal">INSTALL</button>
+<button class="ghost" id="btnInstallNanti">NANTI</button></div>
+</section>
+
+<div id="landing">
+<div class="check">
+<input id="nik" inputmode="numeric" maxlength="8" placeholder="NIK" aria-label="NIK">
+<input id="checkKodeToko" maxlength="4" placeholder="KODE TOKO" aria-label="Kode Toko" style="text-transform:uppercase">
+<button id="btnCheck">CHECK DATA</button>
 </div>
-
-<section class="grid" id="grid" aria-label="Aplikasi">
-<a class="card" href="https://data.weare.web.id/oh" data-name="check oh cek oh data item">
-  <div class="top">
-    <img class="logo" src="assets/check-oh.webp" width="256" height="256" alt="Logo CHECK OH">
-    <div>
-      <div class="name">CHECK OH</div>
-      <div class="domain">data.weare.web.id/oh</div>
-      <div class="status"><span class="dot"></span>LIVE</div>
-    </div>
-  </div>
-  <div class="open">BUKA</div>
-</a>
-
-<a class="card" href="https://clerek.web.id" data-name="clerk 0rp clerek clerk 1000">
-  <div class="top">
-    <img class="logo" src="assets/clerk.webp" width="256" height="256" alt="Logo CLERK 0 RP">
-    <div>
-      <div class="name">CLERK 0 RP</div>
-      <div class="domain">clerek.web.id</div>
-      <div class="status"><span class="dot"></span>LIVE</div>
-    </div>
-  </div>
-  <div class="open">BUKA</div>
-</a>
-
-<div class="card soon" data-name="coming soon">
-  <div class="top">
-    <div class="logo" aria-hidden="true">+</div>
-    <div>
-      <div class="name">COMING SOON</div>
-      <div class="domain">xinzui.labs</div>
-    </div>
-  </div>
-  <div class="open">SEGERA</div>
+<div class="msg" id="checkMsg" style="max-width:560px;margin-left:auto;margin-right:auto"></div>
+<section class="card detail" id="detailCard" hidden>
+<dl id="detailList"></dl>
+<div class="actions">
+<button id="btnShowLogin" hidden>LOGIN</button>
 </div>
 </section>
-<div class="empty" id="empty">Tidak ditemukan.</div>
+</div>
 
-<footer>
-powered by<br>
-<b>xinzui.labs - sumatera</b><br>
-Copyright©2026 XINZUI.LABS
-</footer>
-</main>
+<div id="testBanner" class="test-banner" hidden><span>TEST LOGIN USER</span><button type="button" id="btnTestKeluar">KELUAR TEST</button></div>
+<div id="adminBanner" class="test-banner" hidden><span id="adminBannerTeks">PORTAL ADMIN · ALL ACCESS</span><button type="button" id="btnAdminKeluar">PANEL ADMIN</button></div>
+<section id="beranda" class="view" hidden>
+<div class="welcome-card">
+<div class="welcome-judul">WELCOME BACK</div>
+<div class="welcome-identitas" id="berandaIdentitas"></div>
+<button type="button" class="snk-beranda-btn" id="btnSnkBeranda" aria-expanded="false" aria-controls="snkBerandaDetail">
+<span>SYARAT DAN KETENTUAN</span><span id="snkBerandaLabel">TAMPILKAN DETAIL ⌄</span></button>
+<div class="snk-beranda-detail" id="snkBerandaDetail" hidden>
+<div class="welcome-teks" id="berandaSambutan"></div>
+<div class="welcome-teks" id="berandaSnkIsi"></div>
+</div>
+<div class="saluran-beranda" aria-label="SALURAN WHATSAPP">
+<p>Silahkan gabung ke saluran WhatsApp resmi kami<br>
+<span class="saluran-nama">"xinzui.labs 2026"</span></p>
+<p>semua info terupdate,request apps, dll<br>
+GIVE AWAY Free Akses All Apps</p>
+<p>xinzui.labs 2026<br>
+<a href="https://whatsapp.com/channel/0029Vb9WrI1K0IBkbbNfR81X" target="_blank" rel="noopener noreferrer">https://whatsapp.com/channel/0029Vb9WrI1K0IBkbbNfR81X</a></p>
+</div>
+<div class="feature-beranda" aria-label="FEATURE">
+<h2>FEATURE</h2>
+<ul>
+<li>✓ SYNCRON DATA</li>
+<li>✓ AUTOMATIC CLOUD</li>
+<li>✓ TANPA KIRIM-KIRIM FILE</li>
+<li>✓ FRIENDY ACCES</li>
+<li>✓ MORE APPS</li>
+</ul>
+</div>
+</div>
+</section>
 <script>
-const q=document.getElementById('q'),cards=[...document.querySelectorAll('.card')],empty=document.getElementById('empty');
-q.addEventListener('input',()=>{
-  const v=q.value.trim().toLowerCase();let shown=0;
-  cards.forEach(c=>{const ok=!v||c.dataset.name.includes(v);c.style.display=ok?'':'none';if(ok)shown++});
-  empty.style.display=shown?'none':'block';
-});
+if(document.documentElement.classList.contains('sesi-hidup')&&
+   (!location.hash||location.hash==='#beranda')){
+ document.getElementById('beranda').hidden=false;
+ try{
+  var _id=JSON.parse(localStorage.getItem('portal_identitas')||'null');
+  if(_id){
+   var _esc=function(v){return String(v||'').replace(/[&<>"]/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+   document.getElementById('berandaIdentitas').innerHTML=
+    [[_id.nik,_id.nama],[_id.kodeToko,_id.namaToko],[_id.kodeBranch,_id.namaBranch]]
+    .map(function(r){return '<div>'+_esc(r.filter(Boolean).join(' | '))+'</div>'}).join('');
+  }
+ }catch(e){}
+}
 </script>
-</body>
-</html>
+
+<section class="card" id="profilCard" hidden>
+<h2>PROFIL</h2>
+<dl id="profilList" style="display:grid;grid-template-columns:140px 1fr;gap:8px 14px;margin:0"></dl>
+<div id="switchBox" hidden style="margin-top:16px">
+<div class="row"><input id="switchKode" maxlength="4" placeholder="Kode Toko" aria-label="Kode Toko" style="text-transform:uppercase">
+<button id="btnSwitchToko">SWITCH TOKO</button></div>
+</div>
+<div class="msg" id="profilMsg"></div>
+<div class="actions"><button class="ghost" id="btnPerpanjang">LANGGANAN</button>
+<button class="ghost" id="btnRequestResetDevice">REQUEST RESET DEVICE</button>
+<button class="red" id="btnLogout">LOGOUT</button></div>
+</section>
+
+<section class="card" id="snkCardLanding" hidden style="padding:0;overflow:hidden">
+<button type="button" class="card-btn" id="btnSnkLanding" aria-expanded="false" aria-controls="snkDetail" style="padding:20px">
+<span class="top"><span class="judul">SYARAT DAN KETENTUAN</span>
+<span class="chev" aria-hidden="true">⌄</span></span>
+</button>
+<div class="collapse" id="snkDetail"><div class="collapse-inner">
+<div class="detail-isi">
+<div class="muted" id="snkCardVersi" style="margin-bottom:10px"></div>
+<div class="snk-isi-landing" id="snkCardIsi"></div>
+</div>
+</div></div>
+</section>
+
+<section class="card" id="featureCard" hidden style="padding:0;overflow:hidden">
+<button type="button" class="card-btn" id="btnFeature" aria-expanded="false" aria-controls="featureDetail" style="padding:20px">
+<span class="top"><span class="judul">Feature &amp; Benefit</span>
+<span class="chev" aria-hidden="true">⌄</span></span>
+</button>
+<div class="collapse" id="featureDetail"><div class="collapse-inner">
+<div class="detail-isi">
+<ul class="benefit-list" id="featureGrid"></ul>
+</div>
+</div></div>
+</section>
+
+<section id="listAppCard">
+<button type="button" class="card card-btn" id="btnListApp" aria-expanded="false" aria-controls="appListDetail">
+<span class="top"><span class="judul">LIST APP TERSEDIA</span>
+<span class="chev" aria-hidden="true">⌄</span></span>
+</button>
+</section>
+
+<div class="collapse" id="appListDetail"><div class="collapse-inner">
+<div class="grid" id="appGrid"></div>
+</div></div>
+
+<section class="card" id="langganan" hidden>
+<h2>LANGGANAN</h2>
+<div class="pkgs" id="pkgs"></div>
+<div class="pkgs" style="margin-top:10px">
+<button type="button" class="pkg" id="btnPaketTerbatas" aria-expanded="false"><b>PAKET TERBATAS</b><span>FREE</span></button>
+</div>
+<div id="paketTerbatasDetail" hidden style="margin-top:12px">
+<div style="font-weight:800">Paket terbatas</div>
+<ul class="benefit-list" id="paketTerbatasList" style="margin-top:8px">
+<li>Clerk 0rp</li>
+</ul>
+</div>
+<div id="qrBox"></div>
+<img class="qr" id="qrImg" alt="QRIS" hidden>
+<div class="muted" id="payNominal" style="text-align:center"></div>
+<div style="max-width:520px;margin:16px auto 0;display:grid;gap:10px">
+<input id="payToko" maxlength="8" placeholder="Kode Toko" aria-label="Kode Toko" readonly style="text-transform:uppercase">
+<input id="bukti" type="file" accept="image/*" aria-label="Bukti bayar" style="padding:12px 14px;height:auto">
+<button id="btnOrder">PROSES</button>
+</div>
+<div class="msg" id="payMsg"></div>
+</section>
+
+<footer>powered by<br><b>xinzui.labs - sumatera</b><br>Copyright©2026 XINZUI.LABS</footer>
+</main>
+
+<div class="modal" id="appModal" hidden><div class="box">
+<img id="modalLogo" alt="">
+<h2 id="modalNama"></h2>
+<div class="muted" id="modalFungsi"></div>
+<div style="font-weight:800;margin-top:12px" id="modalArahan"></div>
+<div class="actions"><button class="ghost" id="btnModalTutup">TUTUP</button>
+<button id="btnModalAksi">CHECK DATA</button></div>
+</div></div>
+
+<div class="modal" id="loginModal" hidden><div class="box">
+<h2 id="loginJudul">LOGIN</h2>
+<div class="loginbox">
+<input id="loginKodeToko" maxlength="4" placeholder="Kode Toko" aria-label="Kode Toko" hidden style="text-transform:uppercase">
+<input id="pin" type="password" inputmode="text" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="64" placeholder="PASSWORD SIS/POS" aria-label="Password SIS/POS">
+<div class="msg" id="loginMsg"></div>
+<button id="btnLogin">LOGIN</button>
+<button class="ghost" id="btnLoginBatal">BATAL</button>
+</div>
+</div></div>
+
+<div class="modal" id="snkModal" hidden><div class="box" style="width:min(560px,100%)">
+<h2 id="snkJudul">SYARAT DAN KETENTUAN</h2>
+<div class="muted" id="snkVersi" style="margin-bottom:12px"></div>
+<div id="snkIsi"></div>
+<label class="snk-check" id="snkCheckRow" hidden><input type="checkbox" id="snkPahamCheck" disabled> Saya sudah membaca dan paham</label>
+<div class="actions"><button class="ghost" id="btnSnkTutup">TUTUP</button>
+<button class="ghost" id="btnSnkBatal" hidden disabled>BATAL (10)</button>
+<button id="btnSnkPaham" hidden disabled>PAHAM (10)</button></div>
+</div></div>
+
+<aside class="chat-panel" id="chatPanel" hidden aria-label="Live Chat">
+<div class="chat-head"><h2>LIVE CHAT</h2>
+<button type="button" id="btnChatTutup" aria-label="Tutup Live Chat">&times;</button></div>
+<div class="chatlog" id="chatLog"></div>
+<div class="msg" id="chatMsg"></div>
+<div class="reply-bar" id="chatReplyBar" hidden><div class="grow"><div class="quote" style="margin:0"><b id="chatReplyNama">Admin</b><span id="chatReplyPesan"></span></div></div><button type="button" id="btnChatReplyBatal" aria-label="Batal balas">&times;</button></div>
+<div class="chat-preview" id="chatPreview" hidden>
+<img id="chatPreviewImg" alt="Preview file" hidden>
+<div class="nama" id="chatPreviewNama"></div>
+<button type="button" id="btnChatHapusFile" aria-label="Hapus file">&times;</button>
+</div>
+<div class="chat-compose">
+<button type="button" class="ikon" id="btnChatLampiran" aria-label="Lampirkan file">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.4 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
+<input id="chatGambar" type="file" accept="image/*,application/pdf,text/plain,.pdf,.txt" aria-label="File chat" hidden>
+<textarea id="chatText" placeholder="Pesan" aria-label="Pesan" rows="1"></textarea>
+<button type="button" class="ikon kirim" id="btnChat" aria-label="Kirim pesan">
+<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21.85 12 3.4 3.6l-.01 6.53L14 12 3.39 13.87z"/></svg></button>
+</div>
+</aside>
+
+<button type="button" class="chat-toggle" id="chatToggle" aria-label="Live Chat" aria-expanded="false">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/></svg>
+<span class="bb-badge" id="chatBadgeFloat" hidden>0</span></button>
+<div class="ctx-menu" id="ctxMenuPortal" hidden role="menu"></div>
+
+<nav class="bottombar" aria-label="Navigasi portal"><span class="nav-indicator" aria-hidden="true"></span>
+<button type="button" class="bb-btn aktif" id="navBeranda" aria-current="page">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10.5 9-7.5 9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
+<span>Beranda</span></button>
+<button type="button" class="bb-btn" id="navAplikasi">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg>
+<span>Aplikasi</span><span class="bb-badge" id="forumBadgeNav" hidden>0</span></button>
+<button type="button" class="bb-btn" id="navChat" aria-expanded="false">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/></svg>
+<span>Live Chat</span><span class="bb-badge" id="chatBadge" hidden>0</span></button>
+<button type="button" class="bb-btn" id="navProfil">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 21c.8-3.6 3.9-5.5 7.5-5.5s6.7 1.9 7.5 5.5"/></svg>
+<span>Profil</span></button>
+</nav>
+
+<script>/* qrcode-generator MIT Kazuhiko Arase */
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(col * cellSize, row * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const rp=n=>'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const linkify=s=>{const t=String(s??'');const re=/(https?:\/\/[^\s<>"']+)/gi;let out='',last=0,m;
+ while((m=re.exec(t))){let url=m[1],tail='';
+  while(/[.,;:!?]$/.test(url)){tail=url.slice(-1)+tail;url=url.slice(0,-1)}
+  while(/[\)\]}]$/.test(url)){const tutup=url.slice(-1),buka={')':'(',']':'[','}':'{'}[tutup];
+   if(url.split(buka).length-1>=url.split(tutup).length-1)break;
+   tail=tutup+tail;url=url.slice(0,-1)}
+  out+=esc(t.slice(last,m.index))+'<a class="chat-link" href="'+esc(url)+
+   '" target="_blank" rel="noopener noreferrer">'+esc(url)+'</a>'+esc(tail);
+  last=m.index+m[1].length}
+ return out+esc(t.slice(last))};
+let me=null,catalog=null,payPkg=null,apps=[];
+let chatTerbuka=false,chatUnread=0,chatFile=null,chatPollTimer=null,navAktif='beranda',snkNikTerakhir=null,loginTrialMode=false,pendingClerk=false;
+let chatRowsPortal=[],chatBalasPortal=null,chatClientIdPortal=null,chatUnreadDikenal=null,chatKirimPortal=false;
+let forumUnread=0,forumPollTimer=null,forumNotifTerakhir=null;
+// Notif tetap 10 detik. Non-notif dilambatkan hemat kuota Workers:
+// catalog landing 60 detik, sesi/langganan/order/trial 30 detik.
+const NOTIF_POLL_MS=10000;
+const CATALOG_REFRESH_MS=60000;
+const SESI_REFRESH_MS=30000;
+let autoRefreshTimer=null,autoRefreshJalan=false,chatPollJalan=false,
+ forumPollJalan=false,portalSigTerakhir=null,chatSigTerakhir=null,
+ autoRefreshTerakhir=0;
+let sesiSementara=false;
+function slugDariHash(){
+ const h=location.hash.replace('#','');
+ return ['beranda','aplikasi','chat','profil','langganan'].includes(h)?h:'beranda';
+}
+function setSlug(nama){
+ const tujuan='#'+nama;
+ if(location.hash!==tujuan){
+  try{history.replaceState(null,'',location.pathname+location.search+tujuan)}catch(e){}
+ }
+}
+function simpanCacheCatalog(){
+ if(!catalog)return;
+ try{localStorage.setItem('portal_catalog_cache',JSON.stringify({
+  apps:catalog.apps||[],features:catalog.features||[],snk:catalog.snk||null,
+  appTerbatas:catalog.appTerbatas||[],appPremiumFitur:catalog.appPremiumFitur||[],
+  maintenance:catalog.maintenance||{},menuDisableOptions:catalog.menuDisableOptions||[],
+  portal:[]}));}catch(e){}
+}
+function bacaCacheCatalog(){
+ try{const c=JSON.parse(localStorage.getItem('portal_catalog_cache')||'null');
+  return c&&Array.isArray(c.apps)?c:null}catch(e){return null}
+}
+function simpanSesiUi(){
+ if(!me||!me.loggedIn)return;
+ try{localStorage.setItem('portal_sesi_ui',JSON.stringify({
+  nik:me.nik,nama:me.nama,jabatan:me.jabatan,kodeToko:me.kodeToko,
+  namaToko:me.namaToko,kodeBranch:me.kodeBranch,namaBranch:me.namaBranch,
+  branch:me.branch,aktif:!!me.aktif,free:!!me.free,taskForce:!!me.taskForce,crew:!!me.crew,
+  userKhusus:!!me.userKhusus,clerkAkses:!!me.clerkAkses,ohAkses:!!me.ohAkses,
+  menuDisable:me.menuDisable||[],entitlements:me.entitlements||{},
+  masaAktif:me.masaAktif||null,jumlahDevice:me.jumlahDevice||0,
+  maxDevice:me.maxDevice||1,sesiBerakhir:me.sesiBerakhir||null,testAdmin:!!me.testAdmin,
+  clerkTrial:me.clerkTrial||null,soTrial:me.soTrial||null,
+  requestResetDevice:me.requestResetDevice||null,
+  jumatFreeClerk:me.jumatFreeClerk||null}));}catch(e){}
+}
+function bacaSesiUi(){
+ try{
+  const ui=JSON.parse(localStorage.getItem('portal_sesi_ui')||'null');
+  if(ui&&ui.nik)return {...ui,loggedIn:true,clerkBoleh:!ui.crew};
+  const id=JSON.parse(localStorage.getItem('portal_identitas')||'null');
+  if(id&&id.nik)return {...id,loggedIn:true,clerkBoleh:!id.crew,free:true,
+   menuDisable:[],entitlements:{}};
+ }catch(e){}
+ return null;
+}
+async function api(path,opts={}){const timeoutMs=opts.timeoutMs||15000;delete opts.timeoutMs;let r;try{r=await fetch(path,{headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(timeoutMs),...opts})}catch(e){throw new Error(e&&e.name==='TimeoutError'?'Server lambat, coba lagi':'Koneksi gagal, coba lagi')}
+ const d=await r.json().catch(()=>({}));if(!r.ok){const spesifik=d.pesan||d.error||(r.status===429?'Terlalu sering, coba lagi sebentar':r.status===503?'Server sibuk, coba lagi sebentar':r.status>=500?'Server error '+r.status+', coba lagi sebentar':'Permintaan ditolak server ('+r.status+')');const e=new Error(spesifik);e.data=d;e.status=r.status;throw e}return d}
+const APP_WARNA={
+ 'inventory':['#0284c7','#e0f2fe','#bae6fd'],
+ 'planogram':['#7c3aed','#ede9fe','#ddd6fe'],
+ 'jadwal-so':['#0f766e','#ccfbf1','#99f6e4'],
+ 'daily-performance':['#e11d48','#ffe4e6','#fecdd3'],
+ 'stock-opname':['#b7791f','#fff3c4','#f2d06b'],
+ 'stock-opname-v2':['#16a34a','#dcfce7','#bbf7d0'],
+ 'report-23-24':['#4f46e5','#e0e7ff','#c7d2fe'],
+ 'mutasi-per-plu':['#0891b2','#cffafe','#a5f3fc'],
+ 'clerk':['#ea580c','#ffedd5','#fed7aa'],
+ 'akses-cctv':['#475569','#e2e8f0','#cbd5e1'],
+ 'music-mp3':['#db2777','#fce7f3','#fbcfe8'],
+ 'lpb-pda':['#0f766e','#ccfbf1','#99f6e4'],
+ 'report-39':['#0e7490','#cffafe','#a5f3fc'],
+ 'penjualan-kasir-sementara':['#b45309','#fef3c7','#fde68a'],
+ 'forum':['#059669','#d1fae5','#a7f3d0'],
+ 'coming-soon':['#b7791f','#fff3c4','#f2d06b']};
+const APP_FUNGSI={
+ 'inventory':'Stok & harga PLU','planogram':'Isi rak',
+ 'jadwal-so':'Partial & Customize','daily-performance':'Performa toko',
+ 'stock-opname':'Selisih SO','stock-opname-v2':'Cetak selisih SO',
+ 'report-23-24':'Penjualan & setoran','mutasi-per-plu':'Mutasi per PLU',
+ 'clerk':'Setoran kasir','akses-cctv':'Kamera toko',
+ 'music-mp3':'Cari & putar MP3','lpb-pda':'Detail item kontainer',
+ 'report-39':'Register dokumen koreksi',
+ 'penjualan-kasir-sementara':'Qty penjualan per PLU','forum':'Diskusi member',
+ 'coming-soon':'Aplikasi berikutnya'};
+const APP_IKON={
+ 'inventory':'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/><path d="M8 10.5h5M10.5 8v5"/>',
+ 'planogram':'<path d="M4 4h16v16H4z"/><path d="M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/>',
+ 'jadwal-so':'<rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m8.5 15 2.3 2.3 4.7-4.8"/>',
+ 'daily-performance':'<path d="M4 20V10M9.3 20V5M14.7 20v-8M20 20V7"/><path d="m4 7 5-3 5 3 6-4"/>',
+ 'stock-opname':'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4.5V3h6v1.5"/><path d="m9 14 2 2 4-4.5"/>',
+ 'stock-opname-v2':'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="m9 13 2 2 4-4.5M9 7h6"/>',
+ 'report-23-24':'<path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+ 'mutasi-per-plu':'<path d="M4 7h13M13.5 3.5 17 7l-3.5 3.5"/><path d="M20 17H7M10.5 13.5 7 17l3.5 3.5"/>',
+ 'clerk':'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="16.5" cy="15" r="1.4" fill="currentColor" stroke="none"/>',
+ 'akses-cctv':'<path d="m3 9 13-4 2 5-13 4z"/><path d="M8 14v4h7"/><circle cx="17" cy="17" r="3"/>',
+ 'music-mp3':'<path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/>',
+ 'lpb-pda':'<path d="M12 3 21 8v8l-9 5-9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+ 'report-39':'<path d="M7 3h10v18l-2.5-2L12 21l-2.5-2L7 21z"/><path d="M9.5 8h5M9.5 12h5M9.5 16h3"/>',
+ 'penjualan-kasir-sementara':'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16"/><circle cx="8" cy="14.5" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="14.5" r="1" fill="currentColor" stroke="none"/><circle cx="16" cy="14.5" r="1" fill="currentColor" stroke="none"/>',
+ 'forum':'<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4z"/><path d="M8 10h8M8 13.5h5"/>',
+ 'coming-soon':'<path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/>'};
+function ikonApp(a){
+ const jalur=APP_IKON[a.id]||APP_IKON['coming-soon'];
+ return '<span class="logo-wrap" aria-hidden="true"><svg class="app-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+jalur+'</svg></span>';
+}
+function renderApps(){
+ const masuk=!!(me&&me.loggedIn);
+ const CREW_APPS=['planogram','report-23-24','jadwal-so','daily-performance','music-mp3','forum','inventory'];
+ const daftar=me&&me.crew?apps.filter(a=>CREW_APPS.includes(a.id)):apps;
+ $('appGrid').innerHTML=daftar.map(a=>({a,i:apps.indexOf(a)})).filter(x=>x.a.status!=='nonaktif').map(({a,i})=>{
+  const kunci=masuk&&appPremiumWajib(a)&&!aksesApp(a);
+  const kuning=a.status==='coming-soon';
+  const ket=a.id==='stock-opname'?'maintenance':(kuning?'COMING SOON':'');
+  const warna=APP_WARNA[a.id]||APP_WARNA.inventory;
+  const gaya=' style="--app:'+warna[0]+';--app-soft:'+warna[1]+';--app-border:'+warna[2]+'"';
+  const isi=(a.id==='forum'?'<span class="app-badge" id="forumBadgeApp" hidden>0</span>':'')+'<span class="top">'+
+   ikonApp(a)+
+   '<span><span class="name">'+esc(a.nama)+'</span>'+
+   '<span class="fungsi">'+esc(APP_FUNGSI[a.id]||a.fungsi||'')+'</span>'+
+   (ket?'<span class="ket">'+ket+'</span>':'')+'</span></span>';
+  // Landing sebelum login: card detail tidak bisa diklik.
+  // Klik aplikasi hanya sesudah login ke portal/Beranda.
+  return masuk?'<button class="card app'+(kunci?' premium':'')+(kuning?' kuning':'')+'"'+gaya+' data-app="'+i+'"'+(kunci?' aria-label="'+esc(a.nama)+' Premium"':'')+'>'+isi+'</button>'
+   :'<div class="card app app-landing'+(kuning?' kuning':'')+'"'+gaya+' aria-disabled="true">'+isi+'</div>';
+ }).join('');
+ if(masuk)document.querySelectorAll('[data-app]').forEach(el=>el.onclick=()=>klikApp(apps[Number(el.dataset.app)]));
+ updateBadgeForum(forumUnread);
+}
+function snkAktif(){const k=catalog&&catalog.snk;return k&&k.aktif?k:null}
+function snkSudahSetuju(nik){const k=snkAktif();if(!k||!nik)return false;
+ if(me&&me.nik===nik&&me.snkSudahSetuju===true&&
+  (!me.snkVersi||me.snkVersi===k.versi))return true;
+ try{return localStorage.getItem('portal_snk_'+nik+'_'+k.versi)==='1'||
+  localStorage.getItem('clerk_snk_'+nik)===k.versi}catch(e){return false}}
+function simpanSnkSetuju(nik){const k=snkAktif();if(!k||!nik)return;
+ try{localStorage.setItem('portal_snk_'+nik+'_'+k.versi,'1');
+  localStorage.setItem('clerk_snk_'+nik,k.versi)}catch(e){}}
+function renderFeatures(){
+ const list=(catalog&&catalog.features)||[];
+ const tampil=!(me&&me.loggedIn)&&list.length>0;
+ $('featureCard').hidden=!tampil;
+ if(!tampil)return;
+ $('featureGrid').innerHTML=list.map(f=>'<li>'+esc(f.judul)+'</li>').join('');
+}
+function toggleCollapse(btnId,panelId){
+ const btn=$(btnId),panel=$(panelId);
+ const buka=!panel.classList.contains('open');
+ panel.classList.toggle('open',buka);
+ btn.setAttribute('aria-expanded',String(buka));
+ return buka;
+}
+function renderSnkUI(){
+ const k=snkAktif();
+ $('snkCardLanding').hidden=!k||!!(me&&me.loggedIn);
+ if(k){$('snkCardVersi').textContent=k.versi?'Versi '+k.versi:'';
+  $('snkCardIsi').textContent=k.isi||'';}
+}
+let snkTimer=null,snkSisa=0,snkSetelahPaham=null,snkGateAktif=false;
+function isiSnkModal(){const k=snkAktif();if(!k)return false;
+ $('snkJudul').textContent=k.judul||'SYARAT DAN KETENTUAN';
+ $('snkVersi').textContent=k.versi?'Versi '+k.versi:'';
+ $('snkIsi').textContent=k.isi||'';
+ return true;
+}
+// Baca S&K dari landing: bebas ditutup, tidak menyimpan persetujuan.
+function bukaSnk(){if(!isiSnkModal())return;
+ clearInterval(snkTimer);snkGateAktif=false;snkSetelahPaham=null;
+ $('snkCheckRow').hidden=true;$('btnSnkBatal').hidden=true;
+ $('btnSnkPaham').hidden=true;$('btnSnkTutup').hidden=false;
+ $('snkModal').hidden=false;
+}
+function segarkanTombolSnkGate(){
+ $('btnSnkBatal').disabled=snkSisa>0;
+ $('btnSnkBatal').textContent=snkSisa>0?'BATAL ('+snkSisa+')':'BATAL';
+ $('snkPahamCheck').disabled=snkSisa>0;
+ $('btnSnkPaham').disabled=snkSisa>0||!$('snkPahamCheck').checked;
+ $('btnSnkPaham').textContent=snkSisa>0?'PAHAM ('+snkSisa+')':'PAHAM';
+}
+// Gate login pola CLERK: terkunci 10 detik, lalu checklist, baru PAHAM.
+// Berlaku 1x per NIK untuk versi S&K aktif; versi baru wajib lagi.
+function bukaSnkGate(setelahPaham){if(!isiSnkModal()){setelahPaham();return}
+ snkGateAktif=true;snkSetelahPaham=setelahPaham||null;
+ $('snkPahamCheck').checked=false;
+ $('snkCheckRow').hidden=false;$('btnSnkBatal').hidden=false;
+ $('btnSnkPaham').hidden=false;$('btnSnkTutup').hidden=true;
+ $('snkModal').hidden=false;
+ snkSisa=10;segarkanTombolSnkGate();
+ clearInterval(snkTimer);
+ snkTimer=setInterval(()=>{snkSisa--;
+  if(snkSisa<=0){snkSisa=0;clearInterval(snkTimer)}
+  segarkanTombolSnkGate();},1000);
+}
+function tutupSnkGate(){clearInterval(snkTimer);snkGateAktif=false;
+ snkSetelahPaham=null;$('snkModal').hidden=true}
+$('btnSnkLanding').onclick=()=>toggleCollapse('btnSnkLanding','snkDetail');
+$('btnSnkBeranda').onclick=()=>{
+ const d=$('snkBerandaDetail');d.hidden=!d.hidden;
+ $('btnSnkBeranda').setAttribute('aria-expanded',String(!d.hidden));
+ $('snkBerandaLabel').textContent=d.hidden?'TAMPILKAN DETAIL ⌄':'SEMBUNYIKAN DETAIL ⌃';
+};
+$('btnFeature').onclick=()=>toggleCollapse('btnFeature','featureDetail');
+$('btnSnkTutup').onclick=()=>{if(!snkGateAktif)$('snkModal').hidden=true};
+$('snkPahamCheck').onchange=segarkanTombolSnkGate;
+$('btnSnkBatal').onclick=()=>{if(snkSisa>0)return;tutupSnkGate()};
+$('btnSnkPaham').onclick=()=>{
+ if(snkSisa>0||!$('snkPahamCheck').checked)return;
+ if(me&&me.nik){simpanSnkSetuju(me.nik);me.snkSudahSetuju=true;me.snkVersi=snkAktif()?snkAktif().versi:me.snkVersi}
+ const lanjut=snkSetelahPaham;tutupSnkGate();
+ if(lanjut)lanjut();
+};
+function renderPaketTerbatas(){
+ const paketTerbatas=((catalog&&catalog.portal)||[])
+  .find(p=>/terbatas/i.test(p.nama||''));
+ const list=(paketTerbatas&&paketTerbatas.menuDisable&&paketTerbatas.menuDisable.length)
+  ?paketTerbatas.menuDisable
+  :((catalog&&catalog.appTerbatas)||['clerk']);
+ const label={'clerk':'Clerk 0rp','stock-opname-v2':'Stock Opname V2',
+  'check-oh-so':'Check OH saat proses SO berlangsung'};
+ const nama={};(apps||[]).forEach(a=>nama[a.id]=a.nama);
+ $('paketTerbatasList').innerHTML=list.map(id=>'<li>'+esc(label[id]||nama[id]||id)+'</li>').join('')
+  ||'<li>Belum ada data.</li>';
+}
+function renderCatalog(){
+ simpanCacheCatalog();
+ renderApps();renderFeatures();renderSnkUI();renderPaketTerbatas();
+ if(!$('langganan').hidden)renderPaket();
+}
+const APP_PREMIUM_WAJIB=['clerk','stock-opname-v2'];
+function appPremiumWajib(a){return APP_PREMIUM_WAJIB.includes(a.id)||
+ a.terbatas||(me&&me.menuDisable||[]).includes(a.id)}
+function aksesApp(a){
+ if(!me)return false;
+ if(me.crew)return ['planogram','report-23-24','jadwal-so','daily-performance','music-mp3','forum','inventory'].includes(a.id);
+ if(me.adminPortal)return a.id!=='stock-opname';
+ if(me.taskForce)return true;
+ if((me.menuDisable||[]).includes(a.id))return false;
+ if(a.id==='clerk')return !!me.clerkAkses;
+ if(a.id==='stock-opname')return false;
+ if(a.id==='stock-opname-v2')return !!me.ohAkses;
+ return true;
+}
+function sesiClerkHidup(){
+ try{
+  const token=localStorage.getItem('clerk_token')||'';
+  const u=JSON.parse(localStorage.getItem('clerk_user')||'null');
+  if(!token||!u)return false;
+  if(me&&me.adminPortal)return !!u.isAdmin;
+  if(!me||String(u.nik||'')!==String(me.nik||''))return false;
+  const exp=Math.max(Number(u.sesiDeadline)||0,Number(u.sesiBerakhir)||0,
+   Number(localStorage.getItem('portal_exp')||0));
+  return exp>Date.now()+5000;
+ }catch(e){return false}
+}
+async function klikApp(a){
+ if(me&&me.loggedIn){
+  if(appPremiumWajib(a)&&!aksesApp(a)){bukaModal(a,'LANGGANAN');return}
+  if(a.id==='forum'&&'Notification' in window&&Notification.permission==='default')
+   Notification.requestPermission().catch(()=>{});
+  if(a.id==='clerk'&&a.status==='live'){
+   if(me.testAdmin){popupCard({judul:'CLERK 0 RP',
+    teks:'Mode TEST LOGIN USER: proses CLERK dinonaktifkan'});return}
+   if(!sesiClerkHidup()){
+    // Sesi modul Clerk habis/hilang sementara sesi portal masih hidup:
+    // jangan navigasi lalu mental balik. Admin diterbitkan ulang,
+    // member login PIN lagi lalu otomatis masuk Clerk.
+    if(me.adminPortal){
+     try{
+      const d=await api('/api/portal/admin/portal',{method:'POST',
+       body:JSON.stringify({kodeToko:me.kodeToko||'2GAH'})});
+      if(d.clerk&&d.clerk.token){
+       localStorage.setItem('clerk_token',d.clerk.token);
+       localStorage.setItem('clerk_user',JSON.stringify(d.clerk));
+      }
+      if(d.sesiBerakhir)localStorage.setItem('portal_exp',String(d.sesiBerakhir));
+     }catch(e){popupCard({judul:'CLERK 0 RP',teks:e.message});return}
+    }else{
+     pendingClerk=true;
+     bukaLogin(false);
+     $('loginMsg').textContent='Sesi CLERK habis, login PIN lagi untuk masuk CLERK 0 RP';
+     $('loginMsg').className='msg err';
+     return;
+    }
+   }
+  }
+  if(a.status==='live'&&a.route){location.href=window.__XZ_BASE+a.route;return}
+  bukaModal(a,a.id==='stock-opname'?'maintenance':'COMING SOON');return;
+ }
+ return; // sebelum login card landing tidak bisa diklik
+}
+function bukaModal(a,arahan){
+ $('modalLogo').src=a.logo||'/xinzui-labs/assets/favicon.png';
+ $('modalNama').textContent=a.nama;
+ const arahanTeks=arahan==='maintenance'?'maintenance':arahan==='COMING SOON'?'COMING SOON':
+  arahan==='LANGGANAN'?'PREMIUM':arahan;
+ let fungsiTeks=(a.fungsi||'')+
+  ((arahan==='LANGGANAN'&&((catalog&&catalog.appTerbatas)||[]).includes('check-oh-so'))
+   ?' · Check OH saat proses SO berlangsung':'');
+ // Keterangan sama dengan arahan (maintenance/COMING SOON) tampil satu saja.
+ if(fungsiTeks.trim().toLowerCase()===String(arahanTeks).trim().toLowerCase())
+  fungsiTeks='';
+ $('modalFungsi').textContent=fungsiTeks;
+ $('modalFungsi').hidden=!fungsiTeks;
+ $('modalArahan').textContent=arahanTeks;
+ // Popup premium hanya LANGGANAN + TUTUP.
+ // Aksi TUTUP tidak didobel tombol TUTUP bawaan.
+ const aksiTutup=arahan==='COMING SOON'||arahan==='maintenance';
+ $('btnModalTutup').hidden=aksiTutup;
+ $('btnModalAksi').textContent=aksiTutup?'TUTUP':arahan;
+ $('btnModalAksi').onclick=()=>{
+  $('appModal').hidden=true;
+  if(arahan==='LOGIN')bukaLogin(false);
+  else if(arahan==='LANGGANAN')tampilLangganan();
+  else $('nik').focus();
+ };
+ $('appModal').hidden=false;
+}
+$('btnModalTutup').onclick=()=>$('appModal').hidden=true;
+function renderDetail(){
+ const rows=[['NIK',me.nik],['Nama',me.nama],
+  ['Kode Toko',me.taskForce?'Bebas pilih toko':me.kodeToko],
+  ['Nama Toko',me.taskForce?'USER DC':me.namaToko],
+  ['Branch',me.taskForce?'TASKFORCE':me.branch],
+  ['Jabatan',me.taskForce?'TASKFORCE':me.jabatan],
+  ['Status','<span class="status '+(me.aktif?'on':'off')+'">'+me.statusAktif+'</span>']];
+ $('detailList').innerHTML=rows.map(r=>'<dt>'+esc(r[0])+'</dt><dd>'+(r[0]==='Status'?r[1]:esc(r[1]||'-'))+'</dd>').join('');
+ $('detailCard').hidden=false;
+ $('btnShowLogin').hidden=!(me.loginBoleh||me.clerkBoleh||me.crew);
+ if(me.kodeToko)$('payToko').value=me.kodeToko;
+}
+
+function tglProfil(v){if(!v)return 'Permanen';const d=new Date(v);
+ return isNaN(d)?String(v):d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}
+async function renderProfil(){
+ const ent=me.entitlements||{};
+ const status=me.taskForce?'USER DC · TASKFORCE':ent.all?'ALL ACCESS AKTIF':me.aktif?'AKTIF':'FREE';
+ let gps='-';
+ try{
+  if(navigator.permissions&&navigator.permissions.query){
+   const izin=await navigator.permissions.query({name:'geolocation'});
+   gps=izin.state==='granted'?'Aktif':izin.state==='denied'?'Mati':'Belum diizinkan';
+  }
+ }catch(e){}
+ const terakhir=Number(localStorage.getItem('portal_last_activity')||Date.now());
+ const exp=terakhir+10*60*1000;
+ const sisa=Math.max(0,Math.ceil((exp-Date.now())/1000));
+ const sesi=sisa?Math.floor(sisa/60)+':'+String(sisa%60).padStart(2,'0'):'-';
+ let tokoAktif=me.tokoAktif||me.kodeToko||'';
+ const bisaSemuaToko=!!(me.userKhusus||me.taskForce||me.adminPortal);
+ try{if(bisaSemuaToko){const cu=JSON.parse(localStorage.getItem('clerk_user')||'null');
+  tokoAktif=(cu&&cu.storeId)||localStorage.getItem('cekexp_store')||tokoAktif}
+  else if(me.kodeToko)localStorage.setItem('cekexp_store',me.kodeToko)}catch(e){}
+ const rows=[['NIK',me.nik],['Nama',me.nama],['Jabatan',me.jabatan],
+  ['Kode Toko',me.kodeToko],['Nama Toko',me.namaToko],
+  ['Branch',[me.kodeBranch,me.namaBranch].filter(Boolean).join(' ')],
+  ['Toko Aktif',tokoAktif||me.kodeToko],['ALL ACCESS',status],
+  ['Masa Aktif',me.aktif?tglProfil(me.masaAktif):'-'],
+  ['Device',(me.jumlahDevice||0)+' / '+(me.maxDevice||1)],
+  ['GPS',gps],['Sesi',sesi],['User Khusus',me.userKhusus?'Ya':'Tidak'],
+  ['Request Reset Device',me.requestResetDevice&&me.requestResetDevice.status==='menunggu'
+   ?'Menunggu admin reset manual':'-']];
+ $('profilList').innerHTML=rows.map(r=>'<dt style="color:#5a6478">'+esc(r[0])+
+  '</dt><dd style="margin:0;font-weight:700;overflow-wrap:anywhere">'+esc(r[1]||'-')+'</dd>').join('');
+ $('switchBox').hidden=!bisaSemuaToko;
+}
+async function bukaProfil(){
+ if(me&&me.loggedIn){tampilView('profil');return}
+ const card=$('profilCard');card.hidden=false;
+ await renderProfil();card.scrollIntoView({behavior:'smooth'});
+}
+async function buktiDevicePortal(){
+ const token=localStorage.getItem('clerk_token')||'';
+ const r=await fetch('/app/clerk/api/challenge',{method:'POST',
+  headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:'{}'});
+ const ch=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(ch.pesan||'Sesi berakhir, login lagi');
+ const kp=await kunciDevice();
+ const sig=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},
+  kp.privateKey,new TextEncoder().encode(ch.nonce));
+ return {nonce:ch.nonce,sig:ch.sig,
+  signature:btoa(String.fromCharCode(...new Uint8Array(sig)))};
+}
+$('btnSwitchToko').onclick=async()=>{
+ const msg=$('profilMsg');msg.className='msg';
+ const kode=$('switchKode').value.trim().toUpperCase();
+ try{
+  if(!/^[A-Z0-9]{4}$/.test(kode))throw new Error('Kode toko tidak valid');
+  const tujuan=await api('/api/portal/switch-toko',{method:'POST',
+   body:JSON.stringify({kodeToko:kode})});
+  let clerkPesan='';
+  if(me.userKhusus){
+   const token=<redacted>('clerk_token')||'';
+   if(token){
+    try{
+     const r=await fetch('/app/clerk/api/switch-toko',{method:'POST',
+      headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
+      body:JSON.stringify({aksi:'switch',storeId:kode,
+       deviceProof:await buktiDevicePortal()})});
+     const d=await r.json().catch(()=>({}));
+     if(!r.ok)throw new Error(d.pesan||'Switch toko Clerk gagal');
+     try{const cu=JSON.parse(localStorage.getItem('clerk_user')||'null');
+      if(cu){cu.storeId=d.storeId;cu.storeNama=d.storeNama;
+       cu.kodeBranch=d.kodeBranch;cu.namaBranch=d.namaBranch;
+       localStorage.setItem('clerk_user',JSON.stringify(cu))}}catch(e){}
+    }catch(e){clerkPesan=' · Clerk: '+e.message}
+   }
+  }
+  localStorage.setItem('cekexp_store',tujuan.kodeToko);
+  // Identitas me ikut toko tujuan: Beranda/Profil tidak basi
+  // menunggu refresh sesudah switch toko mode admin/User Khusus.
+  if(me){me.kodeToko=tujuan.kodeToko;me.namaToko=tujuan.namaToko||'';
+   me.kodeBranch=tujuan.kodeBranch||'';me.namaBranch=tujuan.namaBranch||'';
+   me.branch=[me.kodeBranch,me.namaBranch].filter(Boolean).join(' ')}
+  msg.textContent='Toko aktif: '+tujuan.kodeToko+' | '+tujuan.namaToko+
+   ' · Branch '+[tujuan.kodeBranch,tujuan.namaBranch].filter(Boolean).join(' ')+clerkPesan;
+  msg.className='msg ok';renderBeranda(true);await renderProfil();
+ }catch(e){msg.textContent=e.message;msg.className='msg err'}
+};
+
+let listAppTerbuka=false;
+function setListApp(buka){
+ listAppTerbuka=!!buka;
+ $('appListDetail').classList.toggle('open',
+  listAppTerbuka||!!(me&&me.loggedIn));
+ $('btnListApp').setAttribute('aria-expanded',String(listAppTerbuka));
+}
+$('btnListApp').onclick=()=>setListApp(!listAppTerbuka);
+function renderBeranda(pertahankanView=false){
+ document.body.classList.add('logged-in');
+ var _test=!!(me&&me.testAdmin);
+ try{if(_test)sessionStorage.setItem('xinzui_test_admin','1');
+  else if(me&&me.loggedIn&&!sesiSementara)sessionStorage.removeItem('xinzui_test_admin');
+  _test=_test||sessionStorage.getItem('xinzui_test_admin')==='1'}catch(e){}
+ $('testBanner').hidden=!_test;
+ $('adminBanner').hidden=!(me&&me.adminPortal);
+ if(me&&me.adminPortal)$('adminBannerTeks').textContent=
+  'PORTAL ADMIN · ALL ACCESS · '+(me.adminLabel||'ADMIN');
+ document.documentElement.classList.add('sesi-hidup','siap');
+ try{
+  localStorage.setItem('portal_logged_in','1');
+  localStorage.setItem('portal_identitas',JSON.stringify({
+   nik:me.nik,nama:me.nama,jabatan:me.jabatan,crew:!!me.crew,
+   kodeToko:me.kodeToko,namaToko:me.namaToko,
+   kodeBranch:me.kodeBranch,namaBranch:me.namaBranch}));
+  if(!sesiSementara)simpanSesiUi();
+ }catch(e){}
+ $('landing').hidden=true;
+ $('snkCardLanding').hidden=true;$('listAppCard').hidden=true;
+ $('featureCard').hidden=true;
+ if(!me.userKhusus&&!me.taskForce&&me.kodeToko){
+  try{localStorage.setItem('cekexp_store',me.kodeToko)}catch(e){}}
+ const tokoAktifTf=me.taskForce?(localStorage.getItem('cekexp_store')||me.kodeToko||''):'';
+ $('berandaIdentitas').innerHTML=(me.taskForce
+  ?[[me.nik,me.nama],['USER DC','TASKFORCE'],[tokoAktifTf,'']]
+  :[[me.nik,me.nama],[me.kodeToko,me.namaToko],[me.kodeBranch,me.namaBranch]])
+  .map(r=>'<div>'+esc(r.filter(Boolean).join(' | '))+'</div>').join('');
+ // Menu TaskForce hanya 5 aplikasi, Crew 7 aplikasi + Live Chat:
+ // Langganan Crew disembunyikan, Live Chat + Forum tampil.
+ $('navChat').hidden=!!me.taskForce;
+ $('chatToggle').hidden=!!me.taskForce;
+ $('btnPerpanjang').hidden=!!(me.taskForce||me.crew);
+ document.querySelector('.saluran-beranda').hidden=false;
+ document.querySelector('.feature-beranda').hidden=false;
+ document.querySelector('.bottombar').style.gridTemplateColumns='';
+ document.querySelector('.nav-indicator').style.width='';
+ const snkB=snkAktif();
+ $('berandaSnkIsi').textContent=snkB
+  ?('SYARAT DAN KETENTUAN'+(snkB.versi?' · Versi '+snkB.versi:'')+'\n'+(snkB.isi||'')):'';
+ const tgl=new Date().toLocaleDateString('id-ID',
+  {day:'numeric',month:'long',year:'numeric'});
+ $('berandaSambutan').textContent=
+  'selamat datang '+(me.nama||'')+'\n'+
+  'di xinzui.labs, app ini merupakan alat bantu buat memudahkan teman-teman dalam keberlangsungan bekerja,dengan sadar menggunakan app ini dengan semestinya.\n'+
+  'dan pastikan membaca dan memahami *Syarat dan Ketentuan yang berlaku*.\n'+
+  'segala perbuatan untuk fraud ditanggung masing-masing.\n\n'+
+  'tetap semangat dalam beraktivitas\n'+
+  'salam tanggal '+tgl+'\n\n'+
+  'best regard\n\n'+
+  'xinzui.labs - Sumatera';
+ mulaiJagaSesi();mulaiPollChat();mulaiPollForum();mulaiAutoRefresh();
+ if(pertahankanView&&navAktif==='chat'&&chatTerbuka){setNavAktif('chat');return}
+ if(pertahankanView&&slugDariHash()==='langganan'&&!$('langganan').hidden)return;
+ const tujuan=pertahankanView
+  ?(['aplikasi','profil'].includes(navAktif)?navAktif:
+    ['aplikasi','profil'].includes(slugDariHash())?slugDariHash():'beranda')
+  :'beranda';
+ tampilView(tujuan);
+}
+$('btnAdminKeluar').onclick=async()=>{
+ try{await api('/api/portal/logout',{method:'POST',body:'{}'})}catch(e){}
+ try{['portal_exp','portal_last_activity','portal_logged_in','portal_sesi_ui']
+  .forEach(k=>localStorage.removeItem(k))}catch(e){}
+ location.href='/xinzui-labs/akses-labs/'};
+function renderPaket(){
+ const list=(catalog&&catalog.portal)||[];
+ if(!payPkg||!list.some(p=>String(p.id)===String(payPkg.id))){
+  payPkg=list.find(p=>/all acces/i.test(p.nama||'')&&Number(p.hari)===30)||
+   list.find(p=>Number(p.hari)===30&&Number(p.harga)===30000)||list[0]||null;
+ }else payPkg=list.find(p=>String(p.id)===String(payPkg.id));
+ $('pkgs').innerHTML=list.map((p,i)=>'<button type="button" class="pkg'+
+  (payPkg&&String(p.id)===String(payPkg.id)?' terpilih':'')+'" data-pkg="'+i+
+  '" aria-pressed="'+(payPkg&&String(p.id)===String(payPkg.id))+'"><b>'+esc(p.nama)+'</b>'+rp(p.harga)+
+  '<br><span>'+esc(p.hari)+' hari \u00b7 '+(p.maxDevice||1)+' device \u00b7 1 Toko'+
+  ((p.menuDisable||[]).length?' \u00b7 tidak bisa akses - '+
+   (p.menuDisable||[]).map(id=>id==='clerk'?'Clerk 0rp':id).join(', '):'')+
+  '</span></button>').join('');
+ document.querySelectorAll('[data-pkg]').forEach(el=>el.onclick=()=>{
+  payPkg=list[Number(el.dataset.pkg)];renderPaket();});
+ $('qrBox').innerHTML='';$('qrImg').hidden=true;
+ if(payPkg){const namaMenu={};(catalog.menuDisableOptions||[]).forEach(o=>namaMenu[o.id]=o.nama);
+  const disable=(payPkg.menuDisable||[]).map(id=>namaMenu[id]||id);
+  $('payNominal').textContent=payPkg.nama+' \u00b7 '+payPkg.hari+' hari \u00b7 '+rp(payPkg.harga)+
+   ' \u00b7 '+(payPkg.maxDevice||1)+' device \u00b7 1 Toko'+
+   (disable.length?' \u00b7 tidak bisa akses - '+
+    disable.map(x=>/clerk/i.test(x)?'Clerk 0rp':x).join(', '):'');
+  if(payPkg.qrDinamis&&window.qrcode){const q=qrcode(0,'M');q.addData(payPkg.qrDinamis);q.make();
+   $('qrBox').innerHTML=q.createSvgTag({cellSize:6,margin:12,scalable:true})}
+  else $('payNominal').textContent='QRIS belum tersedia';}
+ else $('payNominal').textContent='';
+}
+function tampilLangganan(){if(me&&me.crew)return;renderPaket();$('langganan').hidden=false;
+ if(me&&me.kodeToko)$('payToko').value=me.kodeToko;
+ $('langganan').scrollIntoView({behavior:'smooth'})}
+$('btnCheck').onclick=async()=>{
+ const msg=$('checkMsg');msg.className='msg';
+ const kodeManual=$('checkKodeToko').value.trim().toUpperCase();
+ try{me=await api('/api/portal/check',{method:'POST',
+   body:JSON.stringify({nik:$('nik').value,
+    kodeToko:kodeManual})});
+  if(me.kodeToko){$('checkKodeToko').value=me.kodeToko;
+   try{localStorage.setItem('cekexp_store',me.kodeToko)}catch(e){}}
+  if(me.catalog){catalog=me.catalog;apps=catalog.apps||apps}renderCatalog();renderDetail();
+  mulaiPollChat();
+ }catch(e){me=null;$('detailCard').hidden=true;
+  msg.textContent=e.message;msg.className='msg err';
+  if(e.data&&e.data.crew){msg.textContent='';
+   popupCard({judul:'NIK tidak dapat mengakses menu ini',teks:''})}
+  else if(e.data&&e.data.perluKodeToko)$('checkKodeToko').focus()}
+};
+$('btnShowLogin').onclick=()=>bukaLogin(false);
+$('btnPerpanjang').onclick=tampilLangganan;
+function tampilLogin(){
+ loginTrialMode=false;
+ $('loginJudul').textContent='LOGIN';
+ // TaskForce user DC tanpa toko: pilih kode toko saat login.
+ $('loginKodeToko').hidden=!(me&&me.taskForce);
+ if(me&&me.taskForce&&!$('loginKodeToko').value)
+  $('loginKodeToko').value=localStorage.getItem('cekexp_store')||me.kodeToko||'';
+ $('loginMsg').className='msg';$('pin').value='';
+ renderSnkUI();
+ $('loginModal').hidden=false;$('pin').focus();
+}
+function bukaLogin(){
+ if(me&&me.admin2){tampilLogin(false);return}
+ const k=snkAktif();
+ if(k&&me&&me.nik&&!snkSudahSetuju(me.nik)){
+  bukaSnkGate(()=>tampilLogin());return;
+ }
+ tampilLogin();
+}
+$('btnLoginBatal').onclick=()=>$('loginModal').hidden=true;
+function idbBuka(){return new Promise((res,rej)=>{const r=indexedDB.open('clerk-device',1);
+ r.onupgradeneeded=()=>r.result.createObjectStore('kunci');
+ r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbAmbil(k){const db=await idbBuka();return new Promise((res,rej)=>{
+ const r=db.transaction('kunci').objectStore('kunci').get(k);
+ r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbSimpan(k,v){const db=await idbBuka();return new Promise((res,rej)=>{
+ const r=db.transaction('kunci','readwrite').objectStore('kunci').put(v,k);
+ r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+async function kunciDevice(){let kp=await idbAmbil('pasangan').catch(()=>null);
+ if(!kp||!kp.privateKey){kp=await crypto.subtle.generateKey(
+  {name:'ECDSA',namedCurve:'P-256'},false,['sign','verify']);await idbSimpan('pasangan',kp)}
+ return kp}
+async function sidikDevice(){const bahan=[navigator.userAgent,screen.width+'x'+screen.height,
+ Intl.DateTimeFormat().resolvedOptions().timeZone,navigator.language,
+ navigator.hardwareConcurrency||''].join('|');
+ const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(bahan));
+ return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+function idStabil(key){let id=localStorage.getItem(key);
+ if(!id){id=[...crypto.getRandomValues(new Uint8Array(16))]
+  .map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem(key,id)}return id}
+function lokasiWajib(){return new Promise((res,rej)=>{
+ if(!navigator.geolocation)return rej(new Error('Aktifkan GPS untuk login'));
+ navigator.geolocation.getCurrentPosition(
+  p=>res({lat:p.coords.latitude,lng:p.coords.longitude}),
+  ()=>rej(new Error('Aktifkan GPS untuk login')),
+  {enableHighAccuracy:true,timeout:15000,maximumAge:0})})}
+
+async function kirimRequestResetDevice(pinOverride){
+ const lokasi=await lokasiWajib();
+ const kp=await kunciDevice();
+ const pub=await crypto.subtle.exportKey('jwk',kp.publicKey);
+ return api('/api/portal/device-reset-request',{method:'POST',body:JSON.stringify({
+  nik:me?me.nik:'',pin:pinOverride||'',
+  kodeToko:me?(me.kodeToko||''):'' ,
+  lat:lokasi.lat,lng:lokasi.lng,
+  devicePublicKey:{kty:pub.kty,crv:pub.crv,x:pub.x,y:pub.y},
+  fingerprint:await sidikDevice(),clientDeviceId:idStabil('clerk_device_id'),
+  checkOhDeviceId:idStabil('cekexp_device'),
+  namaDevice:navigator.userAgent.slice(0,80)})});
+}
+async function popupDevicePenuh(data,pin){
+ const pilih=await popupCard({judul:'DEVICE PENUH',
+  teks:(data&&data.pesan)||'Device penuh. Request reset device, admin reset manual.',
+  tombol:[{label:'TUTUP',nilai:false,kelas:'ghost'},
+   {label:'REQUEST RESET DEVICE',nilai:true}]});
+ if(!pilih)return;
+ try{
+  const d=await kirimRequestResetDevice(pin);
+  await popupCard({judul:'REQUEST RESET DEVICE',teks:d.pesan});
+ }catch(e){
+  await popupCard({judul:'REQUEST RESET DEVICE',teks:e.message});
+ }
+}
+$('btnLogin').onclick=async()=>{
+ const msg=$('loginMsg');msg.className='msg';$('btnLogin').disabled=true;
+ try{
+  if(me&&me.admin2){
+   const d=await api('/api/portal/login',{method:'POST',body:JSON.stringify({
+    nik:me.nik,pin:$('pin').value})});
+   $('pin').value='';location.href=window.__XZ_BASE+(d.redirect||'/xinzui-labs/akses-labs/');return;
+  }
+  const snk=snkAktif();
+  const snkSetuju=!snk||snkSudahSetuju(me.nik);
+  if(snk&&!snkSetuju)throw new Error('Setujui Syarat dan Ketentuan dulu');
+  const lokasi=await lokasiWajib();
+  const kp=await kunciDevice();
+  const pub=await crypto.subtle.exportKey('jwk',kp.publicKey);
+  const d=await api('/api/portal/login',{method:'POST',timeoutMs:30000,body:JSON.stringify({
+   nik:me.nik,pin:$('pin').value,
+   kodeToko:me.taskForce?$('loginKodeToko').value.trim().toUpperCase():(me.kodeToko||''),
+   snkSetuju:snkSetuju,snkVersi:snk?snk.versi:'',
+   lat:lokasi.lat,lng:lokasi.lng,
+   devicePublicKey:{kty:pub.kty,crv:pub.crv,x:pub.x,y:pub.y},
+   fingerprint:await sidikDevice(),clientDeviceId:idStabil('clerk_device_id'),
+   checkOhDeviceId:idStabil('cekexp_device'),
+   namaDevice:navigator.userAgent.slice(0,80)})});
+  $('pin').value='';
+  simpanSnkSetuju(me.nik);
+  if(d.clerk&&d.clerk.token){
+   localStorage.setItem('clerk_token',d.clerk.token);
+   localStorage.setItem('clerk_user',JSON.stringify(d.clerk));
+  }
+  if(d.checkOh){
+   localStorage.setItem('cekexp_user',JSON.stringify({nik:d.checkOh.nik,
+    nama:d.checkOh.nama,berlakuSampai:d.checkOh.berlakuSampai,
+    lihatOh:d.checkOh.lihatOh,aksesSo:d.checkOh.aksesSo,tokoScope:d.checkOh.tokoScope}));
+   localStorage.setItem('cekexp_store',
+    (me.userKhusus||d.taskForce)?(d.checkOh.tokoScope||d.kodeToko||me.kodeToko||'')
+    :(d.kodeToko||me.kodeToko||''));
+  }
+  try{me=await api('/api/portal/me')}catch(e1){
+   await new Promise(r=>setTimeout(r,600));
+   try{me=await api('/api/portal/me')}catch(e2){
+    // Login server sudah sukses + cookie terpasang: jangan mental balik
+    // ke menu login hanya karena /me sesaat gagal. Pakai payload login.
+    me={...me,loggedIn:true,nik:d.nik||me.nik,nama:d.nama||me.nama,
+     aktif:!!d.aktif,free:!!d.free,clerkAkses:!!d.clerk,
+     snkSudahSetuju:true};}}
+  me.loggedIn=true;
+  if(me.catalog){catalog=me.catalog;apps=catalog.apps||apps}
+  me.sesiBerakhir=d.sesiBerakhir||me.sesiBerakhir;
+  localStorage.setItem('portal_exp',String(d.sesiBerakhir||''));
+  localStorage.setItem('portal_last_activity',String(Date.now()));
+  $('loginModal').hidden=true;try{history.replaceState(null,'',location.pathname)}catch(e){}
+  if(pendingClerk&&d.clerk&&d.clerk.token){
+   pendingClerk=false;location.href='/xinzui-labs/app/clerk/';return;
+  }
+  pendingClerk=false;
+  renderCatalog();renderBeranda();setSlug('beranda');
+  if(d.clerkPesan)popupCard({judul:'CLERK 0 RP',teks:d.clerkPesan});
+  else if(d.checkOhPesan)popupCard({judul:'STOCK OPNAME',teks:d.checkOhPesan});
+ }catch(e){const pinGagal=$('pin').value;$('pin').value='';
+  msg.textContent=e.message;msg.className='msg err';
+  if(e.data&&e.data.crew){msg.textContent='';$('loginModal').hidden=true;
+   popupCard({judul:'NIK tidak dapat mengakses menu ini',teks:''})}
+  else if(e.data&&e.data.perluKodeToko){$('loginModal').hidden=true;
+   $('checkKodeToko').focus()}
+  if(e.data&&e.data.deviceLimit)popupDevicePenuh(e.data,pinGagal);}
+ finally{$('btnLogin').disabled=false}
+};
+$('btnLogout').onclick=async()=>{
+ tutupChat();clearInterval(chatPollTimer);chatPollTimer=null;
+ clearInterval(forumPollTimer);forumPollTimer=null;
+ clearInterval(autoRefreshTimer);autoRefreshTimer=null;
+ var _test=false;try{_test=!!(me&&me.testAdmin)||sessionStorage.getItem('xinzui_test_admin')==='1'}catch(e){}
+ var _adminPortal=!!(me&&(me.adminPortal||me.adminOnly));
+ try{var _d=await api('/api/portal/logout',{method:'POST',body:JSON.stringify({
+  checkOhDeviceId:localStorage.getItem('cekexp_device')||''})});_test=_test||!!_d.testAdmin}catch{}
+ if(_adminPortal&&!_test){
+  try{await api('/api/portal/admin/logout',{method:'POST',body:'{}'})}catch(e){}}
+ ['clerk_token','clerk_user','cekexp_user','cekexp_store','cekexp_dc','cekexp_company','portal_exp','portal_last_activity','portal_logged_in','portal_identitas','portal_sesi_ui']
+  .forEach(k=>localStorage.removeItem(k));
+ try{sessionStorage.removeItem('xinzui_so_sync');
+  sessionStorage.removeItem('xinzui_test_admin')}catch(e){}
+ if(_test){location.href='/xinzui-labs/akses-labs/';return}
+ if(_adminPortal){location.replace('/xinzui-labs/');return}
+ location.reload();
+};
+$('btnTestKeluar').onclick=()=>$('btnLogout').click();
+$('btnRequestResetDevice').onclick=async()=>{
+ const msg=$('profilMsg');msg.className='msg';
+ const pilih=await popupCard({judul:'REQUEST RESET DEVICE',
+  teks:'Device terpakai '+((me&&me.jumlahDevice)||0)+' dari limit '+
+   ((me&&me.maxDevice)||1)+' device. Kirim request reset ke admin?',
+  tombol:[{label:'BATAL',nilai:false,kelas:'ghost'},
+   {label:'REQUEST RESET DEVICE',nilai:true}]});
+ if(!pilih)return;
+ try{
+  const d=await kirimRequestResetDevice('');
+  msg.textContent=d.pesan;msg.className='msg ok';
+  try{me=await api('/api/portal/me');await renderProfil()}catch(e){}
+ }catch(e){msg.textContent=e.message;msg.className='msg err'}
+};
+function fileDataUrl(file){return new Promise((res,rej)=>{const img=new Image();
+ const url=URL.createObjectURL(file);
+ img.onload=()=>{const max=900;const sc=Math.min(1,max/Math.max(img.width,img.height));
+ const c=document.createElement('canvas');c.width=Math.round(img.width*sc);
+ c.height=Math.round(img.height*sc);
+ c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+ URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',0.82))};
+ img.onerror=rej;img.src=url})}
+$('btnOrder').onclick=async()=>{
+ const msg=$('payMsg');msg.className='msg';
+ try{if(!me||!me.loggedIn)throw new Error('Login dulu');
+  if(!payPkg)throw new Error('Pilih paket dulu');
+  const f=$('bukti').files[0];if(!f)throw new Error('Upload bukti bayar');
+  const d=await api('/api/portal/order',{method:'POST',body:JSON.stringify({
+   app:'all',paketId:payPkg.id,kodeToko:$('payToko').value,
+   bukti:await fileDataUrl(f)})});
+  msg.textContent=d.pesan;msg.className='msg ok';
+ }catch(e){msg.textContent=e.message;msg.className='msg err'}
+};
+const CHAT_MAX=700*1024;
+function bisaChat(){return !!(me&&me.loggedIn&&me.nik&&!me.taskForce)}
+function setNavAktif(nama){navAktif=nama;
+ const urutan=['beranda','aplikasi','chat','profil'];
+ document.querySelector('.bottombar').style.setProperty('--nav-i',
+  String(Math.max(0,urutan.indexOf(nama))));
+ [['beranda','navBeranda'],['aplikasi','navAplikasi'],['chat','navChat'],['profil','navProfil']]
+ .forEach(([n,id])=>{const el=$(id);el.classList.toggle('aktif',n===nama);
+  if(n===nama)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});}
+// Satu view aktif sesudah login: Beranda / Aplikasi / Chat / Profil
+// tidak saling menimpa; state tiap menu tetap tersimpan.
+let viewTerakhir=null;
+function tampilView(nama){
+ if(!(me&&me.loggedIn))return;
+ setSlug(nama);
+ const elAktif={beranda:$('beranda'),aplikasi:$('appListDetail'),
+  profil:$('profilCard')}[nama];
+ if(viewTerakhir===nama&&elAktif&&!elAktif.hidden&&!chatTerbuka){
+  setNavAktif(nama);return;
+ }
+ const berubah=viewTerakhir!==nama;
+ viewTerakhir=nama;
+ setNavAktif(nama);
+ const peta={beranda:$('beranda'),aplikasi:$('appListDetail'),profil:$('profilCard')};
+ Object.entries(peta).forEach(([n,el])=>{
+  const aktif=n===nama;
+  if(el.hidden===!aktif&&(!aktif||el.classList.contains('view-anim'))){
+   if(n==='aplikasi')el.classList.toggle('open',aktif);
+   return;
+  }
+  if(n==='aplikasi'){el.classList.toggle('open',aktif);el.hidden=!aktif}
+  else el.hidden=!aktif;
+  if(aktif&&berubah){
+   el.classList.remove('view-anim');
+   requestAnimationFrame(()=>el.classList.add('view-anim'));
+  }
+ });
+ $('langganan').hidden=true;$('installCard').hidden=true;
+ $('landing').hidden=true;$('snkCardLanding').hidden=true;
+ $('featureCard').hidden=true;$('listAppCard').hidden=true;
+ if(nama!=='chat'){$('chatPanel').hidden=true;chatTerbuka=false}
+ if(nama==='profil')renderProfil();
+ if(berubah&&window.scrollY>0)window.scrollTo(0,0);
+}
+function arahanCheckNik(pesan){
+ setNavAktif('beranda');
+ const msg=$('checkMsg');msg.textContent=pesan;msg.className='msg err';
+ $('landing').scrollIntoView({behavior:'smooth'});
+ setTimeout(()=>$('nik').focus(),350);
+}
+function updateBadge(n){chatUnread=Math.max(0,Number(n)||0);
+ const teks=chatUnread>99?'99+':String(chatUnread);
+ [$('chatBadge'),$('chatBadgeFloat')].forEach(b=>{
+  b.textContent=teks;b.hidden=chatUnread===0;});
+ $('navChat').classList.toggle('nyala',chatUnread>0);
+ $('chatToggle').classList.toggle('nyala',chatUnread>0);}
+function waktuChat(v){const d=new Date(v);if(isNaN(d))return '';
+ const jam=d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+ return d.toDateString()===new Date().toDateString()?jam:
+  d.toLocaleDateString('id-ID',{day:'numeric',month:'short'})+' '+jam}
+function dedupeChatPortal(list){
+ const rows=new Map(),byKey=new Map(),bySidik=new Map();
+ for(const c of list||[]){
+  const k=c.client_id?'client:'+c.client_id:c.broadcast_id?'broadcast:'+c.broadcast_id:c.id?'id:'+c.id:null;
+  const f=[c.pengirim,c.dibuat,c.pesan||'',c.nama_file||'',c.balas_id||''].join(':');
+  const kanon=(k&&byKey.get(k))||bySidik.get(f)||k||('sidik:'+f);
+  const lama=rows.get(kanon);
+  rows.set(kanon,lama?{...lama,...c,
+   client_id:lama.client_id||c.client_id||'',broadcast_id:lama.broadcast_id||c.broadcast_id||'',
+   lokal:lama.lokal&&c.lokal}:c);
+  if(k)byKey.set(k,kanon);bySidik.set(f,kanon);
+ }
+ return [...rows.values()];
+}
+function renderChat(list,paksaScroll){
+ const log=$('chatLog');
+ const dekatBawah=log.scrollHeight-log.scrollTop-log.clientHeight<140;
+ list=dedupeChatPortal(list);
+ // Polling saat kirim berjalan tidak menghapus bubble lokal, dan
+ // bubble server dengan clientId sama menggantikannya (bukan dobel).
+ const lokal=chatRowsPortal.filter(c=>c.lokal&&c.client_id&&
+  !list.some(r=>r.client_id===c.client_id));
+ if(lokal.length)list=dedupeChatPortal([...list,...lokal]);
+ if(!list.length){chatRowsPortal=[];log.innerHTML='<div class="chat-kosong">Belum ada pesan</div>';return}
+ chatRowsPortal=list;
+ log.innerHTML=list.map((c,idx)=>{
+  const saya=c.pengirim!=='admin';
+  const dibaca=Number(c.dibaca_admin)===1||c.dibaca===true||c.terbaca===true||c.status==='dibaca'||c.status==='read';
+  let isi='<button type="button" class="bubble-menu-btn" data-ctx-chat-portal="'+idx+'" aria-label="Menu pesan">⋯</button>';
+  if(c.balas_id)isi+='<div class="quote"><b>'+esc(c.balas_pengirim==='admin'?'Admin':'Anda')+'</b><span>'+linkify(c.balas_pesan||'')+'</span></div>';
+  if(c.pesan)isi+=linkify(c.pesan);
+  if(c.gambar){
+   const tipe=c.tipe_file||'';
+   if(tipe.startsWith('image/')||String(c.gambar).startsWith('data:image/'))
+    isi+='<a href="'+esc(c.gambar)+'" target="_blank" rel="noopener"><img src="'+esc(c.gambar)+'" alt="Gambar chat"></a>';
+   else isi+='<a class="filechip" href="'+esc(c.gambar)+'" download="'+esc(c.nama_file||'file')+'">\u{1F4C4} '+esc(c.nama_file||'File')+'</a>';
+  }
+  // Ceklis 1 = terkirim (lokal/buffer), 2 = diterima server,
+  // 2 biru = sudah dibaca admin.
+  const ceklis=saya?(c.buffered||c.lokal
+   ?'<span class="ceklis" aria-label="Terkirim">\u2713</span>'
+   :dibaca?'<span class="ceklis biru" aria-label="Sudah dibaca">\u2713\u2713</span>'
+   :'<span class="ceklis" aria-label="Diterima server">\u2713\u2713</span>'):'';
+  const meta=waktuChat(c.dibuat);
+  return '<div class="bubble'+(saya?' saya':'')+'" data-ctx-chat-portal-row="'+idx+'">'+isi+
+   '<span class="meta">'+esc(meta)+ceklis+'</span></div>';
+ }).join('');
+ if(chatTerbuka&&(paksaScroll||dekatBawah))log.scrollTop=log.scrollHeight;
+}
+function tandaiDibaca(){
+ // XHR agar tidak memicu animasi proses fetch untuk penanda dibaca.
+ try{const x=new XMLHttpRequest();x.open('POST','/api/portal/chat/read');
+  x.setRequestHeader('Content-Type','application/json');
+  x.onload=()=>{if(x.status>=200&&x.status<300)updateBadge(0)};
+  x.send('{}');}catch(e){}
+}
+function sidikChatPortal(list){
+ return dedupeChatPortal(list||[]).map(c=>[c.id||'',c.client_id||'',
+  c.broadcast_id||'',c.pengirim||'',c.dibuat||'',c.pesan||'',
+  c.nama_file||'',c.dibaca_user||0,c.dibaca_admin||0].join(':')).join('|');
+}
+async function loadChat(paksaScroll){
+ if(!bisaChat())return;
+ const d=await api('/api/portal/chat');
+ chatUnreadDikenal=Number(d.unread)||0;
+ chatSigTerakhir=sidikChatPortal(d.chat||[]);
+ renderChat(d.chat||[],paksaScroll);
+ if(chatTerbuka&&Number(d.unread)>0)tandaiDibaca();else updateBadge(d.unread);
+}
+async function notifChatBaru(list,unread){
+ // Broadcast/pesan admin auto push ke Live Chat + badge; notifikasi PWA
+ // tampil bila izin notifikasi member aktif.
+ if(chatUnreadDikenal===null||Number(unread)<=chatUnreadDikenal)return;
+ const admin=[...(list||[])].reverse().find(c=>c.pengirim==='admin'&&!Number(c.dibaca_user));
+ if(!admin||!('Notification' in window)||Notification.permission!=='granted')return;
+ const opsi={body:String(admin.pesan||'Pesan baru dari Admin').slice(0,140),
+  icon:'/xinzui-labs/assets/icon-192.png',badge:'/xinzui-labs/assets/icon-192.png',
+  tag:'xinzui-live-chat',data:{url:'/xinzui-labs/#chat'}};
+ try{const reg=await navigator.serviceWorker.ready;
+  await reg.showNotification('XINZUI.LABS · LIVE CHAT',opsi);}
+ catch(e){try{new Notification('XINZUI.LABS · LIVE CHAT',opsi)}catch(err){}}
+}
+async function pollChat(){
+ // GET /api/portal/chat dikecualikan dari animasi proses.
+ // Dedupe: siklus notif 10 detik berikutnya tidak menumpuk request yang
+ // masih berjalan; error diam, dicoba lagi siklus berikutnya.
+ if(!bisaChat()||chatPollJalan||document.hidden)return;
+ chatPollJalan=true;
+ try{const d=await api('/api/portal/chat');
+  await notifChatBaru(d.chat||[],d.unread);
+  chatUnreadDikenal=Number(d.unread)||0;
+  if(chatTerbuka){
+   // Render hanya bila isi berubah: scroll/seleksi/ketikan tidak
+   // diganggu polling saat tidak ada pesan baru.
+   const sig=sidikChatPortal(d.chat||[]);
+   if(sig!==chatSigTerakhir){chatSigTerakhir=sig;renderChat(d.chat||[],false)}
+   if(Number(d.unread)>0)tandaiDibaca();else updateBadge(0);}
+  else updateBadge(d.unread);
+ }catch(e){}finally{chatPollJalan=false}
+}
+function mulaiPollChat(){
+ if(!bisaChat()||chatPollTimer)return;
+ pollChat();
+ chatPollTimer=setInterval(pollChat,NOTIF_POLL_MS);
+}
+function updateBadgeForum(n){forumUnread=Math.max(0,Number(n)||0);
+ const teks=forumUnread>99?'99+':String(forumUnread);
+ [$('forumBadgeNav'),$('forumBadgeApp')].forEach(b=>{
+  if(!b)return;b.textContent=teks;b.hidden=forumUnread===0;});}
+async function pollForum(){
+ if(!me||!me.loggedIn||forumPollJalan||document.hidden)return;
+ forumPollJalan=true;
+ try{const d=await api('/api/portal/forum/unread');
+  updateBadgeForum(d.unread);
+  const terbaru=d.terbaru;
+  if(!terbaru||!Number(d.unread))return;
+  // Anti dobel + jangan notif pesan sendiri (server sudah exclude NIK saya).
+  const kunci='xinzui_forum_notif_'+me.nik;
+  let sudah=forumNotifTerakhir;
+  try{sudah=Math.max(Number(localStorage.getItem(kunci))||0,sudah||0)}catch(e){}
+  if(Number(terbaru.id)<=sudah)return;
+  forumNotifTerakhir=Number(terbaru.id);
+  try{localStorage.setItem(kunci,String(terbaru.id))}catch(e){}
+  if(!('Notification' in window)||Notification.permission!=='granted')return;
+  const opsi={body:(terbaru.label||'Member')+': '+
+    String(terbaru.pesan||'Pesan baru di Forum Diskusi').slice(0,140),
+   icon:'/xinzui-labs/assets/icon-192.png',badge:'/xinzui-labs/assets/icon-192.png',
+   tag:'xinzui-forum',data:{url:'/xinzui-labs/app/forum/'}};
+  try{const reg=await navigator.serviceWorker.ready;
+   await reg.showNotification('XINZUI.LABS · FORUM DISKUSI',opsi);}
+  catch(e){try{new Notification('XINZUI.LABS · FORUM DISKUSI',opsi)}catch(err){}}
+ }catch(e){}finally{forumPollJalan=false}
+}
+function mulaiPollForum(){
+ if(!me||!me.loggedIn||forumPollTimer)return;
+ pollForum();
+ forumPollTimer=setInterval(pollForum,NOTIF_POLL_MS);
+}
+// Auto refresh non-notif (bukan full page reload): catalog landing
+// 60 detik, data sesi/langganan/order/trial 30 detik. Notif/badge
+// chat+forum tetap poll 10 detik di atas. Render hanya bila sidik
+// data berubah, form/scroll/ketikan/upload tidak diganggu, tab
+// hidden tidak fetch, error diam retry siklus berikutnya. Polling
+// tidak menyentuh portal_last_activity: idle 10 menit hanya
+// diperpanjang aktivitas nyata user.
+function sidikPortal(m,c){
+ const paket=((c&&c.portal)||[]).map(p=>({id:p.id,nama:p.nama,
+  harga:p.harga,hari:p.hari,maxDevice:p.maxDevice,aktif:p.aktif,
+  menuDisable:p.menuDisable||[]}));
+ return JSON.stringify({
+  me:m?{nik:m.nik,nama:m.nama,jabatan:m.jabatan,kodeToko:m.kodeToko,
+   namaToko:m.namaToko,kodeBranch:m.kodeBranch,namaBranch:m.namaBranch,
+   aktif:m.aktif,free:m.free,taskForce:m.taskForce,
+   userKhusus:m.userKhusus,clerkAkses:m.clerkAkses,ohAkses:m.ohAkses,
+   menuDisable:m.menuDisable||[],entitlements:m.entitlements||{},
+   masaAktif:m.masaAktif,jumlahDevice:m.jumlahDevice,
+   maxDevice:m.maxDevice,clerkTrial:m.clerkTrial,soTrial:m.soTrial,
+   requestResetDevice:m.requestResetDevice,
+   jumatFreeClerk:m.jumatFreeClerk,testAdmin:m.testAdmin,
+   adminPortal:m.adminPortal,
+   orders:(m.orders||[]).map(o=>[o.id,o.status,o.paket_nama||o.paketNama||''])}:null,
+  catalog:c?{apps:(c.apps||[]).map(a=>[a.id,a.nama,a.status,a.terbatas?1:0,
+    a.route||'',a.fungsi||'']),
+   features:c.features||[],snk:c.snk||null,
+   appTerbatas:c.appTerbatas||[],maintenance:c.maintenance||{},
+   menuDisableOptions:c.menuDisableOptions||[],portal:paket}:null});
+}
+async function refreshPortalOtomatis(paksa=false){
+ if(autoRefreshJalan||document.hidden||chatKirimPortal)return;
+ const jeda=(me&&me.loggedIn)?SESI_REFRESH_MS:CATALOG_REFRESH_MS;
+ if(!paksa&&autoRefreshTerakhir&&Date.now()-autoRefreshTerakhir<jeda)return;
+ const proses=document.getElementById('xzProses');
+ if(proses&&!proses.hidden)return;
+ if(!$('loginModal').hidden||!$('appModal').hidden)return;
+ autoRefreshTerakhir=Date.now();
+ autoRefreshJalan=true;
+ try{
+  if(me&&me.loggedIn){
+   const baru=await api('/api/portal/me');
+   if(!baru||!baru.loggedIn)return;
+   const sig=sidikPortal(baru,baru.catalog||catalog);
+   if(sig===portalSigTerakhir)return;
+   const payTokoNilai=$('payToko').value;
+   me=baru;
+   if(me.catalog){catalog=me.catalog;apps=catalog.apps||apps}
+   portalSigTerakhir=sig;
+   renderCatalog();
+   if(payTokoNilai)$('payToko').value=payTokoNilai;
+   renderBeranda(true);
+   if(!$('langganan').hidden){renderTrialInfo();
+    if(payTokoNilai)$('payToko').value=payTokoNilai}
+   if(navAktif==='profil'&&!$('profilCard').hidden)renderProfil();
+  }else{
+   const d=await api('/api/portal/catalog');
+   const sig=sidikPortal(null,d.catalog);
+   if(sig===portalSigTerakhir)return;
+   catalog=d.catalog;apps=catalog.apps||[];portalSigTerakhir=sig;
+   renderCatalog();
+   if(me&&me.nik&&!me.loggedIn)renderDetail();
+  }
+ }catch(e){/* diam: siklus non-notif berikutnya coba lagi */}
+ finally{autoRefreshJalan=false}
+}
+function mulaiAutoRefresh(){
+ if(autoRefreshTimer)return;
+ if(portalSigTerakhir===null)portalSigTerakhir=sidikPortal(me,catalog);
+ if(!autoRefreshTerakhir)autoRefreshTerakhir=Date.now();
+ // Tick lokal 10 detik hanya cek jatuh tempo, bukan fetch: fetch
+ // catalog 60 detik / sesi 30 detik sesuai gate di atas.
+ autoRefreshTimer=setInterval(()=>refreshPortalOtomatis(false),NOTIF_POLL_MS);
+}
+function bukaChat(){
+ if(!bisaChat()){if(me&&me.nik)bukaLogin(false);else arahanCheckNik('Check NIK dulu untuk Live Chat');return}
+ $('chatPanel').hidden=false;chatTerbuka=true;viewTerakhir='chat';setSlug('chat');
+ if('Notification' in window&&Notification.permission==='default')
+  Notification.requestPermission().catch(()=>{});
+ if(me&&me.loggedIn){$('beranda').hidden=true;$('appListDetail').hidden=true;
+  $('profilCard').hidden=true;$('langganan').hidden=true;
+  $('chatPanel').classList.remove('view-anim');void $('chatPanel').offsetWidth;
+  $('chatPanel').classList.add('view-anim')}
+ $('navChat').setAttribute('aria-expanded','true');
+ $('chatToggle').setAttribute('aria-expanded','true');
+ setNavAktif('chat');
+ loadChat(true).catch(e=>{const m=$('chatMsg');m.textContent=e.message;m.className='msg err'});
+ // Keyboard hanya muncul bila kolom chat diklik user.
+}
+function tutupChat(keBeranda=true){
+ const wasTerbuka=chatTerbuka;
+ $('chatPanel').hidden=true;chatTerbuka=false;
+ if(keBeranda&&wasTerbuka&&me&&me.loggedIn&&navAktif==='chat')tampilView('beranda');
+ $('navChat').setAttribute('aria-expanded','false');
+ $('chatToggle').setAttribute('aria-expanded','false');
+ if(keBeranda&&navAktif==='chat')setNavAktif('beranda');
+}
+function toggleChat(){chatTerbuka?tutupChat():bukaChat()}
+$('btnChatTutup').onclick=()=>tutupChat();
+function hapusChatFile(){chatFile=null;$('chatGambar').value='';
+ $('chatPreview').hidden=true;$('chatPreviewImg').hidden=true;$('chatPreviewNama').textContent=''}
+$('btnChatHapusFile').onclick=hapusChatFile;
+$('btnChatLampiran').onclick=()=>$('chatGambar').click();
+function fileKeDataUrl(f){return new Promise((res,rej)=>{const r=new FileReader();
+ r.onload=()=>res(r.result);r.onerror=()=>rej(new Error('File tidak terbaca'));r.readAsDataURL(f)})}
+$('chatGambar').onchange=async()=>{
+ const f=$('chatGambar').files[0];const m=$('chatMsg');m.className='msg';
+ if(!f)return;
+ try{
+  const tipe=f.type||(/\.pdf$/i.test(f.name)?'application/pdf':/\.txt$/i.test(f.name)?'text/plain':'');
+  if(!(tipe.startsWith('image/')||tipe==='application/pdf'||tipe==='text/plain'))
+   throw new Error('File hanya gambar, PDF, atau teks');
+  const dataUrl=tipe.startsWith('image/')?await fileDataUrl(f):await fileKeDataUrl(f);
+  if(dataUrl.length>CHAT_MAX)throw new Error('File terlalu besar, maks 700KB');
+  chatFile={dataUrl,nama:f.name,tipe};
+  $('chatPreviewNama').textContent=f.name+' ('+Math.max(1,Math.round(dataUrl.length/1024))+'KB)';
+  const img=$('chatPreviewImg');
+  if(tipe.startsWith('image/')){img.src=dataUrl;img.hidden=false}else img.hidden=true;
+  $('chatPreview').hidden=false;
+ }catch(e){hapusChatFile();m.textContent=e.message;m.className='msg err'}
+};
+// Enter di textarea = baris baru (perilaku bawaan), kirim hanya lewat tombol kirim.
+$('chatText').addEventListener('input',e=>{const t=e.target;
+ t.style.height='auto';t.style.height=Math.min(120,t.scrollHeight)+'px'});
+$('btnChat').onclick=async()=>{
+ if(chatKirimPortal)return;
+ const m=$('chatMsg');m.className='msg';
+ const pesan=$('chatText').value.trim();
+ const fileKirim=chatFile,balasKirim=chatBalasPortal;
+ try{
+  if(!bisaChat())throw new Error('Check NIK dulu untuk Live Chat');
+  if(!pesan&&!fileKirim)throw new Error('Tulis pesan atau lampirkan file');
+  chatKirimPortal=true;$('btnChat').disabled=true;
+  if(!chatClientIdPortal)chatClientIdPortal='usr-'+Date.now().toString(36)+'-'+
+   Array.from(crypto.getRandomValues(new Uint8Array(6))).map(b=>b.toString(16).padStart(2,'0')).join('');
+  const clientIdKirim=chatClientIdPortal;
+  chatRowsPortal=dedupeChatPortal([...chatRowsPortal,{
+   id:null,client_id:clientIdKirim,dibuat:new Date().toISOString(),
+   pengirim:'user',pesan,nama_file:fileKirim?fileKirim.nama:'',
+   tipe_file:fileKirim?fileKirim.tipe:'',gambar:fileKirim?fileKirim.dataUrl:null,
+   balas_id:balasKirim?balasKirim.id:null,
+   balas_pengirim:balasKirim?balasKirim.pengirim:'',
+   balas_pesan:balasKirim?balasKirim.pesan:'',lokal:true}]);
+  renderChat(chatRowsPortal,true);
+  await api('/api/portal/chat',{method:'POST',body:JSON.stringify({
+   pesan,clientId:clientIdKirim,balasId:balasKirim?balasKirim.id:null,
+   gambar:fileKirim?fileKirim.dataUrl:'',
+   nama_file:fileKirim?fileKirim.nama:'',tipe_file:fileKirim?fileKirim.tipe:''})});
+  chatClientIdPortal=null;setChatBalasPortal(null);
+  $('chatText').value='';$('chatText').style.height='auto';hapusChatFile();
+  await loadChat(true);
+ }catch(e){m.textContent=e.message;m.className='msg err'}
+ finally{chatKirimPortal=false;$('btnChat').disabled=false}
+};
+
+function setChatBalasPortal(c){
+ chatBalasPortal=c?{id:c.id,pengirim:c.pengirim,
+  pesan:c.pesan||(c.nama_file?'📎 '+c.nama_file:'')}:null;
+ $('chatReplyBar').hidden=!chatBalasPortal;
+ if(chatBalasPortal){$('chatReplyNama').textContent=
+   chatBalasPortal.pengirim==='admin'?'Admin':'Anda';
+  $('chatReplyPesan').textContent=chatBalasPortal.pesan;$('chatText').focus()}
+}
+$('btnChatReplyBatal').onclick=()=>setChatBalasPortal(null);
+(function(){
+ const menu=$('ctxMenuPortal');let aksi=[];
+ function tutup(){menu.hidden=true}
+ function buka(x,y,c){
+  if(!c)return;
+  aksi=[{label:'↩ Balas',fn:()=>setChatBalasPortal(c)},
+   {label:'⧉ Salin',fn:()=>{if(navigator.clipboard)
+     navigator.clipboard.writeText(c.pesan||'').catch(()=>{})}}];
+  menu.innerHTML=aksi.map((a,i)=>'<button type="button" data-ctx-portal="'+i+'">'+
+   esc(a.label)+'</button>').join('');
+  menu.hidden=false;
+  menu.style.left=Math.min(x,window.innerWidth-220)+'px';
+  menu.style.top=Math.min(y,window.innerHeight-140)+'px';
+  menu.querySelectorAll('[data-ctx-portal]').forEach(b=>b.onclick=()=>{
+   tutup();aksi[Number(b.dataset.ctxPortal)].fn()});
+ }
+ let timer=null,tx=0,ty=0;
+ document.addEventListener('pointerdown',e=>{
+  const el=e.target.closest&&e.target.closest('[data-ctx-chat-portal-row]');
+  if(!el||e.target.closest('button,a,input,textarea'))return;
+  tx=e.clientX;ty=e.clientY;clearTimeout(timer);
+  const c=chatRowsPortal[Number(el.dataset.ctxChatPortalRow)];
+  timer=setTimeout(()=>buka(tx,ty,c),550);
+ },{passive:true});
+ ['pointerup','pointercancel','pointermove'].forEach(n=>
+  document.addEventListener(n,()=>clearTimeout(timer),{passive:true}));
+ document.addEventListener('contextmenu',e=>{
+  const el=e.target.closest&&e.target.closest('[data-ctx-chat-portal-row]');
+  if(!el||e.target.closest('a'))return;e.preventDefault();
+  buka(e.clientX,e.clientY,chatRowsPortal[Number(el.dataset.ctxChatPortalRow)]);
+ },true);
+ document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-ctx-chat-portal]');
+  if(b){e.stopPropagation();const r=b.getBoundingClientRect();
+   buka(r.left-170,r.bottom+4,chatRowsPortal[Number(b.dataset.ctxChatPortal)]);return}
+  if(!e.target.closest||!e.target.closest('#ctxMenuPortal'))tutup();
+ });
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')tutup()});
+})();
+function goBeranda(){setSlug('beranda');tutupChat(false);
+ if(me&&me.loggedIn)tampilView('beranda');
+ else{setNavAktif('beranda');window.scrollTo(0,0)}}
+function goAplikasi(){setSlug('aplikasi');tutupChat(false);
+ if(me&&me.loggedIn)tampilView('aplikasi');
+ else{setNavAktif('aplikasi');setListApp(true);
+  $('listAppCard').scrollIntoView()}}
+function goProfil(){setSlug('profil');tutupChat(false);
+ if(me&&me.loggedIn)tampilView('profil')
+ else if(me&&me.clerkBoleh)bukaLogin(false);
+ else arahanCheckNik('Check NIK dulu untuk Profil')}
+$('navBeranda').onclick=goBeranda;
+$('navAplikasi').onclick=goAplikasi;
+$('navChat').onclick=toggleChat;
+$('chatToggle').onclick=toggleChat;
+$('navProfil').onclick=goProfil;
+function tanganiHash(){
+ if(location.hash==='#chat')bukaChat();
+ else if(location.hash==='#langganan')tampilLangganan();
+ else if(location.hash==='#profil')goProfil();
+ else if(location.hash==='#aplikasi')goAplikasi();
+ else if(location.hash==='#beranda')goBeranda();
+}
+window.addEventListener('hashchange',tanganiHash);
+
+let jagaTimer=null,gpsWatch=null;
+function mulaiJagaSesi(){
+ const exp=Number(me.sesiBerakhir||localStorage.getItem('portal_exp')||0);
+ if(exp){localStorage.setItem('portal_exp',String(exp));
+  if(!localStorage.getItem('portal_last_activity'))
+   localStorage.setItem('portal_last_activity',String(Date.now()));
+  clearInterval(jagaTimer);
+  jagaTimer=setInterval(()=>{
+   const terakhir=Number(localStorage.getItem('portal_last_activity')||0);
+   const batas=Number(localStorage.getItem('portal_exp')||0);
+   if(terakhir&&Date.now()-terakhir>=10*60*1000)
+    $('btnLogout').click();
+  },15000);}
+ // Guard GPS bersama process.js: trigger izin, pantau izin/GPS mati,
+ // auto logout + tutup modul, error transien tidak logout palsu.
+ if(!(me&&(me.testAdmin||me.adminPortal))&&window.mulaiGuardGpsXinzui)window.mulaiGuardGpsXinzui();
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden||!me||!me.loggedIn)return;
+ const exp=Number(localStorage.getItem('portal_exp')||0);
+ const terakhir=Number(localStorage.getItem('portal_last_activity')||0);
+ if(terakhir&&Date.now()-terakhir>=10*60*1000){
+  $('btnLogout').click();return}
+ // Balik ke tab: guard GPS bersama cek posisi segar; error transien
+ // tidak langsung logout. Data/notif langsung disegarkan sekali,
+ // sesudah itu siklus notif/non-notif jalan lagi.
+ refreshPortalOtomatis(true);pollChat();pollForum();
+});
+window.addEventListener('online',()=>{
+ refreshPortalOtomatis(true);pollChat();pollForum();
+});
+
+function sesiMati(){
+ document.documentElement.classList.remove('sesi-hidup','siap');
+ document.body.classList.remove('logged-in');
+ try{localStorage.removeItem('portal_logged_in');
+  localStorage.removeItem('portal_sesi_ui')}catch(e){}
+ $('landing').hidden=false;$('beranda').hidden=true;
+ $('profilCard').hidden=true;$('langganan').hidden=true;
+ $('appListDetail').hidden=true;$('appListDetail').classList.remove('open');
+ $('snkCardLanding').hidden=false;$('featureCard').hidden=false;
+ $('listAppCard').hidden=false;
+}
+(async()=>{
+ const hintHidup=document.documentElement.classList.contains('sesi-hidup');
+ const slugAwal=slugDariHash();
+ if(hintHidup){
+  document.body.classList.add('logged-in');
+  const sementara=bacaSesiUi();
+  if(sementara){
+   // Refresh #beranda/#aplikasi/#profil tampil instan dari sesi UI
+   // terakhir; /me validasi + refresh data di background, klik tab
+   // tidak menunggu API. Gate data tetap server-side.
+   me=sementara;sesiSementara=true;
+   catalog=bacaCacheCatalog();apps=(catalog&&catalog.apps)||[];
+   navAktif=['aplikasi','profil','chat'].includes(slugAwal)?slugAwal:'beranda';
+   renderCatalog();renderBeranda(true);
+   if(slugAwal==='chat'||slugAwal==='langganan')tanganiHash();
+  }
+ }
+ const ambilMe=async()=>{try{return await api('/api/portal/me')}catch(e){
+  if(e.status===401||e.status===403)throw e;
+  await new Promise(r=>setTimeout(r,400));
+  return api('/api/portal/me')}};
+ // Tanpa hint sesi: catalog landing + me paralel, render masing-masing
+ // saat selesai. Dengan hint: me saja (sudah berisi catalog), tidak
+ // dobel request catalog yang memperlambat slug.
+ let catalogSelesai=hintHidup;
+ const janjiCatalog=hintHidup?null:api('/api/portal/catalog')
+  .then(d=>{catalogSelesai=true;
+   if(!me||!me.loggedIn){catalog=d.catalog;apps=catalog.apps||[];renderCatalog()}})
+  .catch(()=>{catalogSelesai=true});
+ let meBaru=null,meGagal=false;
+ try{meBaru=await ambilMe()}catch(e){meGagal=true}
+ sesiSementara=false;
+ if(!meGagal&&meBaru){
+  me=meBaru;
+  if(me.catalog){catalog=me.catalog;apps=catalog.apps||apps}
+  $('nik').value=me.nik||'';
+  renderCatalog();
+  if(me.loggedIn){
+   renderBeranda(true);
+   if(slugDariHash()==='chat'||slugDariHash()==='langganan')tanganiHash();
+  }else{sesiMati();renderDetail()}
+ }else{
+  me=null;sesiMati();
+  try{const id=JSON.parse(localStorage.getItem('portal_identitas')||'null');
+   if(id&&id.nik)$('nik').value=id.nik}catch(e){}
+  if(hintHidup||catalogSelesai){
+   try{
+    const d=await api('/api/portal/catalog');
+    catalog=d.catalog;apps=catalog.apps||[];
+   }catch(e){}
+   try{renderCatalog()}catch(e){}
+  }
+ }
+ mulaiPollChat();mulaiPollForum();mulaiAutoRefresh();
+ if(!hintHidup)tanganiHash();
+ if(new URLSearchParams(location.search).get('gps')==='mati')
+  popupCard({judul:'GPS MATI',teks:'Aktifkan GPS untuk login'});
+ if(new URLSearchParams(location.search).get('clerk')==='sesi-habis'&&
+    me&&me.loggedIn&&!me.adminPortal&&!me.testAdmin){
+  try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
+  pendingClerk=true;
+  bukaLogin(false);
+  $('loginMsg').textContent='Sesi CLERK habis, login PIN lagi untuk masuk CLERK 0 RP';
+  $('loginMsg').className='msg err';
+ }
+ if(janjiCatalog)janjiCatalog.catch(()=>{});
+})();
+</script>
+<script id="portalPwa">
+(function(){
+  var promptInstall=null;
+  var card=document.getElementById('installCard');
+  var msg=document.getElementById('installMsg');
+  function standalone(){return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}
+  function terinstall(){try{return standalone()||localStorage.getItem('xinzui_installed')==='1'}catch(e){return standalone()}}
+  function ditunda(){try{return Number(localStorage.getItem('xinzui_install_dismissed_until')||0)>Date.now()}catch(e){return false}}
+  function tampil(){if(card)card.hidden=terinstall()||ditunda()}
+  window.__xinzuiInstallTampil=tampil;
+  window.addEventListener('beforeinstallprompt',function(e){
+    e.preventDefault();promptInstall=e;tampil();
+  });
+  window.addEventListener('appinstalled',function(){
+    promptInstall=null;
+    try{localStorage.setItem('xinzui_installed','1')}catch(e){}
+    tampil();
+  });
+  if(navigator.getInstalledRelatedApps){
+    navigator.getInstalledRelatedApps().then(function(apps){
+      try{
+        if(apps&&apps.length)localStorage.setItem('xinzui_installed','1');
+        else localStorage.removeItem('xinzui_installed');
+      }catch(e){}
+      tampil();
+    }).catch(function(){});
+  }
+  document.getElementById('btnInstallNanti').onclick=function(){
+    try{localStorage.setItem('xinzui_install_dismissed_until',String(Date.now()+7*24*3600*1000))}catch(e){}
+    tampil();
+  };
+  document.getElementById('btnInstallPortal').onclick=async function(){
+    if(promptInstall){
+      var p=promptInstall;promptInstall=null;
+      p.prompt();
+      try{
+        var hasil=await p.userChoice;
+        if(hasil&&hasil.outcome==='accepted'){
+          try{localStorage.setItem('xinzui_installed','1')}catch(e){}
+          tampil();return;
+        }
+      }catch(e){}
+    }
+    var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+    msg.textContent=ios?'Tap Bagikan, lalu Tambahkan ke Layar Utama':'Tap menu browser, lalu Install aplikasi';
+    msg.className='msg ok';
+  };
+  if('serviceWorker' in navigator){
+    window.addEventListener('load',function(){
+      navigator.serviceWorker.register('/xinzui-labs/sw.js',{scope:'/xinzui-labs/'}).then(function(reg){
+        // Tanpa reload paksa: update SW dipakai navigasi berikutnya,
+        // refresh user tidak dobel/patah.
+        if(reg.waiting)reg.waiting.postMessage('SKIP_WAITING');
+        reg.addEventListener('updatefound',function(){
+          var sw=reg.installing;
+          if(sw)sw.addEventListener('statechange',function(){
+            if(sw.state==='installed')sw.postMessage('SKIP_WAITING');
+          });
+        });
+      }).catch(function(){});
+    });
+  }
+  tampil();
+})();
+</script>
+<script src="/xinzui-labs/assets/process.js"></script><script>
+(function(){let dev='';try{dev=localStorage.getItem('portal_device_id')||'';if(!dev){dev='d'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('portal_device_id',dev)}}catch(e){dev='web'}
+async function beat(){if(document.hidden)return;try{const r=await fetch('/api/portal/online',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:dev})});const d=await r.json();const el=document.getElementById('onlinePin');if(el&&d.ok)el.textContent='● '+d.online+' ONLINE'}catch(e){}}
+beat();setInterval(beat,30000);document.addEventListener('visibilitychange',beat)})();
+</script></body></html>

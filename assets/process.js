@@ -1,0 +1,569 @@
+
+(function () {
+  if (window.__xinzuiProses) return;
+  window.__xinzuiProses = true;
+
+  // Popup card bersama: judul + isi + tombol, tanpa URL mentah.
+  // popupCard({judul, teks, tombol:[{label,nilai,kelas}], input, nilaiAwal})
+  // -> Promise nilai tombol / teks input / null bila batal.
+  window.popupCard = function (opsi) {
+    opsi = opsi || {};
+    return new Promise(function (resolve) {
+      var lama = document.getElementById('xzPopup');
+      if (lama) lama.remove();
+      var style = document.getElementById('xzPopupStyle');
+      if (!style) {
+        style = document.createElement('style');
+        style.id = 'xzPopupStyle';
+        style.textContent = [
+          '#xzPopup{position:fixed;inset:0;z-index:99995;display:flex;align-items:center;justify-content:center;background:rgba(11,27,51,.5);padding:18px}',
+          '#xzPopup .xz-box{background:#fff;border:1px solid #e1e7f0;border-radius:22px;box-shadow:0 24px 60px rgba(11,27,51,.35);padding:24px;width:min(420px,100%);max-height:calc(100dvh - 36px);overflow-y:auto;text-align:center;color:#141a2e;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}',
+          '#xzPopup h2{margin:0 0 8px;font-size:20px}',
+          '#xzPopup .xz-teks{color:#3b4a54;font-size:15px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}',
+          '#xzPopup textarea{width:100%;border:1px solid #e1e7f0;border-radius:12px;padding:12px 14px;font-size:16px;font-family:inherit;margin-top:14px;box-sizing:border-box}',
+          '#xzPopup .xz-aksi{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}',
+          '#xzPopup .xz-aksi button{flex:1;border:0;border-radius:12px;background:#1565c0;color:#fff;font-weight:800;min-height:50px;padding:0 18px;cursor:pointer;font-family:inherit;font-size:15px}',
+          '#xzPopup .xz-aksi button.ghost{background:#eef2f7;color:#141a2e}',
+          '#xzPopup .xz-aksi button.red{background:#d32f2f}',
+          '#xzPopup .xz-aksi button.green{background:#159947}'
+        ].join('\n');
+        (document.head || document.documentElement).appendChild(style);
+      }
+      var wrap = document.createElement('div');
+      wrap.id = 'xzPopup';
+      wrap.setAttribute('role', 'dialog');
+      wrap.setAttribute('aria-modal', 'true');
+      var tombol = opsi.tombol && opsi.tombol.length ? opsi.tombol
+        : [{ label: 'TUTUP', nilai: true }];
+      wrap.innerHTML = '<div class="xz-box"><h2></h2><div class="xz-teks"></div>' +
+        (opsi.input ? '<textarea rows="3"></textarea>' : '') +
+        '<div class="xz-aksi"></div></div>';
+      wrap.querySelector('h2').textContent = opsi.judul || 'XINZUI.LABS';
+      wrap.querySelector('.xz-teks').textContent = opsi.teks || '';
+      var area = wrap.querySelector('textarea');
+      if (area) area.value = opsi.nilaiAwal || '';
+      var aksi = wrap.querySelector('.xz-aksi');
+      function selesai(nilai) { wrap.remove(); resolve(nilai); }
+      tombol.forEach(function (t) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = t.label;
+        if (t.kelas) b.className = t.kelas;
+        b.onclick = function () {
+          selesai(opsi.input && t.nilai ? area.value : t.nilai);
+        };
+        aksi.appendChild(b);
+      });
+      wrap.addEventListener('click', function (e) {
+        if (e.target === wrap) selesai(null);
+      });
+      document.body.appendChild(wrap);
+      if (area) area.focus();
+    });
+  };
+  window.konfirmasiCard = function (teks, judul) {
+    return window.popupCard({ judul: judul || 'KONFIRMASI', teks: teks,
+      tombol: [{ label: 'BATAL', nilai: false, kelas: 'ghost' },
+        { label: 'YA', nilai: true }] }).then(function (v) { return !!v; });
+  };
+  // Anti copy/long-press: teks portal tidak bisa diselect/copy,
+  // kecuali kolom input/textarea dan bubble chat/forum.
+  (function antiCopy() {
+    var style = document.createElement('style');
+    style.textContent = [
+      'body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}',
+      'input,textarea,select,[contenteditable="true"],.bubble,.bubble *,#chatLog,#chatLog *,#forumLog,#forumLog *,#chat,#chat *,.forum-panel,.forum-panel *{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}',
+      'img{-webkit-user-drag:none;user-drag:none}',
+      // Touch di atas card/menu tetap bisa menggulir halaman:
+      // pan-x/pan-y eksplisit, gambar/icon card tidak menangkap
+      // drag, slider list mengoper gulir ke halaman di ujungnya.
+      'html,body{touch-action:pan-x pan-y;overscroll-behavior-y:auto}',
+      'button,a,.card,.app,.stat,.order,.nav,.bb-btn,.chip,.pkg,.feat,.direct-head,.wa-thread{touch-action:pan-x pan-y}',
+      '.app img,.app svg,.stat img,.card-btn img,.nav img{pointer-events:none}',
+      '.slider-list,#users,#orders,#logs,#waQueue,#usage,#auditLog,#trialList,#blokirList,#prices,#bcHistory,#deviceRequests,#logAppList,#directClerkList,#statGrid,#hrmBranch,#hrmToko,#hrmJabatan{overscroll-behavior:auto!important;-webkit-overflow-scrolling:touch;touch-action:pan-y}'
+    ].join('\n');
+    (document.head || document.documentElement).appendChild(style);
+    function bolehCopy(el) {
+      return !!(el && el.closest &&
+        el.closest('input,textarea,select,[contenteditable="true"],.bubble,#chatLog,#forumLog,#chat,#legacyChat'));
+    }
+    document.addEventListener('contextmenu', function (e) {
+      if (!bolehCopy(e.target)) e.preventDefault();
+    }, true);
+    document.addEventListener('copy', function (e) {
+      if (!bolehCopy(e.target)) e.preventDefault();
+    }, true);
+    document.addEventListener('selectstart', function (e) {
+      if (!bolehCopy(e.target)) e.preventDefault();
+    }, true);
+  })();
+  var MAX_MS = 5000;
+  var aktif = new Map();       // kunci request -> {promise, label, mulai}
+  var kunciEl = new Map();     // elemen -> {n, disabled}
+  var tombolTerakhir = null;
+  var overlay = null, banner = null, labelEl = null, barEl = null;
+  var bannerTeks = null, bannerBtn = null;
+  var timerOverlay = null, timerSembunyi = null, timerBanner = null;
+  var overlaySejak = 0, bannerUntuk = null;
+
+  function buatUI() {
+    if (overlay) return;
+    var style = document.createElement('style');
+    style.textContent = [
+      '#xzProses{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.55);backdrop-filter:blur(2px)}',
+      '#xzProses[hidden]{display:none}',
+      '#xzProses .xz-kartu{background:#fff;border:1px solid #e1e7f0;border-radius:20px;box-shadow:0 18px 44px rgba(20,26,46,.18);padding:24px 28px;width:min(340px,86vw);text-align:center;color:#141a2e;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}',
+      '#xzProses .xz-spin{width:52px;height:52px;margin:0 auto 14px;border-radius:50%;border:6px solid #e1e7f0;border-top-color:#1565c0;animation:xzPutar .8s linear infinite}',
+      '@keyframes xzPutar{to{transform:rotate(360deg)}}',
+      '#xzProses .xz-label{font-weight:800;font-size:16px;margin-bottom:12px;overflow-wrap:anywhere}',
+      '#xzProses .xz-rel{height:8px;border-radius:99px;background:#eef2f7;overflow:hidden}',
+      '#xzProses .xz-bar{height:100%;width:0;border-radius:99px;background:#1565c0;transition:width 5s linear}',
+      '#xzBanner{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 10px);z-index:99991;width:min(560px,calc(100vw - 24px));background:#141a2e;color:#fff;border-radius:14px;box-shadow:0 14px 36px rgba(20,26,46,.28);padding:12px 14px;display:flex;gap:10px;align-items:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;font-weight:700}',
+      '#xzBanner[hidden]{display:none}',
+      '#xzBanner span{flex:1;overflow-wrap:anywhere}',
+      '#xzBanner button{flex:0 0 auto;border:0;border-radius:10px;background:#fff;color:#141a2e;font-weight:900;min-height:40px;padding:0 14px;cursor:pointer}',
+      'button.xz-busy{opacity:.65;cursor:wait!important}',
+      '@media (prefers-reduced-motion: reduce){#xzProses .xz-spin{animation:none;border-top-color:#e1e7f0}#xzProses .xz-bar{transition:none;width:100%!important}}'
+    ].join('\n');
+    document.head.appendChild(style);
+    overlay = document.createElement('div');
+    overlay.id = 'xzProses'; overlay.hidden = true;
+    overlay.setAttribute('role', 'status'); overlay.setAttribute('aria-live', 'polite');
+    overlay.innerHTML = '<div class="xz-kartu"><div class="xz-spin" aria-hidden="true"></div>' +
+      '<div class="xz-label"></div><div class="xz-rel"><div class="xz-bar"></div></div></div>';
+    document.body.appendChild(overlay);
+    labelEl = overlay.querySelector('.xz-label');
+    barEl = overlay.querySelector('.xz-bar');
+    banner = document.createElement('div');
+    banner.id = 'xzBanner'; banner.hidden = true;
+    banner.setAttribute('role', 'status'); banner.setAttribute('aria-live', 'polite');
+    banner.innerHTML = '<span></span><button type="button">CEK LAGI</button>';
+    document.body.appendChild(banner);
+    bannerTeks = banner.querySelector('span');
+    bannerBtn = banner.querySelector('button');
+    bannerBtn.addEventListener('click', function () {
+      // Cek lagi TIDAK mengirim ulang request. Hanya memeriksa status
+      // proses yang masih berjalan agar tidak dobel data.
+      if (bannerUntuk && aktif.has(bannerUntuk)) {
+        bannerTeks.textContent = 'Proses belum selesai. Jangan kirim ulang, data tetap tersimpan di layar.';
+      } else {
+        banner.hidden = true; bannerUntuk = null;
+      }
+    });
+  }
+
+  function tampilOverlay(label) {
+    buatUI();
+    clearTimeout(timerSembunyi);
+    if (overlay.hidden) {
+      overlay.hidden = false;
+      overlaySejak = Date.now();
+      barEl.style.transition = 'none'; barEl.style.width = '0';
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          barEl.style.transition = ''; barEl.style.width = '100%';
+        });
+      });
+      clearTimeout(timerOverlay);
+      timerOverlay = setTimeout(lewatBatas, MAX_MS);
+    }
+    labelEl.textContent = label || 'Memproses...';
+  }
+  function lewatBatas() {
+    // Animasi berhenti maksimal 5 detik, request tetap ditunggu.
+    if (overlay) overlay.hidden = true;
+    var kunci = aktif.keys().next().value;
+    if (!kunci) return;
+    bannerUntuk = kunci;
+    bannerTeks.textContent = 'Proses belum selesai. Jangan kirim ulang, data tetap tersimpan di layar.';
+    bannerBtn.textContent = 'CEK LAGI';
+    banner.hidden = false;
+  }
+  function selesaiOverlay(kunci, ok) {
+    if (aktif.size > 0) {
+      var sisa = aktif.values().next().value;
+      if (sisa && !overlay.hidden) labelEl.textContent = sisa.label;
+      return;
+    }
+    clearTimeout(timerOverlay);
+    // Jeda singkat agar proses berurutan (login -> me, switch -> challenge)
+    // tidak membuat animasi berkedip.
+    clearTimeout(timerSembunyi);
+    timerSembunyi = setTimeout(function () { if (overlay) overlay.hidden = true; }, 150);
+    if (banner && !banner.hidden && bannerUntuk === kunci) {
+      bannerTeks.textContent = ok
+        ? 'Proses selesai.'
+        : 'Proses gagal. Data tetap tersimpan di layar, periksa lalu coba lagi.';
+      bannerBtn.textContent = 'TUTUP';
+      clearTimeout(timerBanner);
+      timerBanner = setTimeout(function () { banner.hidden = true; bannerUntuk = null; }, 5000);
+    }
+  }
+
+  function kunciElemen(el) {
+    if (!el || el === bannerBtn) return;
+    var s = kunciEl.get(el);
+    if (!s) { s = { n: 0, disabled: !!el.disabled }; kunciEl.set(el, s); }
+    s.n++;
+    el.disabled = true;
+    if (el.tagName === 'BUTTON') { el.classList.add('xz-busy'); el.setAttribute('aria-busy', 'true'); }
+  }
+  function lepasElemen(el) {
+    var s = kunciEl.get(el);
+    if (!s) return;
+    s.n--;
+    if (s.n > 0) return;
+    kunciEl.delete(el);
+    el.disabled = s.disabled;
+    el.classList.remove('xz-busy'); el.removeAttribute('aria-busy');
+  }
+  function elemenDikunci() {
+    var hasil = [];
+    var btn = tombolTerakhir;
+    if (!btn || !document.contains(btn)) return hasil;
+    hasil.push(btn);
+    var wadah = btn.closest && btn.closest('form,.modal,.loginbox,section,.card');
+    if (wadah) {
+      wadah.querySelectorAll('input,textarea,select,button').forEach(function (el) {
+        if (hasil.indexOf(el) < 0) hasil.push(el);
+      });
+    }
+    return hasil;
+  }
+
+  function hash(s) {
+    var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16);
+  }
+  function kunciIdempoten(kunci) {
+    // Kunci yang sama dipakai ulang untuk retry request identik selama
+    // 10 menit, jadi server bisa menolak dobel. Isi body (termasuk PIN)
+    // tidak disimpan, hanya hash-nya.
+    var nama = 'xz_idem_' + hash(kunci);
+    try {
+      var lama = JSON.parse(sessionStorage.getItem(nama) || 'null');
+      if (lama && lama.exp > Date.now()) return lama.id;
+      var id = 'xz-' + Date.now().toString(36) + '-' +
+        Array.from(crypto.getRandomValues(new Uint8Array(8)))
+          .map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+      sessionStorage.setItem(nama, JSON.stringify({ id: id, exp: Date.now() + 10 * 60 * 1000 }));
+      return id;
+    } catch (e) { return 'xz-' + hash(kunci); }
+  }
+
+  function labelDari(url, tombol) {
+    var teks = tombol ? String(tombol.textContent || '').trim().replace(/\s+/g, ' ') : '';
+    if (/login/i.test(url)) return 'Login...';
+    if (/check|cek-nik/i.test(url)) return 'Check data...';
+    if (/order/i.test(url)) return 'Memproses pembayaran...';
+    if (/chat|broadcast|forum/i.test(url)) return 'Mengirim pesan...';
+    if (/switch-toko/i.test(url)) return 'Switch toko...';
+    if (/logout/i.test(url)) return 'Logout...';
+    if (/admin/i.test(url)) return 'Memproses data admin...';
+    if (/clerk|kasir/i.test(url)) return 'Memproses clerk...';
+    if (/scan|rak|plu|\/so|hpp|repacking/i.test(url)) return 'Memproses data toko...';
+    if (teks && teks.length <= 32) return teks.charAt(0) + teks.slice(1).toLowerCase() + '...';
+    return 'Memproses...';
+  }
+  function perluAnimasi(method, url) {
+    var path;
+    try { path = new URL(url, location.href).pathname; } catch (e) { return false; }
+    if (new URL(url, location.href).origin !== location.origin) return false;
+    if (/\/(poll|session-check|session-activity|activity|dibaca|log-lokasi|log-cektoko|config)$/.test(path)) return false;
+    if (method !== 'GET') return true;
+    if (/\/api\/portal\/(catalog|me|chat)$/.test(path)) return false;
+    if (/\/api\/portal\/admin\/(overview|orders|chat|chat\/threads|forum|legacy|wa-pending|usage)$/.test(path)) return false;
+    return /(scan|rak|plu|\/so\b|hpp|repacking|kasir|dashboard|search|cek|check|status)/i.test(path);
+  }
+  function bodyKunci(body) {
+    if (body == null) return '';
+    if (typeof body === 'string') return body;
+    if (body instanceof URLSearchParams) return body.toString();
+    if (typeof FormData !== 'undefined' && body instanceof FormData) {
+      var bagian = [];
+      body.forEach(function (v, k) {
+        bagian.push(k + '=' + (v && v.name ? v.name + ':' + v.size : String(v)));
+      });
+      return bagian.join('&');
+    }
+    if (typeof Blob !== 'undefined' && body instanceof Blob) return 'blob:' + body.size + ':' + body.type;
+    return String(body);
+  }
+
+
+  // Sesi idle 10 menit: aktivitas nyata user memperpanjang sesi portal
+  // + CLERK. Polling background tidak memanggil fungsi ini.
+  var IDLE_MS = 10 * 60 * 1000;
+  var aktivitasTerakhir = Date.now();
+  var pingTerakhir = 0;
+  var pingBerjalan = false;
+  function catatAktivitas() {
+    aktivitasTerakhir = Date.now();
+    try { localStorage.setItem('portal_last_activity', String(aktivitasTerakhir)); } catch (e) {}
+    if ((location.pathname === '/xinzui-labs/akses-labs' || location.pathname === '/xinzui-labs/akses-labs/')) return;
+    var exp = 0;
+    try { exp = Number(localStorage.getItem('portal_exp') || 0); } catch (e) {}
+    if (!exp || exp < Date.now()) return;
+    if (pingBerjalan || Date.now() - pingTerakhir < 45000) return;
+    pingBerjalan = true; pingTerakhir = Date.now();
+    var jobs = [fetchAsli('/api/portal/activity', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}'
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (d && d.sesiBerakhir) {
+        try {
+          localStorage.setItem('portal_exp', String(d.sesiBerakhir));
+          var cu = JSON.parse(localStorage.getItem('cekexp_user') || 'null');
+          if (cu) { cu.berlakuSampai = new Date(d.sesiBerakhir).toISOString();
+            localStorage.setItem('cekexp_user', JSON.stringify(cu)); }
+        } catch (e) {}
+        window.dispatchEvent(new CustomEvent('xinzui-session-extended',
+          { detail: { sesiBerakhir: d.sesiBerakhir } }));
+      }
+    }).catch(function () {})];
+    var clerkToken = '';
+    try { clerkToken = localStorage.getItem('clerk_token') || ''; } catch (e) {}
+    if (clerkToken) {
+      jobs.push(fetchAsli('/app/clerk/api/session-activity', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + clerkToken }, body: '{}'
+      }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+        if (d && d.token) {
+          try {
+            localStorage.setItem('clerk_token', d.token);
+            var user = JSON.parse(localStorage.getItem('clerk_user') || 'null');
+            if (user) { user.sesiDeadline = d.sesiBerakhir;
+              user.sesiBerakhir = d.sesiBerakhir;
+              localStorage.setItem('clerk_user', JSON.stringify(user)); }
+          } catch (e) {}
+          window.dispatchEvent(new CustomEvent('xinzui-clerk-extended',
+            { detail: { token: d.token, sesiBerakhir: d.sesiBerakhir } }));
+        }
+      }).catch(function () {}));
+    }
+    Promise.all(jobs).then(function () { pingBerjalan = false; });
+  }
+  ['pointerdown', 'keydown', 'input', 'change', 'touchstart', 'wheel']
+    .forEach(function (nama) {
+      document.addEventListener(nama, catatAktivitas, { passive: true, capture: true });
+    });
+  document.addEventListener('scroll', catatAktivitas, { passive: true, capture: true });
+  setInterval(function () {
+    if ((location.pathname === '/xinzui-labs/akses-labs' || location.pathname === '/xinzui-labs/akses-labs/')) return;
+    var exp = 0, terakhir = aktivitasTerakhir;
+    try {
+      exp = Number(localStorage.getItem('portal_exp') || 0);
+      terakhir = Math.max(terakhir,
+        Number(localStorage.getItem('portal_last_activity') || 0));
+    } catch (e) {}
+    if (!exp) return;
+    if (Date.now() - terakhir >= IDLE_MS) {
+      try {
+        localStorage.removeItem('portal_exp');
+        localStorage.removeItem('portal_last_activity');
+        sessionStorage.removeItem('xinzui_so_sync');
+      } catch (e) {}
+      fetchAsli('/api/portal/logout', { method: 'POST',
+        headers: { 'Content-Type': 'application/json' }, body: '{}' })
+        .catch(function () {}).then(function () {
+          if (location.pathname !== '/xinzui-labs/') location.href = '/xinzui-labs/';
+          else location.reload();
+        });
+    }
+  }, 15000);
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('button,a');
+    if (btn) tombolTerakhir = btn;
+    // Buka aplikasi dari Beranda: animasi + cegah klik dobel navigasi.
+    var tujuan = btn && btn.getAttribute && btn.getAttribute('href');
+    var beranda = document.getElementById('beranda');
+    var cardApp = btn && btn.classList && btn.classList.contains('app') &&
+      beranda && !beranda.hidden;
+    if ((tujuan && (tujuan.indexOf('/app/') === 0 || tujuan.indexOf('/xinzui-labs/app/') === 0)) || cardApp) {
+      if (window.__xzNavigasi) { e.preventDefault(); e.stopPropagation(); return; }
+      window.__xzNavigasi = true;
+      tampilOverlay('Membuka aplikasi...');
+      setTimeout(function () {
+        window.__xzNavigasi = false;
+        if (overlay) overlay.hidden = true;
+        bannerUntuk = '__navigasi';
+        bannerTeks.textContent = 'Aplikasi belum terbuka. Jangan klik berulang, cek koneksi lalu coba lagi.';
+        bannerBtn.textContent = 'TUTUP';
+        banner.hidden = false;
+      }, MAX_MS);
+    }
+  }, true);
+
+  document.addEventListener('submit', function (e) {
+    if (e.target && e.target.dataset && e.target.dataset.xzBusy === '1') {
+      e.preventDefault(); e.stopPropagation();
+    }
+  }, true);
+
+  var fetchAsli = window.fetch.bind(window);
+  window.fetch = function (input, init) {
+    var url = typeof input === 'string' ? input : (input && input.url) || '';
+    var method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+    if (!perluAnimasi(method, url)) return fetchAsli(input, init);
+    var body = init && 'body' in init ? init.body : null;
+    var kunci = method + ' ' + url + ' ' + bodyKunci(body);
+    var berjalan = aktif.get(kunci);
+    if (berjalan) {
+      // Klik dobel / retry saat request identik masih jalan: pakai hasil
+      // request yang sama, tidak ada kiriman kedua ke server.
+      tampilOverlay(berjalan.label);
+      return berjalan.promise.then(function (r) { return r.clone(); });
+    }
+    var label = labelDari(url, tombolTerakhir);
+    var elemen = elemenDikunci();
+    elemen.forEach(kunciElemen);
+    var form = tombolTerakhir && tombolTerakhir.closest && tombolTerakhir.closest('form');
+    if (form) form.dataset.xzBusy = '1';
+    tampilOverlay(label);
+
+    var argumen = [input, init];
+    if (method !== 'GET' && typeof input === 'string') {
+      try {
+        var headers = new Headers((init && init.headers) || {});
+        if (!headers.has('X-Idempotency-Key')) headers.set('X-Idempotency-Key', kunciIdempoten(kunci));
+        argumen = [input, Object.assign({}, init || {}, { headers: headers })];
+      } catch (e) { /* header opsional, request tetap jalan */ }
+    }
+    var promise = fetchAsli.apply(null, argumen);
+    aktif.set(kunci, { promise: promise, label: label, mulai: Date.now() });
+    function beres(ok) {
+      aktif.delete(kunci);
+      elemen.forEach(lepasElemen);
+      if (form) delete form.dataset.xzBusy;
+      selesaiOverlay(kunci, ok);
+    }
+    promise.then(function (r) { beres(!!r.ok); }, function () { beres(false); });
+    return promise.then(function (r) { return r.clone(); });
+  };
+
+
+  // Guard GPS bersama portal + semua modul: izin lokasi ditrigger saat
+  // sesi berjalan, perubahan izin/GPS mati dipantau terus. Izin
+  // ditolak/dicabut = auto logout + tutup modul. Error transien
+  // (timeout/posisi belum tersedia sesaat) tidak logout palsu:
+  // wajib berulang >=3x selama >=15 detik dan >=20 detik tanpa
+  // posisi sukses, lalu dicek ulang sekali sebelum logout.
+  var gpsGuardMulai = false, gpsWatchId = null, gpsIzin = null;
+  var gpsSuksesTerakhir = 0, gpsErrorAwal = 0, gpsErrorCount = 0;
+  var gpsSedangLogout = false, gpsCekUlangTimer = null;
+  function sesiPortalJalan() {
+    if ((location.pathname === '/xinzui-labs/akses-labs' || location.pathname === '/xinzui-labs/akses-labs/')) return false;
+    try { if (sessionStorage.getItem('xinzui_test_admin') === '1') return false; } catch (e) {}
+    try {
+      var exp = Number(localStorage.getItem('portal_exp') || 0);
+      return !!exp && exp > Date.now();
+    } catch (e) { return false; }
+  }
+  function logoutGpsMati() {
+    if (gpsSedangLogout || !sesiPortalJalan()) return;
+    gpsSedangLogout = true;
+    try {
+      localStorage.removeItem('portal_exp');
+      localStorage.removeItem('portal_last_activity');
+      localStorage.removeItem('portal_logged_in');
+      localStorage.removeItem('clerk_token');
+      localStorage.removeItem('clerk_user');
+      localStorage.removeItem('cekexp_user');
+      sessionStorage.removeItem('xinzui_so_sync');
+    } catch (e) {}
+    var selesai = function () { location.href = '/xinzui-labs/?gps=mati'; };
+    try {
+      fetchAsli('/api/portal/logout', { method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ alasan: 'gps-mati' }) })
+        .catch(function () {}).then(selesai);
+      setTimeout(selesai, 2500);
+    } catch (e) { selesai(); }
+  }
+  function catatGpsSukses() {
+    gpsSuksesTerakhir = Date.now();
+    gpsErrorAwal = 0; gpsErrorCount = 0;
+    if (gpsCekUlangTimer) { clearTimeout(gpsCekUlangTimer); gpsCekUlangTimer = null; }
+  }
+  function cekGpsSekali() {
+    if (!navigator.geolocation || !sesiPortalJalan()) return;
+    navigator.geolocation.getCurrentPosition(catatGpsSukses,
+      catatGpsError, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
+  }
+  function catatGpsError(err) {
+    if (!sesiPortalJalan() || gpsSedangLogout) return;
+    var kode = err && err.code;
+    if (kode === 1) { logoutGpsMati(); return; }
+    var kini = Date.now();
+    if (!gpsErrorAwal) gpsErrorAwal = kini;
+    gpsErrorCount++;
+    if (gpsErrorCount >= 3 && kini - gpsErrorAwal >= 15000 &&
+        kini - gpsSuksesTerakhir >= 20000) {
+      logoutGpsMati(); return;
+    }
+    if (!gpsCekUlangTimer) {
+      gpsCekUlangTimer = setTimeout(function () {
+        gpsCekUlangTimer = null; cekGpsSekali();
+      }, 10000);
+    }
+  }
+  function mulaiGuardGps() {
+    if (gpsGuardMulai || !sesiPortalJalan()) return;
+    if (!navigator.geolocation) { logoutGpsMati(); return; }
+    gpsGuardMulai = true;
+    gpsSuksesTerakhir = Date.now();
+    // Trigger izin lokasi saat web/modul berjalan.
+    cekGpsSekali();
+    try {
+      gpsWatchId = navigator.geolocation.watchPosition(catatGpsSukses,
+        catatGpsError,
+        { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 });
+    } catch (e) { catatGpsError(e); }
+    if (navigator.permissions && navigator.permissions.query) {
+      navigator.permissions.query({ name: 'geolocation' })
+        .then(function (izin) {
+          gpsIzin = izin;
+          if (izin.state === 'denied') logoutGpsMati();
+          izin.onchange = function () {
+            if (izin.state === 'denied') logoutGpsMati();
+            else if (izin.state === 'granted') { catatGpsSukses(); cekGpsSekali(); }
+          };
+        }).catch(function () {});
+    }
+  }
+  window.mulaiGuardGpsXinzui = mulaiGuardGps;
+  window.__xinzuiGpsGuard = {
+    catatSukses: catatGpsSukses, catatError: catatGpsError,
+    state: function () { return { mulai: gpsGuardMulai,
+      suksesTerakhir: gpsSuksesTerakhir, errorAwal: gpsErrorAwal,
+      errorCount: gpsErrorCount, logout: gpsSedangLogout }; }
+  };
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden || !sesiPortalJalan()) return;
+    mulaiGuardGps();
+    cekGpsSekali();
+  });
+  setInterval(function () {
+    if (sesiPortalJalan()) mulaiGuardGps();
+  }, 5000);
+  mulaiGuardGps();
+
+  window.XinzuiProses = {
+    mulai: function (label) { tampilOverlay(label || 'Memproses...'); },
+    selesai: function () {
+      clearTimeout(timerOverlay);
+      if (overlay) overlay.hidden = true;
+      if (banner) banner.hidden = true;
+    }
+  };
+  if (document.body) buatUI();
+  else document.addEventListener('DOMContentLoaded', buatUI);
+})();

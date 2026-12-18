@@ -1,0 +1,88 @@
+// XINZUI.LABS GitHub Pages: frontend static, API tetap Worker.
+(function () {
+  var BASE = '/xinzui-labs';
+  var API = 'https://portal.weare.web.id';
+  window.__XZ_BASE = BASE;
+  window.__XZ_API = API;
+  function pathApi(p) {
+    return p.indexOf('/api/') === 0 || /^\/app\/[a-z0-9-]+\/api\//.test(p) ||
+      p.indexOf('/oh/api/') === 0;
+  }
+  function urlApi(v) {
+    try {
+      var u = new URL(v, location.href);
+      if ((u.origin === location.origin || u.origin === API) && pathApi(u.pathname)) {
+        return API + u.pathname + u.search + u.hash;
+      }
+    } catch (e) {}
+    return null;
+  }
+  var fetchAsli = window.fetch.bind(window);
+  window.fetch = function (input, init) {
+    init = init || {};
+    var tujuan = null;
+    if (typeof input === 'string' || input instanceof URL) {
+      tujuan = urlApi(String(input));
+      if (tujuan) input = tujuan;
+    } else if (input && input.url) {
+      tujuan = urlApi(input.url);
+      if (tujuan) {
+        var headers0 = new Headers(input.headers);
+        headers0.set('X-Portal-Client', 'github-pages');
+        input = new Request(tujuan, {
+          method: input.method, headers: headers0,
+          body: ['GET', 'HEAD'].includes(input.method) ? undefined : input.body,
+          credentials: 'include', mode: 'cors', cache: input.cache,
+          redirect: input.redirect, referrer: input.referrer,
+          signal: input.signal, duplex: input.duplex
+        });
+        return fetchAsli(input, init);
+      }
+    }
+    if (tujuan) {
+      var headers = new Headers(init.headers || {});
+      headers.set('X-Portal-Client', 'github-pages');
+      init = Object.assign({}, init, {
+        headers: headers, credentials: 'include', mode: 'cors'
+      });
+    }
+    return fetchAsli(input, init);
+  };
+  function betulkanNilai(v) {
+    if (!v || typeof v !== 'string') return v;
+    var api = urlApi(v);
+    if (api) return api;
+    if (v.indexOf('/assets/') === 0 || v === '/manifest.webmanifest' ||
+        v === '/sw.js' || v.indexOf('/akses-labs') === 0 ||
+        (/^\/app\/[a-z0-9-]+\//.test(v) && !pathApi(v))) return BASE + v;
+    if (v === '/') return BASE + '/';
+    if (v.indexOf('/#') === 0 || v.indexOf('/?') === 0) return BASE + v;
+    return v;
+  }
+  function betulkan(el) {
+    if (!el || el.nodeType !== 1) return;
+    ['src', 'href', 'poster', 'action'].forEach(function (attr) {
+      if (!el.hasAttribute || !el.hasAttribute(attr)) return;
+      var lama = el.getAttribute(attr);
+      var baru = betulkanNilai(lama);
+      if (baru !== lama) el.setAttribute(attr, baru);
+    });
+    if (el.querySelectorAll) {
+      el.querySelectorAll('[src],[href],[poster],[action]').forEach(betulkan);
+    }
+  }
+  function mulai() {
+    betulkan(document.documentElement);
+    new MutationObserver(function (daftar) {
+      daftar.forEach(function (m) {
+        if (m.type === 'attributes') betulkan(m.target);
+        m.addedNodes.forEach(betulkan);
+      });
+    }).observe(document.documentElement, {
+      subtree: true, childList: true, attributes: true,
+      attributeFilter: ['src', 'href', 'poster', 'action']
+    });
+  }
+  if (document.documentElement) mulai();
+  else document.addEventListener('DOMContentLoaded', mulai);
+})();

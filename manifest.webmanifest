@@ -1,1 +1,33 @@
-{"background_color":"#ffffff","display":"standalone","icons":[{"sizes":"192x192","src":"assets/icon-192.png","type":"image/png"},{"sizes":"512x512","src":"assets/icon-512.png","type":"image/png"}],"name":"XINZUI.LABS","short_name":"XINZUI.LABS","start_url":".","theme_color":"#ffffff"}
+{
+  "id": "/xinzui-labs/",
+  "name": "XINZUI.LABS",
+  "short_name": "XINZUI.LABS",
+  "description": "XINZUI.LABS",
+  "lang": "id",
+  "start_url": "/xinzui-labs/",
+  "scope": "/xinzui-labs/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/xinzui-labs/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/xinzui-labs/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/xinzui-labs/assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

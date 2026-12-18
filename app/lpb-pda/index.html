@@ -1,0 +1,102 @@
+<!doctype html><html lang="id"><head>
+<script src="/xinzui-labs/assets/pages-api.js"></script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LPB PDA | XINZUI.LABS</title><link rel="icon" href="/xinzui-labs/assets/lpb-pda.svg"><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f4f8ff;color:#14213d;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-bottom:1px solid #dbe7f5;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.topbar img{width:44px;height:44px;border-radius:12px}.topbar h1{font-size:19px;margin:0;letter-spacing:.3px}.topbar .toko{font-size:12px;color:#5a6478;font-weight:700}.topbar .portal-brand{font-size:12px;font-weight:900;letter-spacing:.02em;color:#1565c0}
+.wrap{width:min(980px,100%);margin:0 auto;padding:16px 12px}
+.card{background:#fff;border:1px solid #e1e7f0;border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 8px 24px rgba(16,55,110,.06)}
+.card h2{margin:0 0 12px;font-size:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 160px}
+input{width:100%;min-height:50px;border:1px solid #cfdbee;border-radius:14px;padding:0 14px;font-size:16px;background:#f7faff;color:#14213d;text-transform:uppercase}
+button{min-height:50px;border:0;border-radius:14px;padding:0 18px;font-weight:800;font-size:15px;background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+button.ghost{background:#e6fffb;color:#0f766e}
+.msg{min-height:22px;font-weight:700;margin-top:10px}.msg.err{color:#d92d20}.msg.ok{color:#128c4a}
+.list{display:grid;gap:8px;margin-top:10px}
+.item{width:100%;text-align:left;background:#fff;color:#14213d;border:1px solid #d9e7e3;justify-content:space-between;gap:10px}
+.item small{display:block;color:#5a6478;font-weight:700;margin-top:2px}
+.item b{font-size:16px}.badge{background:#ccfbf1;color:#0f766e;border-radius:999px;padding:4px 9px;font-size:12px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:700px){.grid{grid-template-columns:repeat(3,1fr)}}
+.kontainer{min-height:96px;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;background:#f0fdfa;color:#14213d;border:1px solid #99f6e4;text-align:left}
+.kontainer b{font-size:20px}.kontainer small{color:#47635f;font-weight:700}
+.tblwrap{overflow:auto;border:1px solid #e1e7f0;border-radius:14px;max-height:65dvh;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:8px 10px;border-bottom:1px solid #edf2f9;text-align:left;white-space:nowrap}th{background:#e6fffb;position:sticky;top:0;z-index:2}td.num,th.num{text-align:right}
+.head{display:grid;gap:4px;font-weight:800;margin-bottom:10px}.head span{font-weight:700}
+#portalBar{position:fixed;left:14px;right:14px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:9999;display:flex;gap:3px;background:rgba(255,255,255,.58);backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);border:1px solid rgba(255,255,255,.72);border-radius:20px;box-shadow:0 10px 28px rgba(16,55,110,.16);padding:4px;contain:layout paint;max-width:1076px;margin:0 auto}
+#portalBar a,#portalBar button,#portalBar .pb-app{flex:1 1 0;min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-align:center;text-decoration:none;font:700 12px system-ui,sans-serif;color:#64748b;padding:4px 2px;border:0;border-radius:16px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:transparent;white-space:nowrap;cursor:pointer}
+#portalBar .pb-ico{font-size:19px;line-height:1}#portalBar .pb-lbl{font-size:10px;line-height:1.15;white-space:normal;text-align:center}
+#portalBar .pb-app{background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff}
+#sheetBackdrop{position:fixed;inset:0;background:rgba(10,20,40,.35);z-index:9997}
+#sheet{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:9998;background:#fff;border:1px solid #dbe7f5;border-radius:20px;padding:14px;box-shadow:0 18px 48px rgba(20,26,46,.28);max-width:1076px;margin:0 auto}
+#sheet .ps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#sheet a.kuning{background:#fff7d6!important;border:1px solid #f2d06b;color:#7a5600}
+#sheet a{min-height:52px;display:flex;align-items:center;justify-content:center;text-align:center;background:#eef4ff;color:#14213d;border-radius:14px;text-decoration:none;font-weight:800;font-size:12px;padding:6px}
+@media(max-width:430px){.topbar h1{font-size:16px}}
+</style></head><body>
+<header class="topbar"><img src="/xinzui-labs/assets/icon-192.png" alt="Logo XINZUI.LABS"><div><div class="portal-brand">PORTAL XINZUI.LABS 2026 V1.00</div><h1>LPB PDA</h1><div class="toko" id="tokoLbl">Detail item kontainer</div></div></header>
+<main class="wrap">
+<section class="card"><h2>Faktur</h2>
+<form id="fCari"><div class="row"><input id="q" placeholder="No Faktur" autocomplete="off"><button type="submit">Cari</button></div></form>
+<div class="msg" id="msg"></div><div class="list" id="fakturList"></div></section>
+<section class="card" id="kontainerCard" hidden><h2>Kontainer</h2><div class="head" id="fakturHead"></div><div class="grid" id="kontainerList"></div></section>
+<section class="card" id="detailCard" hidden><h2>Detail Item</h2><div class="head" id="detailHead"></div>
+<button type="button" id="btnPng">Export PNG</button><div id="detailTabel"></div></section>
+</main>
+<div id="sheetBackdrop" hidden></div>
+<div id="sheet" role="dialog" aria-label="Menu aplikasi" hidden><div class="ps-grid"><a href="/xinzui-labs/app/inventory/">INVENTORY</a><a href="/xinzui-labs/app/planogram/">PLANOGRAM</a><a href="/xinzui-labs/app/jadwal-so/">JADWAL SO</a><a href="/xinzui-labs/app/daily-performance/">DAILY PERFORMANCE</a><a class="kuning" href="#" onclick="popupCard({judul:'STOCK OPNAME V1',teks:'maintenance'});return false">STOCK OPNAME V1<br><small>maintenance</small></a><a href="/xinzui-labs/app/stock-opname-v2/">STOCK OPNAME V2</a><a href="/xinzui-labs/app/report-23-24/">REPORT 23 &amp; 24</a><a href="/xinzui-labs/app/clerk/">CLERK 0 RP</a><a href="/xinzui-labs/app/mutasi-per-plu/">MUTASI PER PLU</a><a class="kuning" href="#" onclick="popupCard({judul:'AKSES CCTV',teks:'COMING SOON'});return false">AKSES CCTV</a><a href="/xinzui-labs/app/music-mp3/">MUSIC MP3</a><a href="/xinzui-labs/app/lpb-pda/">LPB PDA</a><a href="/xinzui-labs/app/report-39/">REPORT 39</a><a href="/xinzui-labs/app/penjualan-kasir-sementara/">PENJUALAN KASIR SEMENTARA</a><a href="/xinzui-labs/app/forum/">FORUM DISKUSI</a></div></div>
+<nav id="portalBar" aria-label="Navigasi aplikasi">
+<button type="button" id="menuBtn"><span class="pb-ico">&#9776;</span><span class="pb-lbl">Menu</span></button>
+<a href="/xinzui-labs/#chat"><span class="pb-ico">&#128172;</span><span class="pb-lbl">Live Chat</span></a>
+<span class="pb-app" aria-current="page"><span class="pb-ico">&#128230;</span><span class="pb-lbl">LPB PDA</span></span>
+<a href="/xinzui-labs/#beranda"><span class="pb-ico">&#8962;</span><span class="pb-lbl">Beranda</span></a></nav>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const angka=v=>{const n=Number(v)||0;return Number.isInteger(n)?String(n):String(Math.round(n*100)/100)};
+let detail=null,grupAktif=null;
+function tokoParam(){try{return localStorage.getItem('cekexp_store')||''}catch(e){return ''}}
+function withToko(path){const t=tokoParam();return path+(t?(path.includes('?')?'&':'?')+'toko='+encodeURIComponent(t):'')}
+async function api(path){const r=await fetch(withToko(path),{headers:{Accept:'application/json'}});const d=await r.json().catch(()=>({}));
+ if(d.toko)$('tokoLbl').textContent=[d.toko.kodeToko,d.toko.namaToko,d.toko.branch?'Branch '+d.toko.branch:''].filter(Boolean).join(' · ');
+ if(!r.ok||!d.ok)throw new Error(d.pesan||'Gagal');return d}
+function pesan(teks,kelas=''){const m=$('msg');m.className='msg '+kelas;m.textContent=teks}
+async function muatFaktur(q=''){pesan('Memuat...');
+ try{const d=await api('/app/lpb-pda/api/faktur'+(q?'?q='+encodeURIComponent(q):''));
+  $('fakturList').innerHTML=d.faktur.length?d.faktur.map(f=>'<button type="button" class="item" data-faktur="'+esc(f.faktur)+'"><span><b>'+esc(f.faktur)+'</b><small>'+esc(f.tanggal||'-')+'</small></span><span class="badge">'+esc(f.status||'-')+'</span></button>').join(''):'<div class="msg">Faktur tidak ditemukan</div>';
+  document.querySelectorAll('[data-faktur]').forEach(b=>b.onclick=()=>muatDetail(b.dataset.faktur));
+  pesan(d.faktur.length+' faktur','ok');
+ }catch(e){pesan(e.message,'err')}}
+async function muatDetail(faktur){pesan('Memuat '+faktur+'...');
+ try{detail=await api('/app/lpb-pda/api/detail?faktur='+encodeURIComponent(faktur));grupAktif=null;
+  $('detailCard').hidden=true;$('kontainerCard').hidden=false;
+  $('fakturHead').innerHTML='<span>Tanggal faktur: '+esc(detail.tanggal||'-')+'</span><span>No Faktur: '+esc(detail.faktur)+'</span><span>Qty PO: '+angka(detail.qtyPo)+'</span>';
+  $('kontainerList').innerHTML=detail.kontainer.map((g,i)=>'<button type="button" class="kontainer" data-grup="'+i+'"><b>'+esc(g.kontainer)+'</b><small>'+esc(g.jenis)+(g.status?' · '+esc(g.status):'')+'</small><small>'+g.jumlahSku+' SKU · Qty '+angka(g.totalQty)+'</small><small>Qty PO '+angka(g.qtyPo)+' · Scan '+angka(g.qtyScan)+'</small></button>').join('');
+  document.querySelectorAll('[data-grup]').forEach(b=>b.onclick=()=>tampilDetail(Number(b.dataset.grup)));
+  pesan(detail.totalKontainer+' kontainer · '+detail.totalSku+' SKU · Qty '+angka(detail.totalQty),'ok');
+  $('kontainerCard').scrollIntoView({behavior:'smooth',block:'start'});
+ }catch(e){pesan(e.message,'err')}}
+function tampilDetail(i){grupAktif=detail.kontainer[i];if(!grupAktif)return;
+ $('detailCard').hidden=false;
+ $('detailHead').innerHTML='<span>Tanggal faktur: '+esc(detail.tanggal||'-')+'</span><span>No Faktur: '+esc(detail.faktur)+'</span><span>No Kontener: '+esc(grupAktif.kontainer)+'</span><span>Qty PO: '+angka(grupAktif.qtyPo)+'</span>';
+ $('detailTabel').innerHTML='<div class="tblwrap"><table><thead><tr><th>PLU</th><th>Barcode</th><th>Deskripsi</th><th class="num">Qty</th><th class="num">Qty PO</th><th class="num">Qty Scan</th></tr></thead><tbody>'+
+  grupAktif.items.map(x=>'<tr><td>'+esc(x.plu)+'</td><td>'+esc(x.barcode||'-')+'</td><td>'+esc(x.deskripsi)+'</td><td class="num">'+angka(x.qty)+'</td><td class="num">'+angka(x.qtyPo)+'</td><td class="num">'+angka(x.qtyScan)+'</td></tr>').join('')+
+  '<tr><td></td><td></td><td><b>TOTAL</b></td><td class="num"><b>'+angka(grupAktif.totalQty)+'</b></td><td class="num"><b>'+angka(grupAktif.qtyPo)+'</b></td><td class="num"><b>'+angka(grupAktif.qtyScan)+'</b></td></tr></tbody></table></div>';
+ $('detailCard').scrollIntoView({behavior:'smooth',block:'start'})}
+$('btnPng').onclick=async()=>{if(!detail||!grupAktif)return;pesan('Membuat PNG...');
+ try{const r=await fetch(withToko('/app/lpb-pda/api/png?faktur='+encodeURIComponent(detail.faktur)+'&kontainer='+encodeURIComponent(grupAktif.kontainer)));
+  if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.pesan||'Export PNG gagal')}
+  const blob=await r.blob();if(!blob.size)throw new Error('Export PNG gagal');
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='LPB-PDA-'+detail.faktur+'-'+grupAktif.kontainer+'.png';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);pesan('PNG '+grupAktif.kontainer+' siap','ok');
+ }catch(e){pesan(e.message,'err')}};
+$('fCari').onsubmit=e=>{e.preventDefault();const q=$('q').value.trim().toUpperCase();
+ if(q&&/^[A-Z0-9-]{6,}$/.test(q))muatDetail(q);else muatFaktur(q)};
+window.addEventListener('beforeinstallprompt',e=>e.preventDefault());
+const sheet=$('sheet'),backdrop=$('sheetBackdrop');
+$('menuBtn').onclick=()=>{const buka=sheet.hidden;sheet.hidden=!buka;backdrop.hidden=!buka};
+backdrop.onclick=()=>{sheet.hidden=true;backdrop.hidden=true};
+muatFaktur();
+</script>
+<script src="/xinzui-labs/assets/process.js"></script></body></html>
