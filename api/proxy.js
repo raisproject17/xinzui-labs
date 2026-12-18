@@ -1,11 +1,12 @@
 // XINZUI.LABS Vercel: proxy API same-origin ke Worker portal.
 export const config = { api: { bodyParser: false } };
 export default async function handler(req, res) {
-  const slug = Array.isArray(req.query.slug) ? req.query.slug
-    : [req.query.slug].filter(Boolean);
   const url = new URL(req.url, 'https://xinzui-labs.vercel.app');
-  const target = 'https://portal.weare.web.id/' +
-    slug.map(encodeURIComponent).join('/') + url.search;
+  const path = url.searchParams.get('__path') || '';
+  url.searchParams.delete('__path');
+  const qs = url.searchParams.toString();
+  const target = 'https://portal.weare.web.id/' + path +
+    (qs ? '?' + qs : '');
   const headers = {};
   for (const [k, v] of Object.entries(req.headers)) {
     if (['host', 'connection', 'content-length'].includes(k)) continue;
