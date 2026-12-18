@@ -28,7 +28,7 @@
       tujuan = urlApi(input.url);
       if (tujuan) {
         var headers0 = new Headers(input.headers);
-        headers0.set('X-Portal-Client', 'github-pages');
+        headers0.set('X-Portal-Client', location.hostname.endsWith('.vercel.app') ? 'vercel' : 'github-pages');
         input = new Request(tujuan, {
           method: input.method, headers: headers0,
           body: ['GET', 'HEAD'].includes(input.method) ? undefined : input.body,
@@ -41,7 +41,7 @@
     }
     if (tujuan) {
       var headers = new Headers(init.headers || {});
-      headers.set('X-Portal-Client', 'github-pages');
+      headers.set('X-Portal-Client', location.hostname.endsWith('.vercel.app') ? 'vercel' : 'github-pages');
       init = Object.assign({}, init, {
         headers: headers, credentials: 'include', mode: 'cors'
       });

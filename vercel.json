@@ -1,0 +1,54 @@
+{
+  "trailingSlash": true,
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/xinzui-labs/",
+      "permanent": false
+    },
+    {
+      "source": "/akses-labs",
+      "destination": "/xinzui-labs/akses-labs/",
+      "permanent": false
+    },
+    {
+      "source": "/akses-labs/",
+      "destination": "/xinzui-labs/akses-labs/",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/xinzui-labs/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/xinzui-labs/:path*",
+      "destination": "/:path*"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/xinzui-labs/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        },
+        {
+          "key": "Service-Worker-Allowed",
+          "value": "/xinzui-labs/"
+        }
+      ]
+    },
+    {
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    }
+  ]
+}
