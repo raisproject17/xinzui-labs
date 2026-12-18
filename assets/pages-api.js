@@ -21,8 +21,10 @@
            u.origin === 'https://portal.weare.web.id') && pathApi(p)) {
         // Vercel trailingSlash:true me-308 API tanpa slash akhir.
         if (VERCEL && p.slice(-1) !== '/') p += '/';
-        // Function proxy /api/[...slug]: /api + path API Worker.
-        if (VERCEL) return '/api' + p + u.search + u.hash;
+        // Function proxy same-origin /api/proxy/?__path=<path API Worker>
+        if (VERCEL) return '/api/proxy/?__path=' +
+          encodeURIComponent(p.slice(1)) +
+          (u.search ? '&' + u.search.slice(1) : '') + u.hash;
         return API + p + u.search + u.hash;
       }
     } catch (e) {}
