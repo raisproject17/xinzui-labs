@@ -202,7 +202,7 @@ $('btnCetakServer').onclick=async()=>{
 document.querySelectorAll('[data-export]').forEach(b=>{
  b.onclick=()=>{
   if(!dataSelisih)return;
-  location.href='https://portal.weare.web.id/app/stock-opname-v2/api/export?format='+b.dataset.export+'&'+querySelisih();
+  location.href=window.__XZ_API_URL('/app/stock-opname-v2/api/export?format='+b.dataset.export+'&'+querySelisih());
  };
 });
 api('/app/stock-opname-v2/api/konteks').catch(e=>{

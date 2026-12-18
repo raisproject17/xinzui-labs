@@ -144,7 +144,7 @@ function putar(i){
  const cover=$('coverPutar');
  if(l.thumbnail){cover.src=l.thumbnail;cover.hidden=false}else cover.hidden=true;
  $('progress').value=0;$('waktuKini').textContent='0:00';$('waktuTotal').textContent=l.durasi||'0:00';
- audio.src='https://portal.weare.web.id/app/music-mp3/api/stream?id='+encodeURIComponent(l.id);
+ audio.src=window.__XZ_API_URL('/app/music-mp3/api/stream?id='+encodeURIComponent(l.id));
  audio.play().catch(()=>{});
  tandaiAktif();
  const el=document.querySelector('.lagu[data-i="'+i+'"]');

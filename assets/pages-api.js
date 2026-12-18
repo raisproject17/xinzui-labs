@@ -8,6 +8,7 @@
   var API = VERCEL ? '/api' : 'https://portal.weare.web.id';
   window.__XZ_BASE = BASE;
   window.__XZ_API = API;
+  window.__XZ_API_URL = function (v) { return urlApi(v) || v; };
   function pathApi(p) {
     return p.indexOf('/api/') === 0 || /^\/app\/[a-z0-9-]+\/api\//.test(p) ||
       p.indexOf('/oh/api/') === 0;

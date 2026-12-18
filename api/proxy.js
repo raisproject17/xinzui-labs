@@ -1,31 +1,64 @@
 // XINZUI.LABS Vercel: proxy API same-origin ke Worker portal.
+// Allowlist path API saja; origin target dari env PORTAL_API_ORIGIN
+// (non-secret) dengan allowlist persis satu origin Worker.
 export const config = { api: { bodyParser: false } };
+const ORIGIN_BOLEH = 'https://portal.weare.web.id';
+const PATH_API = /^(api\/[a-z0-9/_-]+|app\/[a-z0-9-]+\/api\/[a-z0-9/_-]+|app\/check-oh\/oh\/api\/[a-z0-9/_-]+|oh\/api\/[a-z0-9/_-]+)\/?$/;
 export default async function handler(req, res) {
+  const tolak = (status, pesan) => {
+    res.statusCode = status;
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
+    res.end(JSON.stringify({ ok: false, pesan }));
+  };
+  if (!['GET', 'HEAD', 'POST'].includes(req.method))
+    return tolak(405, 'Method ditolak');
+  if (req.headers['x-portal-client'] !== 'vercel')
+    return tolak(403, 'Client ditolak');
   const url = new URL(req.url, 'https://xinzui-labs.vercel.app');
-  const path = url.searchParams.get('__path') || '';
+  const path = String(url.searchParams.get('__path') || '');
   url.searchParams.delete('__path');
+  if (!PATH_API.test(path) || path.includes('..') ||
+      /[\\?#\s]/.test(path)) return tolak(404, 'Tidak ditemukan');
+  const originEnv = String(process.env.PORTAL_API_ORIGIN || ORIGIN_BOLEH)
+    .replace(/\/+$/, '');
+  const origin = originEnv === ORIGIN_BOLEH ? originEnv : ORIGIN_BOLEH;
   const qs = url.searchParams.toString();
-  const target = 'https://portal.weare.web.id/' + path +
-    (qs ? '?' + qs : '');
+  const target = origin + '/' + path + (qs ? '?' + qs : '');
   const headers = {};
   for (const [k, v] of Object.entries(req.headers)) {
-    if (['host', 'connection', 'content-length'].includes(k)) continue;
+    const lk = k.toLowerCase();
+    if (['host', 'connection', 'content-length', 'origin', 'referer',
+         'x-portal-client', 'x-portal-proxy'].includes(lk) ||
+        lk.startsWith('x-portal-') || lk.startsWith('cf-') ||
+        lk.startsWith('x-forwarded-') || lk.startsWith('x-vercel-')) continue;
     headers[k] = v;
   }
+  headers['origin'] = 'https://xinzui-labs.vercel.app';
+  headers['x-portal-client'] = 'vercel';
+  headers['x-portal-proxy'] = '1';
   let body;
   if (!['GET', 'HEAD'].includes(req.method)) {
-    const chunks = [];
-    for await (const c of req) chunks.push(c);
+    const chunks = []; let total = 0;
+    for await (const c of req) {
+      total += c.length;
+      if (total > 2 * 1024 * 1024) return tolak(413, 'Data terlalu besar');
+      chunks.push(c);
+    }
     body = Buffer.concat(chunks);
   }
-  const r = await fetch(target, { method: req.method, headers, body,
-    redirect: 'manual' });
+  let r;
+  try {
+    r = await fetch(target, { method: req.method, headers, body,
+      redirect: 'manual', signal: AbortSignal.timeout(30000) });
+  } catch { return tolak(502, 'Server lambat, coba lagi'); }
   res.statusCode = r.status;
   r.headers.forEach((v, k) => {
     if (['content-encoding', 'content-length', 'transfer-encoding',
          'connection', 'set-cookie'].includes(k)) return;
     res.setHeader(k, v);
   });
+  res.setHeader('Cache-Control', 'no-store');
   const cookies = typeof r.headers.getSetCookie === 'function'
     ? r.headers.getSetCookie() : [];
   if (cookies.length) res.setHeader('set-cookie', cookies);

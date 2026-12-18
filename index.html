@@ -3676,11 +3676,9 @@ function renderChat(list,paksaScroll){
  if(chatTerbuka&&(paksaScroll||dekatBawah))log.scrollTop=log.scrollHeight;
 }
 function tandaiDibaca(){
- // XHR agar tidak memicu animasi proses fetch untuk penanda dibaca.
- try{const x=new XMLHttpRequest();x.open('POST','/api/portal/chat/read');
-  x.setRequestHeader('Content-Type','application/json');
-  x.onload=()=>{if(x.status>=200&&x.status<300)updateBadge(0)};
-  x.send('{}');}catch(e){}
+ fetch('/api/portal/chat/read',{method:'POST',keepalive:true,
+  headers:{'Content-Type':'application/json'},body:'{}'})
+  .then(r=>{if(r.ok)updateBadge(0)}).catch(()=>{});
 }
 function sidikChatPortal(list){
  return dedupeChatPortal(list||[]).map(c=>[c.id||'',c.client_id||'',

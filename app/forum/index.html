@@ -186,8 +186,8 @@ async function loadForum(paksaScroll){
  forumList=d.forum||[];
  renderForum(forumList,paksaScroll);
  // Buka Forum = sudah dibaca, badge unread portal dibersihkan.
- try{const x=new XMLHttpRequest();x.open('POST','/api/portal/forum/read');
-  x.setRequestHeader('Content-Type','application/json');x.send('{}');}catch(e){}
+ fetch('/api/portal/forum/read',{method:'POST',keepalive:true,
+  headers:{'Content-Type':'application/json'},body:'{}'}).catch(()=>{});
  if(d.diblokir){const m=$('forumMsgTop');
   m.textContent='Akun diblokir dari forum';m.className='msg err';
   $('btnForumKirim').disabled=true;}
