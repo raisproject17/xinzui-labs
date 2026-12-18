@@ -23,6 +23,66 @@
       "destination": "/index.html"
     },
     {
+      "source": "/xinzui-labs/akses-labs/",
+      "destination": "/akses-labs/index.html"
+    },
+    {
+      "source": "/xinzui-labs/app/inventory/",
+      "destination": "/app/inventory/index.html"
+    },
+    {
+      "source": "/xinzui-labs/app/planogram/",
+      "destination": "/app/planogram/index.html"
+    },
+    {
+      "source": "/xinzui-labs/app/jadwal-so/",
+      "destination": "/app/jadwal-so/index.html"
+    },
+    {
+      "source": "/xinzui-labs/app/daily-performance/",
+      "destination": "/app/daily-performance/index.html"
+    },
+    {
+      "source": "/xinzui-labs/app/stock-opname/",
+      "destination": "/app/stock-opname/index.html"
+    },
+    {
+      "source": "/xinzui-labs/app/stock-opname-v2/",
+      "destination": "/app/stock-opname-v2/index.html"
+    },
+    {
+      "source": "/xinzui-labs/app/report-23-24/",
+      "destination": "/app/report-23-24/index.html"
+    },
+    {
+      "source": "/xinzui-labs/app/mutasi-per-plu/",
+      "destination": "/app/mutasi-per-plu/index.html"
+    },
+    {
+      "source": "/xinzui-labs/app/clerk/",
+      "destination": "/app/clerk/index.html"
+    },
+    {
+      "source": "/xinzui-labs/app/music-mp3/",
+      "destination": "/app/music-mp3/index.html"
+    },
+    {
+      "source": "/xinzui-labs/app/lpb-pda/",
+      "destination": "/app/lpb-pda/index.html"
+    },
+    {
+      "source": "/xinzui-labs/app/report-39/",
+      "destination": "/app/report-39/index.html"
+    },
+    {
+      "source": "/xinzui-labs/app/penjualan-kasir-sementara/",
+      "destination": "/app/penjualan-kasir-sementara/index.html"
+    },
+    {
+      "source": "/xinzui-labs/app/forum/",
+      "destination": "/app/forum/index.html"
+    },
+    {
       "source": "/xinzui-labs/:path*",
       "destination": "/:path*"
     }
