@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<script src="/xinzui-labs/assets/pages-api.js"></script>
+<script src="/xinzui-labs/assets/pages-api.js?v=74"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CLERK 1000%</title>
@@ -242,6 +242,7 @@
 <body>
 <div id="offlineBar" hidden>Offline</div>
 <main>
+  <section id="clerkBootFallback" style="padding:32px 18px;text-align:center"><h1>CLERK 0 RP</h1><p id="clerkBootMsg">Memuat…</p><p><button type="button" onclick="location.reload()">COBA LAGI</button> <button type="button" onclick="location.href='/xinzui-labs/'">BERANDA</button></p></section>
   <section id="loginView" hidden>
     <img class="logo-landing" src="/xinzui-labs/app/clerk/logo.png" alt="CLERK 1000%">
     <div class="card">
@@ -3284,7 +3285,7 @@ async function validasiGpsSesi(paksa) {
     softload();
   } catch (e) {
     if (e.gps) gpsMati();
-    else if (/Sesi|Device|device|Token|token|Login|login/.test(e.message)) logout(true, e.message);
+    else if ((e.status===401||e.status===403)&&/Sesi|Device|device|Token|token|Login|login/.test(e.message)) logout(true, e.message);
     else softload();
   } finally {
     validasiBerjalan = false;
@@ -3353,6 +3354,7 @@ async function api(path, body, _ulang) {
   }
   if (!r.ok || !j.ok) {
     const e = new Error(j.pesan || 'Gagal');
+    e.status = r.status;
     Object.assign(e, j);
     throw e;
   }
@@ -3363,7 +3365,7 @@ window.addEventListener('offline', () => tampilOffline(true));
 window.addEventListener('online', () => tampilOffline(false));
 if (!navigator.onLine) tampilOffline(true);
 function sesiHabis(e) {
-  if (/Sesi berakhir/.test(e.message)) logout(true);
+  if ((e.status===401||e.status===403)&&/Sesi berakhir/.test(e.message)) logout(true);
 }
 // Sesi login maksimal 5 menit: hitung mundur, habis = auto logout.
 function jalanSesi() {
@@ -3508,7 +3510,7 @@ function popupReaktivasi(nik, trial) {
     () => bukaPaket(nik || (user && user.nik) || $('nik').value),
     'Batal', 'Reaktivasi', { merah: true });
 }
-function tampilApp() {
+function tampilApp() { var bf=$('clerkBootFallback'); if(bf)bf.hidden=true;
   // Mode portal: login hanya di portal. Sesi tidak ada / benar-benar habis
   // = kembali ke portal; landing Check Data/FEATURE/footer modul tidak tampil.
   if (!token || !user || !(Number(user.sesiDeadline) > Date.now())) {
@@ -5017,7 +5019,7 @@ $('btnSimpanQr').onclick = async () => {
 (async()=>{try{
  if((!token||!user||!(Number(user.sesiDeadline)>Date.now()))&&
     localStorage.getItem('portal_admin_portal')==='1'){
-  const r=await fetch('/app/clerk/api/portal/admin/portal',{method:'POST',
+  const r=await fetch('/app/clerk/api/portal/admin/portal',{method:'POST',signal:AbortSignal.timeout(5000),
    headers:{'Content-Type':'application/json'},body:'{}'});
   const d=await r.json().catch(()=>({}));
   if(r.ok&&d.clerk&&d.clerk.token){token=d.clerk.token;user=d.clerk.user||d.clerk;
@@ -5029,6 +5031,7 @@ $('btnSimpanQr').onclick = async () => {
 }catch(e){} tampilApp();})();
 </script>
 
+<script>setTimeout(function(){var a=document.getElementById('appView'),b=document.getElementById('clerkBootFallback'),m=document.getElementById('clerkBootMsg');if(b&&a&&a.hidden){b.hidden=false;if(m)m.textContent='CLERK belum termuat. Coba lagi.'}},8000)</script>
 <style id="portalModeStyle">
 /* Satu bottom bar portal; Dashboard/CLERK di sheet Menu, bukan bar kedua.
    Landing/login/paket/cara login/admin login modul tidak pernah tampil. */
@@ -5075,5 +5078,5 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 
 })();
 </script>
-<script src="/xinzui-labs/assets/process.js"></script></body>
+<script src="/xinzui-labs/assets/process.js?v=74"></script></body>
 </html>

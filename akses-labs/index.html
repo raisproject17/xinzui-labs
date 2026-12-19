@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="id"><head>
-<script src="/xinzui-labs/assets/pages-api.js"></script>
+<script src="/xinzui-labs/assets/pages-api.js?v=74"></script>
 <meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>XINZUI.LABS ADMIN</title><link rel="icon" type="image/png" href="/xinzui-labs/assets/favicon.png">
@@ -290,7 +290,7 @@ label.check input{width:auto;height:auto}
 <div class="pagehead"><div><h1 id="pageTitle">ADMIN</h1><p id="pageFungsi">CRM · HRM</p></div></div>
 <section class="card" id="loginCard">
 <div class="row"><input id="password" type="password" placeholder="Password" aria-label="Password"><button id="btnLogin">LOGIN</button></div></section>
-<section class="card" id="overviewCard" hidden><div class="chipbar" data-chipbar="statGrid"></div><div id="statGrid" class="stat-grid"></div><div id="overview" class="muted"></div><div class="quick"><button data-go="userCard">USER &amp; AKSES</button><button class="ghost" data-go="ordersCard">TRANSAKSI</button><button class="ghost" data-go="chatCard">LIVE CHAT</button><button class="ghost" data-go="hrmCard">STRUKTUR TOKO</button></div>
+<section class="card" id="overviewCard" hidden><div class="chipbar" data-chipbar="statGrid"></div><div id="statGrid" class="stat-grid"><div class="stat"><div class="n">…</div><div class="t">Memuat</div></div><div class="stat"><div class="n">…</div><div class="t">Memuat</div></div><div class="stat"><div class="n">…</div><div class="t">Memuat</div></div><div class="stat"><div class="n">…</div><div class="t">Memuat</div></div></div><div id="overview" class="muted"></div><div class="quick"><button data-go="userCard">USER &amp; AKSES</button><button class="ghost" data-go="ordersCard">TRANSAKSI</button><button class="ghost" data-go="chatCard">LIVE CHAT</button><button class="ghost" data-go="hrmCard">STRUKTUR TOKO</button></div>
 <div id="revenue" class="muted" style="margin-top:8px"></div></section>
 <section class="card" id="vmBackupCard" hidden><div class="chipbar" data-chipbar="vmBackupCard"></div>
 <div data-blok="semua backup"><div id="vmBackupStatus" class="muted">Memuat...</div>
@@ -714,7 +714,7 @@ function renderDeviceRequests(){
   const d=await adminAction({aksi:'reset-device',nik:b.dataset.deviceResetRequest,app:'all'});
   if(d)loadOverview();});
 }
-async function api(p,o={}){const ms=o.timeoutMs||12000;delete o.timeoutMs;let r;try{r=await fetch(p,{headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(ms),...o})}catch(e){throw new Error(e&&e.name==='TimeoutError'?'Server lambat, coba lagi':'Koneksi gagal, coba lagi')}const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.pesan||'Gagal');return d}
+async function api(p,o={}){const ms=o.timeoutMs||12000;delete o.timeoutMs;let r;try{r=await fetch(p,{headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(ms),...o})}catch(e){throw new Error(e&&(e.name==='TimeoutError'||e.name==='AbortError')?'Server lambat, coba lagi':'Koneksi gagal, coba lagi')}const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.pesan||'Gagal');return d}
 let ordersCache=[],ordersFilter='semua',ordersJalan=false;
 window.loadOrdersAdmin=async function(){
  if(ordersJalan)return;ordersJalan=true;
@@ -737,7 +737,7 @@ async function load(){
  $('loginCard').hidden=true;document.body.classList.add('authed');
  $('btnRefresh').hidden=false;$('btnLogout').hidden=false;
  if(window.showAdminView)showAdminView(window._adminViewAktif||'overviewCard');
- loadStatRingkas().finally(()=>loadOverview());setTimeout(()=>{loadLegacy();loadForum();loadVmBackup();if(window.loadChatThreads)loadChatThreads();loadOrdersAdmin()},1500);
+ loadStatRingkas();loadOverview();setTimeout(()=>{loadLegacy();loadForum();loadVmBackup();if(window.loadChatThreads)loadChatThreads();loadOrdersAdmin()},1500);
  let d={orders:ordersCache};
  if(false)$('orders').innerHTML=d.orders.length?d.orders.map(o=>{
   const jenis=(o.app==='all'?'ALL ACCESS':o.app==='clerk'?'CLERK 0 RP':'OH / STOCK OPNAME')+' · '+esc(o.paket_nama||'');
@@ -771,7 +771,7 @@ async function decide(id,keputusan){try{await api('/api/portal/admin/decide',{me
 
 let overview=null,overviewJalan=false,statRingkas=null,statJalan=false;
 function renderStatRingkas(){
- if(!statRingkas||overview)return;
+ if(!statRingkas)return;
  const r=statRingkas.ringkas||{};
  const stats=[
   [r.userTerdata||0,'User Terdata','userCard',''],[r.acos||0,'ACOS','hrmCard',''],
@@ -803,7 +803,7 @@ async function loadStatRingkas(){
   if(cache&&!statRingkas){statRingkas=JSON.parse(cache);renderStatRingkas()}
  }catch(e){}
  try{
-  statRingkas=await api('/api/portal/admin/stat-ringkas',{timeoutMs:8000});
+  statRingkas=await api('/api/portal/admin/stat-ringkas',{timeoutMs:6000});
   try{sessionStorage.setItem('xz_stat_admin',JSON.stringify(statRingkas))}catch(e){}
   renderStatRingkas();
  }catch(e){
@@ -816,7 +816,7 @@ async function loadStatRingkas(){
 async function loadOverview(){if(overviewJalan)return;overviewJalan=true;
  if(!overview&&!statRingkas&&!$('statGrid').children.length)
   $('statGrid').innerHTML=Array.from({length:10},()=>'<div class="stat"><div class="n">…</div><div class="t">Memuat</div></div>').join('');
-try{overview=await api('/api/portal/admin/overview?fresh=1',{timeoutMs:20000});
+try{overview=await api('/api/portal/admin/overview?fresh=1',{timeoutMs:12000});
  const r=overview.ringkas;
  $('overview').textContent='Database Supabase primary'+(overview.database&&overview.database.d1Terbaca===false?' · data lama D1 menunggu transfer 07.10 WIB':'')+' · User aktif '+r.entitlementAktif+' · CLERK aktif '+r.clerkAktif+' · OH aktif '+r.checkOhAktif+' · Order pending '+r.orderPending+' · WA pending '+r.waPending;
  $('revenue').textContent=overview.revenue.length?overview.revenue.map(x=>x.app+' '+x.orders+' order '+rp(x.total)).join(' · '):'Belum ada pendapatan portal.';
@@ -1249,7 +1249,7 @@ async function loadForum(){try{const d=await api('/api/portal/admin/forum');
 setInterval(()=>{const c=$('forumCard');
  if(c&&!c.hidden&&document.body.classList.contains('authed'))loadForum()},10000);
 load().catch(()=>{});
-</script><script src="/xinzui-labs/assets/process.js"></script><script>
+</script><script src="/xinzui-labs/assets/process.js?v=74"></script><script>
 async function loadSupabase(){try{const d=await api('/api/portal/admin/supabase-status');
  const s=d.supabase||{};const total=Object.values(s.tabel||{}).reduce((a,b)=>a+(Number(b)||0),0);
  $('supabaseStatus').textContent=s.aktif?'Primary aktif · '+total+' baris':'Belum aktif';

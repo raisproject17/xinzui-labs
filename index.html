@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="id"><head>
-<script src="/xinzui-labs/assets/pages-api.js"></script>
+<script src="/xinzui-labs/assets/pages-api.js?v=74"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>XINZUI.LABS</title><meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,6 +17,7 @@ try{
  // ?gps=mati dibersihkan sejak paint pertama; landing/login
  // disembunyikan provisional sampai /me memastikan sesi (admin
  // portal tidak flash form login, member tetap popup GPS MATI).
+ try{sessionStorage.setItem('xz_sesi_belum_siap','1')}catch(e){}
  if(new URLSearchParams(location.search).get('gps')==='mati'){
   sessionStorage.setItem('xz_gps_mati','1');
   history.replaceState(null,'',location.pathname+location.hash);
@@ -1073,7 +1074,7 @@ function renderPaket(){
      $('qrBox').innerHTML=q.createSvgTag({cellSize:6,margin:12,scalable:true});
     }catch(e){$('payNominal').textContent='QRIS belum tersedia'}};
    if(window.qrcode)gambarQr();
-   else{const sc=document.createElement('script');sc.src='/xinzui-labs/assets/qrcode.js';
+   else{const sc=document.createElement('script');sc.src='/xinzui-labs/assets/qrcode.js?v=74';
     sc.onload=gambarQr;
     sc.onerror=()=>{$('payNominal').textContent='QRIS belum tersedia'};
     document.head.appendChild(sc)}}
@@ -1243,7 +1244,7 @@ $('btnLogin').onclick=async()=>{
   renderCatalog();renderBeranda();setSlug('beranda');
   if(d.clerkPesan)popupCard({judul:'CLERK 0 RP',teks:d.clerkPesan});
   else if(d.checkOhPesan)popupCard({judul:'STOCK OPNAME',teks:d.checkOhPesan});
- }catch(e){const pinGagal=$('pin').value;$('pin').value='';
+ }catch(e){const pinGagal=$('pin').value;if(!(e.status>=500||/Server lambat|Koneksi gagal/.test(e.message||'')))$('pin').value='';
   msg.textContent=e.message;msg.className='msg err';
   if(e.data&&e.data.crew){msg.textContent='';$('loginModal').hidden=true;
    popupCard({judul:'NIK tidak dapat mengakses menu ini',teks:''})}
@@ -1790,10 +1791,7 @@ function sesiMati(){
    if(slugAwal==='chat'||slugAwal==='langganan')tanganiHash();
   }
  }
- const ambilMe=async()=>{try{return await api('/api/portal/me')}catch(e){
-  if(e.status===401||e.status===403)throw e;
-  await new Promise(r=>setTimeout(r,400));
-  return api('/api/portal/me')}};
+ const ambilMe=async()=>{let err=null;for(let i=0;i<3;i++){try{return await api('/api/portal/me',{timeoutMs:8000})}catch(e){err=e;if(e.status===401||e.status===403)throw e;await new Promise(r=>setTimeout(r,400*(i+1)))}}throw err};
  // Tanpa hint sesi: catalog landing + me paralel, render masing-masing
  // saat selesai. Dengan hint: me saja (sudah berisi catalog), tidak
  // dobel request catalog yang memperlambat slug.
@@ -1820,6 +1818,10 @@ function sesiMati(){
    renderBeranda(true);
    if(slugDariHash()==='chat'||slugDariHash()==='langganan')tanganiHash();
   }else{sesiMati();renderDetail()}
+ }else if(hintHidup&&bacaSesiUi()){
+  // /me transient gagal: sesi UI tetap tampil, jangan flash login/
+  // putus sesi. Polling/auto-refresh validasi lagi.
+  me=bacaSesiUi();renderCatalog();renderBeranda(true);
  }else{
   me=null;sesiMati();
   try{const id=JSON.parse(localStorage.getItem('portal_identitas')||'null');
@@ -1832,6 +1834,7 @@ function sesiMati(){
    try{renderCatalog()}catch(e){}
   }
  }
+ try{sessionStorage.removeItem('xz_sesi_belum_siap')}catch(e){}
  mulaiPollChat();mulaiPollForum();mulaiAutoRefresh();
  if(!hintHidup)tanganiHash();
  var _gpsMati=false;
@@ -1904,7 +1907,7 @@ function sesiMati(){
   };
   if('serviceWorker' in navigator){
     window.addEventListener('load',function(){
-      navigator.serviceWorker.register('/xinzui-labs/sw.js',{scope:'/xinzui-labs/'}).then(function(reg){
+      navigator.serviceWorker.register('/sw.js?v=74',{scope:'/'}).then(function(reg){reg.update().catch(function(){});
         // Tanpa reload paksa: update SW dipakai navigasi berikutnya,
         // refresh user tidak dobel/patah.
         if(reg.waiting)reg.waiting.postMessage('SKIP_WAITING');
@@ -1920,7 +1923,7 @@ function sesiMati(){
   tampil();
 })();
 </script>
-<script src="/xinzui-labs/assets/process.js"></script><script>
+<script src="/xinzui-labs/assets/process.js?v=74"></script><script>
 (function(){let dev='';try{dev=localStorage.getItem('portal_device_id')||'';if(!dev){dev='d'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('portal_device_id',dev)}}catch(e){dev='web'}
 async function beat(){if(document.hidden)return;try{const r=await fetch('/api/portal/online',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:dev})});const d=await r.json();const el=document.getElementById('onlinePin');if(el&&d.ok)el.textContent='● '+d.online+' ONLINE'}catch(e){}}
 beat();setInterval(beat,30000);document.addEventListener('visibilitychange',beat)})();

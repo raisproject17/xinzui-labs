@@ -69,6 +69,7 @@
     e.preventDefault(); e.stopPropagation();
     var sheet = a.closest('#sheet,#menuSheet,#portalSheet');
     if (sheet) sheet.hidden = true;
+    ['sheetBackdrop','portalSheetBackdrop'].forEach(function(id){var x=document.getElementById(id);if(x)x.hidden=true});
     window.popupCard({ judul: a.getAttribute('data-popup-judul'),
       teks: a.getAttribute('data-popup-teks') || '' });
   }, true);
@@ -489,6 +490,9 @@
   var gpsSedangLogout = false, gpsCekUlangTimer = null;
   function sesiPortalJalan() {
     if (location.pathname.indexOf('/akses-labs') >= 0) return false;
+    // Portal belum selesai /me: jangan logout GPS sebelum tahu
+    // admin/test/member (flash GPS MATI + sesi putus).
+    try { if (sessionStorage.getItem('xz_sesi_belum_siap') === '1') return false; } catch (e) {}
     try {
       if (sessionStorage.getItem('xinzui_test_admin') === '1') return false;
       if (localStorage.getItem('portal_test_admin') === '1') return false;
@@ -613,6 +617,16 @@
     setInterval(pollBadgeForum, 10000);
   }
 
+  // SW baru aktif: reload sekali agar HTML/handler lama tidak nempel.
+  try {
+    if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (sessionStorage.getItem('xz_sw_v74_reload') === '1') return;
+        sessionStorage.setItem('xz_sw_v74_reload', '1');
+        location.reload();
+      });
+    }
+  } catch (e) {}
   window.XinzuiProses = {
     mulai: function (label) { tampilOverlay(label || 'Memproses...'); },
     selesai: function () {
