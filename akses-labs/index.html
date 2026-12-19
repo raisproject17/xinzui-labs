@@ -588,7 +588,7 @@ function hitungChip(wadah){
 function renderOrders(){
  const f=ordersFilter;
  const rows=ordersCache.filter(o=>f==='semua'||katOrder(o).split(' ').includes(f));
- $('orders').innerHTML=rows.length?rows.map(o=>{
+ $('orders').innerHTML=rows.length?rows.slice(0,60).map(o=>{
   const jenis=(o.app==='all'?'ALL ACCESS':o.app==='clerk'?'CLERK 0 RP':'OH / STOCK OPNAME')+' · '+esc(o.paket_nama||'');
   const pill=o.status==='disetujui'?'<span class="pill on">DISETUJUI</span>':
    o.status==='ditolak'?'<span class="pill off">DITOLAK</span>':'<span class="pill warn">MENUNGGU</span>';
@@ -651,8 +651,11 @@ function pasangChip(){
 }
 pasangChip();
 // sesudah render list mana pun, filter chip aktif tetap berlaku
-new MutationObserver(()=>{Object.keys(chipAktif).forEach(w=>{
- if(!['orders','users','logs','hrm','forum'].includes(w))terapkanChip(w);hitungChip(w);});})
+let chipTimer=null;
+new MutationObserver(()=>{clearTimeout(chipTimer);chipTimer=setTimeout(()=>{
+ Object.keys(chipAktif).forEach(w=>{
+  if(!['orders','users','logs','hrm','forum'].includes(w))terapkanChip(w);
+  hitungChip(w);});},250);})
  .observe(document.body,{childList:true,subtree:true});
 function menuDisableOptions(){
  const dariCatalog=(overview&&overview.catalog&&overview.catalog.menuDisableOptions)||[];
@@ -770,7 +773,12 @@ try{overview=await api('/api/portal/admin/overview');
  window._userRows=[...overview.entitlements.map(x=>({nik:x.nik,nama:'',toko:x.toko_scope||'',app:x.app,aktif:x.aktif,sampai:x.berlaku_sampai})),
   ...overview.clerkUsers.map(x=>({nik:x.nik,nama:x.nama||'',toko:x.kode_toko||'',app:'clerk',aktif:x.aktif,sampai:x.berlaku_sampai})),
   ...overview.ohUsers.map(x=>({nik:x.nik,nama:x.nama||'',toko:x.toko_scope||'',app:'check-oh',aktif:x.aktif,sampai:x.berlaku_sampai}))];
- renderUsers();renderNewPriceMenuDisable();renderDeviceRequests();renderLayoutApps();if(ordersFilter==='trial')renderOrders();
+ if(window.renderDashboardAdmin)renderDashboardAdmin();
+ setTimeout(()=>{try{renderUsers()}catch(e){}
+  try{renderNewPriceMenuDisable()}catch(e){}
+  try{renderDeviceRequests()}catch(e){}
+  try{renderLayoutApps()}catch(e){}
+  if(ordersFilter==='trial')try{renderOrders()}catch(e){}},0);
  const mt=overview.maintenance||{};
  $('maintStatus').textContent=['Portal',mt.portal,'Stock Opname',mt.stockOpname||mt.checkOh,
   'CLERK',mt.clerk,'Forum',mt.forum,'Inventory',mt.inventory,'Planogram',mt.planogram,
@@ -863,7 +871,8 @@ try{overview=await api('/api/portal/admin/overview');
   $('uNik').value=b.dataset.blokirBukaList;$('btnBukaBlokir').click()});
  loadLoginLog();
 }catch(e){
- if(!overview){
+ if(!overview||!$('statGrid').querySelector('.stat .t')||
+    $('statGrid').textContent.includes('Memuat')){
   $('statGrid').innerHTML='<div class="muted">'+esc(e.message||'Data gagal dimuat')+'</div>';
   $('overview').innerHTML='<button type="button" class="ghost" onclick="loadOverview()">COBA LAGI</button>';
  }else if(window.toastAdmin)toastAdmin(e.message,true);
@@ -1832,6 +1841,7 @@ if(document.body.classList.contains('authed')||($('loginCard')&&$('loginCard').h
     $('overview').innerHTML = '<span class="pill info">Backup VM: ' + esc(vm || '-') + '</span>';
   }
 
+  window.renderDashboardAdmin = renderDashboard;
   // ---------- CRM ----------
   var userCariAktif = '';
   var userKategori = 'semua';
@@ -1883,7 +1893,7 @@ if(document.body.classList.contains('authed')||($('loginCard')&&$('loginCard').h
     $('userCount').textContent = userCariAktif
       ? rows.length + ' user hasil cari'
       : rows.length + ' user · ' + labelKat;
-    $('users').innerHTML = rows.map(function (u) {
+    $('users').innerHTML = rows.slice(0, 60).map(function (u) {
       var judul = pillStatus(u) + ' ' + esc(u.nama || u.nik);
       var ringkas = esc(u.nik) + ' · ' + esc(u.jabatan || '-') + ' · ' +
         esc([u.kodeToko, u.namaToko].filter(Boolean).join(' | ') || '-') +

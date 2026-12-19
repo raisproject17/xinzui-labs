@@ -3270,6 +3270,12 @@ function renderBeranda(pertahankanView=false){
   _test=_test||sessionStorage.getItem('xinzui_test_admin')==='1'}catch(e){}
  $('testBanner').hidden=!_test;
  $('adminBanner').hidden=!(me&&me.adminPortal);
+ try{
+  if(me&&me.adminPortal){sessionStorage.setItem('xinzui_admin_portal','1');
+   localStorage.setItem('portal_admin_portal','1')}
+  else if(me&&me.loggedIn){sessionStorage.removeItem('xinzui_admin_portal');
+   localStorage.removeItem('portal_admin_portal')}
+ }catch(e){}
  if(me&&me.adminPortal)$('adminBannerTeks').textContent=
   'PORTAL ADMIN · ALL ACCESS · '+(me.adminLabel||'ADMIN');
  document.documentElement.classList.add('sesi-hidup','siap');
@@ -3328,7 +3334,7 @@ $('btnAdminKeluar').onclick=async()=>{
  try{await api('/api/portal/logout',{method:'POST',body:'{}'})}catch(e){}
  try{['portal_exp','portal_last_activity','portal_logged_in','portal_sesi_ui']
   .forEach(k=>localStorage.removeItem(k))}catch(e){}
- location.href='/xinzui-labs/akses-labs/'};
+ location.href=(location.pathname.indexOf('/xinzui-labs')===0?'/xinzui-labs':'')+'/xinzui-labs/akses-labs/'};
 function renderPaket(){
  const list=(catalog&&catalog.portal)||[];
  if(!payPkg||!list.some(p=>String(p.id)===String(payPkg.id))){
@@ -4104,8 +4110,11 @@ function sesiMati(){
  }
  mulaiPollChat();mulaiPollForum();mulaiAutoRefresh();
  if(!hintHidup)tanganiHash();
- if(new URLSearchParams(location.search).get('gps')==='mati')
+ if(new URLSearchParams(location.search).get('gps')==='mati'&&
+    !(me&&(me.adminPortal||me.testAdmin))){
+  try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
   popupCard({judul:'GPS MATI',teks:'Aktifkan GPS untuk login'});
+ }
  if(new URLSearchParams(location.search).get('clerk')==='sesi-habis'&&
     me&&me.loggedIn&&!me.adminPortal&&!me.testAdmin){
   try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}

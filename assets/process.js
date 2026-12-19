@@ -274,7 +274,12 @@
   }
   function perluAnimasi(method, url) {
     var path;
-    try { path = new URL(url, location.href).pathname; } catch (e) { return false; }
+    try { var u = new URL(url, location.href); path = u.pathname;
+      var pp = u.searchParams.get('__path');
+      if (pp) path = '/' + pp.replace(/\/+$/, '');
+    } catch (e) { return false; }
+    // Baca data admin tidak pakai overlay: dashboard/menu tidak freeze.
+    if (method === 'GET' && path.indexOf('/api/portal/admin/') === 0) return false;
     if (new URL(url, location.href).origin !== location.origin) return false;
     if (/\/(poll|session-check|session-activity|activity|dibaca|log-lokasi|log-cektoko|config)$/.test(path)) return false;
     if (method !== 'GET') return true;
@@ -307,7 +312,7 @@
   function catatAktivitas() {
     aktivitasTerakhir = Date.now();
     try { localStorage.setItem('portal_last_activity', String(aktivitasTerakhir)); } catch (e) {}
-    if ((location.pathname === '/xinzui-labs/akses-labs' || location.pathname === '/xinzui-labs/akses-labs/')) return;
+    if (location.pathname.indexOf('/akses-labs') >= 0) return;
     var exp = 0;
     try { exp = Number(localStorage.getItem('portal_exp') || 0); } catch (e) {}
     if (!exp || exp < Date.now()) return;
@@ -356,7 +361,7 @@
     });
   document.addEventListener('scroll', catatAktivitas, { passive: true, capture: true });
   setInterval(function () {
-    if ((location.pathname === '/xinzui-labs/akses-labs' || location.pathname === '/xinzui-labs/akses-labs/')) return;
+    if (location.pathname.indexOf('/akses-labs') >= 0) return;
     var exp = 0, terakhir = aktivitasTerakhir;
     try {
       exp = Number(localStorage.getItem('portal_exp') || 0);
@@ -460,8 +465,13 @@
   var gpsSuksesTerakhir = 0, gpsErrorAwal = 0, gpsErrorCount = 0;
   var gpsSedangLogout = false, gpsCekUlangTimer = null;
   function sesiPortalJalan() {
-    if ((location.pathname === '/xinzui-labs/akses-labs' || location.pathname === '/xinzui-labs/akses-labs/')) return false;
-    try { if (sessionStorage.getItem('xinzui_test_admin') === '1') return false; } catch (e) {}
+    if (location.pathname.indexOf('/akses-labs') >= 0) return false;
+    try {
+      if (sessionStorage.getItem('xinzui_test_admin') === '1') return false;
+      // Admin portal ALL ACCESS dikecualikan GPS: tidak loop GPS MATI.
+      if (sessionStorage.getItem('xinzui_admin_portal') === '1') return false;
+      if (localStorage.getItem('portal_admin_portal') === '1') return false;
+    } catch (e) {}
     try {
       var exp = Number(localStorage.getItem('portal_exp') || 0);
       return !!exp && exp > Date.now();
@@ -479,7 +489,12 @@
       localStorage.removeItem('cekexp_user');
       sessionStorage.removeItem('xinzui_so_sync');
     } catch (e) {}
-    var selesai = function () { location.href = '/xinzui-labs/?gps=mati'; };
+    if (new URLSearchParams(location.search).get('gps') === 'mati') return;
+    var selesai = function () {
+      var base = location.pathname.indexOf('/xinzui-labs') === 0
+        ? '/xinzui-labs/' : '/';
+      location.href = base + '?gps=mati';
+    };
     try {
       fetchAsli('/api/portal/logout', { method: 'POST',
         headers: { 'Content-Type': 'application/json' },
