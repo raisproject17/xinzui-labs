@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="id"><head>
-<script src="/xinzui-labs/assets/pages-api.js?v=74"></script>
+<script src="/xinzui-labs/assets/pages-api.js?v=75"></script>
 <meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>XINZUI.LABS ADMIN</title><link rel="icon" type="image/png" href="/xinzui-labs/assets/favicon.png">
@@ -288,7 +288,8 @@ label.check input{width:auto;height:auto}
 </aside>
 <main>
 <div class="pagehead"><div><h1 id="pageTitle">ADMIN</h1><p id="pageFungsi">CRM · HRM</p></div></div>
-<section class="card" id="loginCard">
+<section class="card" id="adminShell"><div class="muted">Memuat…</div></section>
+<section class="card" id="loginCard" hidden>
 <div class="row"><input id="password" type="password" placeholder="Password" aria-label="Password"><button id="btnLogin">LOGIN</button></div></section>
 <section class="card" id="overviewCard" hidden><div class="chipbar" data-chipbar="statGrid"></div><div id="statGrid" class="stat-grid"><div class="stat"><div class="n">…</div><div class="t">Memuat</div></div><div class="stat"><div class="n">…</div><div class="t">Memuat</div></div><div class="stat"><div class="n">…</div><div class="t">Memuat</div></div><div class="stat"><div class="n">…</div><div class="t">Memuat</div></div></div><div id="overview" class="muted"></div><div class="quick"><button data-go="userCard">USER &amp; AKSES</button><button class="ghost" data-go="ordersCard">TRANSAKSI</button><button class="ghost" data-go="chatCard">LIVE CHAT</button><button class="ghost" data-go="hrmCard">STRUKTUR TOKO</button></div>
 <div id="revenue" class="muted" style="margin-top:8px"></div></section>
@@ -651,11 +652,16 @@ function pasangChip(){
 }
 pasangChip();
 // sesudah render list mana pun, filter chip aktif tetap berlaku
-let chipTimer=null;
-new MutationObserver(()=>{clearTimeout(chipTimer);chipTimer=setTimeout(()=>{
- Object.keys(chipAktif).forEach(w=>{
-  if(!['orders','users','logs','hrm','forum'].includes(w))terapkanChip(w);
-  hitungChip(w);});},250);})
+let chipTimer=null;const chipKotor=new Set();
+new MutationObserver(muts=>{
+ muts.forEach(m=>{let el=m.target.nodeType===1?m.target:m.target.parentElement;
+  while(el&&el!==document.body){if(el.id&&chipAktif[el.id]!==undefined){chipKotor.add(el.id);break}
+   el=el.parentElement}});
+ if(!chipKotor.size)return;
+ clearTimeout(chipTimer);chipTimer=setTimeout(()=>{
+  chipKotor.forEach(w=>{
+   if(!['orders','users','logs','hrm','forum'].includes(w))terapkanChip(w);
+   hitungChip(w);});chipKotor.clear();},250);})
  .observe(document.body,{childList:true,subtree:true});
 function menuDisableOptions(){
  const dariCatalog=(overview&&overview.catalog&&overview.catalog.menuDisableOptions)||[];
@@ -734,10 +740,10 @@ async function load(){
  if(w.adminLabel){$('adminLabel').textContent=w.adminLabel;
   if($('directAdminInfo'))$('directAdminInfo').textContent='ADMIN | '+w.adminLabel;}
  if(w.adminNik)$('adminSub').textContent=w.adminNik+' · CRM · HRM';
- $('loginCard').hidden=true;document.body.classList.add('authed');
+ $('loginCard').hidden=true;var _sh=$('adminShell');if(_sh)_sh.hidden=true;document.body.classList.add('authed');
  $('btnRefresh').hidden=false;$('btnLogout').hidden=false;
  if(window.showAdminView)showAdminView(window._adminViewAktif||'overviewCard');
- loadStatRingkas();loadOverview();setTimeout(()=>{loadLegacy();loadForum();loadVmBackup();if(window.loadChatThreads)loadChatThreads();loadOrdersAdmin()},1500);
+ loadStatRingkas();loadOverview();
  let d={orders:ordersCache};
  if(false)$('orders').innerHTML=d.orders.length?d.orders.map(o=>{
   const jenis=(o.app==='all'?'ALL ACCESS':o.app==='clerk'?'CLERK 0 RP':'OH / STOCK OPNAME')+' · '+esc(o.paket_nama||'');
@@ -765,7 +771,6 @@ async function load(){
   const d=await api('/api/portal/admin/legacy-image?source='+(oh?'oh-order':'clerk-order')+'&id='+encodeURIComponent(id.slice(oh?8:11)));
   document.querySelector('[data-bukti-box="'+id+'"]').innerHTML='<img src="'+esc(d.gambar)+'" alt="Bukti bayar">';
  }catch(e){alert(e.message)}});
- if(window.loadChatThreads)loadChatThreads();
 }
 async function decide(id,keputusan){try{await api('/api/portal/admin/decide',{method:'POST',body:JSON.stringify({id,keputusan})});load()}catch(e){alert(e.message)}}
 
@@ -794,7 +799,7 @@ function renderStatRingkas(){
    '<div class="n">'+esc(x[0])+'</div><div class="t">'+esc(x[1])+'</div></button>'}).join('');
  const badge=function(id,n){const e=$(id);if(e)e.textContent=n?String(n):''};
  badge('badgeOrder',r.orderPending);badge('badgeWa',r.waPending);
- badge('badgeDevice',r.deviceRequestPending);
+ badge('badgeDevice',r.deviceRequestPending);badge('badgeChat',r.chatUnread);
 }
 async function loadStatRingkas(){
  if(statJalan)return;statJalan=true;
@@ -816,7 +821,7 @@ async function loadStatRingkas(){
 async function loadOverview(){if(overviewJalan)return;overviewJalan=true;
  if(!overview&&!statRingkas&&!$('statGrid').children.length)
   $('statGrid').innerHTML=Array.from({length:10},()=>'<div class="stat"><div class="n">…</div><div class="t">Memuat</div></div>').join('');
-try{overview=await api('/api/portal/admin/overview?fresh=1',{timeoutMs:12000});
+try{overview=await api('/api/portal/admin/overview?fresh=1',{timeoutMs:12000});window._overviewAt=Date.now();
  const r=overview.ringkas;
  $('overview').textContent='Database Supabase primary'+(overview.database&&overview.database.d1Terbaca===false?' · data lama D1 menunggu transfer 07.10 WIB':'')+' · User aktif '+r.entitlementAktif+' · CLERK aktif '+r.clerkAktif+' · OH aktif '+r.checkOhAktif+' · Order pending '+r.orderPending+' · WA pending '+r.waPending;
  $('revenue').textContent=overview.revenue.length?overview.revenue.map(x=>x.app+' '+x.orders+' order '+rp(x.total)).join(' · '):'Belum ada pendapatan portal.';
@@ -824,11 +829,10 @@ try{overview=await api('/api/portal/admin/overview?fresh=1',{timeoutMs:12000});
   ...overview.clerkUsers.map(x=>({nik:x.nik,nama:x.nama||'',toko:x.kode_toko||'',app:'clerk',aktif:x.aktif,sampai:x.berlaku_sampai})),
   ...overview.ohUsers.map(x=>({nik:x.nik,nama:x.nama||'',toko:x.toko_scope||'',app:'check-oh',aktif:x.aktif,sampai:x.berlaku_sampai}))];
  if(window.renderDashboardAdmin)renderDashboardAdmin();
- setTimeout(()=>{try{renderUsers()}catch(e){}
-  try{renderNewPriceMenuDisable()}catch(e){}
-  try{renderDeviceRequests()}catch(e){}
-  try{renderLayoutApps()}catch(e){}
-  if(ordersFilter==='trial')try{renderOrders()}catch(e){}},0);
+ setTimeout(()=>{try{renderDeviceRequests()}catch(e){}
+  if(!$('priceCard').hidden)try{renderNewPriceMenuDisable()}catch(e){}
+  if(!$('layoutCard').hidden)try{renderLayoutApps()}catch(e){}
+  if(ordersFilter==='trial'&&!$('ordersCard').hidden)try{renderOrders()}catch(e){}},0);
  const mt=overview.maintenance||{};
  $('maintStatus').textContent=['Portal',mt.portal,'Stock Opname',mt.stockOpname||mt.checkOh,
   'CLERK',mt.clerk,'Forum',mt.forum,'Inventory',mt.inventory,'Planogram',mt.planogram,
@@ -909,7 +913,7 @@ try{overview=await api('/api/portal/admin/overview?fresh=1',{timeoutMs:12000});
   if(!await konfirmasiCard('Hapus paket '+nama+'? Order lama dan entitlement aktif tidak berubah.'))return;
   const d=await adminAction({aksi:'price-hapus',id:b.dataset.priceHapus,konfirmasi:'HAPUS'});
   if(d)loadOverview()});
- $('blokirList').innerHTML=overview.blokir.length?overview.blokir.map(b=>
+ $('blokirList').innerHTML=overview.blokir.length?overview.blokir.slice(0,60).map(b=>
   itemHtml('<span class="pill off">BLOKIR</span> '+esc(b.nama||b.nik),
    esc(b.nik)+' · '+esc(tokoBranch(b))+' · '+esc(branchTeks(b)),
    '<div class="dlist"><div class="drow"><span>Jabatan</span><b>'+esc(b.jabatan||'-')+'</b></div>'+
@@ -919,7 +923,6 @@ try{overview=await api('/api/portal/admin/overview?fresh=1',{timeoutMs:12000});
   :'<div class="muted">Tidak ada blokir.</div>';
  document.querySelectorAll('[data-blokir-buka-list]').forEach(b=>b.onclick=()=>{
   $('uNik').value=b.dataset.blokirBukaList;$('btnBukaBlokir').click()});
- loadLoginLog();
 }catch(e){
  if(!overview&&!statRingkas&&(!$('statGrid').querySelector('.stat .t')||
     $('statGrid').textContent.includes('Memuat'))){
@@ -943,7 +946,7 @@ setInterval(function(){
  var pr=document.getElementById('xzProses');
  if(pr&&!pr.hidden)return;
  if(document.getElementById('xzPopup'))return;
- loadStatRingkas();loadOverview();
+ loadStatRingkas();
 },30000);
 async function loadLoginLog(){try{
  const q=new URLSearchParams();
@@ -953,7 +956,7 @@ async function loadLoginLog(){try{
  if($('logMode').value)q.set('mode',$('logMode').value);
  const d=await api('/api/portal/admin/login-log?'+q.toString());
  const waktu=v=>{const t=new Date(v);return isNaN(t)?String(v||''):t.toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})};
- $('logs').innerHTML=(d.logs||[]).map(x=>{
+ $('logs').innerHTML=(d.logs||[]).slice(0,60).map(x=>{
   const sukses=x.hasil==='sukses';
   const judul=(sukses?'<span class="pill on">SUKSES</span>':'<span class="pill off">GAGAL</span>')+
    ' '+esc(waktuWib(x.dibuat))+' · '+esc((x.mode||'-').toUpperCase());
@@ -1055,7 +1058,7 @@ let legacy=null;
 async function loadLegacy(){try{legacy=await api('/api/portal/admin/legacy');
  const wa=[...legacy.wa.payment.map(x=>({sumber:'payment',...x})),...legacy.wa.jarvis.map(x=>({sumber:'jarvis',...x}))];
  const waRingkas='<div class="muted">Payment pending '+legacy.wa.ringkas.payment.pending+' · Jarvis pending '+legacy.wa.ringkas.jarvis.pending+'</div>';
- $('waQueue').innerHTML=waRingkas+(wa.length?wa.map((x,i)=>
+ $('waQueue').innerHTML=waRingkas+(wa.length?wa.slice(0,60).map((x,i)=>
   '<div class="wa-item" data-kat="'+esc(String(x.status||'').toLowerCase())+' '+x.sumber+'"><button type="button" class="wa-item-head" data-wa-detail="'+i+'" aria-expanded="false">'+
   '<span class="avatar" style="width:42px;height:42px;font-size:15px">'+esc(x.sumber==='payment'?'PAY':'JAR')+'</span>'+
   '<span class="grow"><span class="judul">'+esc(x.sumber.toUpperCase())+' · '+esc(x.status)+'</span>'+
@@ -1078,7 +1081,7 @@ async function loadLegacy(){try{legacy=await api('/api/portal/admin/legacy');
  const u=legacy.usageRingkas||{};
  const baris=(label,nilai,kelas)=>'<div class="drow'+(kelas?' '+kelas:'')+'"><span>'+label+'</span><b>'+nilai+'</b></div>';
  $('usage').innerHTML='<div class="muted">Total '+(u.total||0)+' · Selesai '+(u.selesai||0)+' · Belum '+(u.belum||0)+' · Toko '+(u.toko||0)+' · User '+(u.user||0)+'</div>'+
-  legacy.usage.map(x=>{
+  legacy.usage.slice(0,60).map(x=>{
    const d=x.detail||{};
    const judul='<span class="pill '+(x.status==='belum'?'warn':'on')+'">'+esc(String(x.status||'-').toUpperCase())+'</span> '+
     esc(waktuWib(x.dibuat))+' · '+esc(x.nik_kasir)+' '+esc(x.nama_kasir||'');
@@ -1123,7 +1126,7 @@ async function loadLegacy(){try{legacy=await api('/api/portal/admin/legacy');
     '</div>'+nonCommerce;
    return itemHtml(judul,ringkas,detail,(x.status==='belum'?'belum':'selesai')+(Number(x.selisih)?' selisih':''))}).join('');
  $('qrStatus').textContent='Payload '+(legacy.qr.adaPayload?'ada':'tidak ada')+' · Valid '+(legacy.qr.payloadValid?'ya':'tidak')+' · Dinamis Rp30.000 '+(legacy.qr.dinamis30000?'valid':'tidak')+' · Gambar fallback '+(legacy.qr.adaGambar?'ada':'tidak ada');
- $('auditLog').innerHTML=legacy.audit.length?legacy.audit.map(a=>
+ $('auditLog').innerHTML=legacy.audit.length?legacy.audit.slice(0,60).map(a=>
   itemHtml(esc(String(a.aksi||'-').toUpperCase())+' · '+esc(waktuWib(a.dibuat)),
    esc(a.target||'-'),
    '<div class="dlist"><div class="drow"><span>Target</span><b>'+esc(a.target||'-')+'</b></div>'+
@@ -1203,7 +1206,7 @@ async function loadForum(){try{const d=await api('/api/portal/admin/forum');
   '<div class="pin-body">'+linkify(FORUM_PINNED)+'</div></section>';
  const panel=$('forumList');
  const dekatBawah=panel.scrollHeight-panel.scrollTop-panel.clientHeight<160;
- window._forumRows=(d.forum||[]).filter(f=>!Number(f.dihapus));
+ window._forumRows=(d.forum||[]).filter(f=>!Number(f.dihapus)).slice(-80);
  panel.innerHTML=pinned+(window._forumRows.length?window._forumRows.map((f,i)=>{
   const dariAdmin=f.pengirim==='admin';
   const labelBalas=f.balas_pengirim==='admin'?'Admin':(f.balas_nik&&f.balas_nik===f.nik?'Member':'Member');
@@ -1248,8 +1251,8 @@ async function loadForum(){try{const d=await api('/api/portal/admin/forum');
 }catch(e){}}
 setInterval(()=>{const c=$('forumCard');
  if(c&&!c.hidden&&document.body.classList.contains('authed'))loadForum()},10000);
-load().catch(()=>{});
-</script><script src="/xinzui-labs/assets/process.js?v=74"></script><script>
+load().catch(()=>{var sh=$('adminShell');if(sh)sh.hidden=true;if(!document.body.classList.contains('authed'))$('loginCard').hidden=false;});
+</script><script src="/xinzui-labs/assets/process.js?v=75"></script><script>
 async function loadSupabase(){try{const d=await api('/api/portal/admin/supabase-status');
  const s=d.supabase||{};const total=Object.values(s.tabel||{}).reduce((a,b)=>a+(Number(b)||0),0);
  $('supabaseStatus').textContent=s.aktif?'Primary aktif · '+total+' baris':'Belum aktif';
@@ -1327,7 +1330,7 @@ function renderThreads(){
  var q=($('chatSearch').value||'').toLowerCase();
  var rows=threads.filter(function(t){return !q||
   [t.nik,t.nama,t.kode_toko,t.nama_toko,t.jabatan].join(' ').toLowerCase().includes(q)});
- $('chatThreads').innerHTML=rows.length?rows.map(function(t){
+ $('chatThreads').innerHTML=rows.length?rows.slice(0,60).map(function(t){
   var ceklis=t.pengirimTerakhir==='admin'?
    (Number(t.dibacaUser)===1?' <span class="ceklis biru">✓✓</span>':
     ' <span class="ceklis">✓✓</span>'):'';
@@ -1344,7 +1347,7 @@ function renderThreads(){
 var bcHistoryList=[];
 function renderBcHistory(list){
  bcHistoryList=list||[];
- $('bcHistory').innerHTML=bcHistoryList.length?bcHistoryList.map(function(b,i){
+ $('bcHistory').innerHTML=bcHistoryList.length?bcHistoryList.slice(0,30).map(function(b,i){
   var retry=(Number(b.gagal)>0||Number(b.terkirim)<Number(b.target))
    ?'<div class="actions"><button class="ghost" data-bc-retry="'+i+'">KIRIM ULANG YANG BELUM TERKIRIM</button></div>':'';
   return itemHtml('BROADCAST · '+esc(waktuWib(b.dibuat)),
@@ -1622,11 +1625,12 @@ $('btnForumKirimAdmin').onclick=async function(){
 // tanpa full reload, tab hidden hemat).
 setInterval(function(){
  if(document.hidden||!document.body.classList.contains('authed'))return;
+ if($('chatCard').hidden&&$('bcCard').hidden)return;
  loadChatThreads();
  if(threadAktif&&!$('chatCard').hidden)
   muatThread(threadAktif,false).catch(function(){});
 },10000);
-if(document.body.classList.contains('authed')||($('loginCard')&&$('loginCard').hidden))
+if(document.body.classList.contains('authed')&&!$('chatCard').hidden)
  loadChatThreads();
 })();
 </script>
@@ -1651,7 +1655,7 @@ if(document.body.classList.contains('authed')||($('loginCard')&&$('loginCard').h
     var teks = String(pesan || '');
     toast(teks, !/berhasil|selesai|terganti/i.test(teks));
   };
-  function authed() { return $('loginCard') && $('loginCard').hidden; }
+  function authed() { return document.body.classList.contains('authed'); }
   function tutupDrawer() {
     $('sidebar').classList.remove('open');
     $('drawerOverlay').classList.remove('show');
@@ -1675,9 +1679,26 @@ if(document.body.classList.contains('authed')||($('loginCard')&&$('loginCard').h
     if (id === 'logAppCard' && window.loadLogApp) loadLogApp();
     if (id === 'ordersCard' && window.loadOrdersAdmin &&
         !ordersCache.length) loadOrdersAdmin();
-    if ((id === 'usageCard' || id === 'waCard') &&
+    if (['usageCard','waCard','auditCard','qrCard'].includes(id) &&
         typeof legacy !== 'undefined' && !legacy &&
         typeof loadLegacy === 'function') loadLegacy();
+    if (id === 'forumCard' && typeof loadForum === 'function' &&
+        !window._forumRows) loadForum();
+    if ((id === 'chatCard' || id === 'bcCard') && window.loadChatThreads)
+      loadChatThreads();
+    if (id === 'vmBackupCard' && typeof loadVmBackup === 'function')
+      loadVmBackup();
+    if (id === 'logCard' && typeof loadLoginLog === 'function')
+      loadLoginLog();
+    if (id === 'userCard' && window.renderUsers) renderUsers();
+    if (id === 'hrmCard' && window.renderHrmAdmin) renderHrmAdmin();
+    if (id === 'priceCard' && typeof renderNewPriceMenuDisable === 'function')
+      renderNewPriceMenuDisable();
+    if (id === 'layoutCard' && typeof renderLayoutApps === 'function')
+      renderLayoutApps();
+    if (['userCard','hrmCard','priceCard','snkCard','layoutCard','deviceCard','opsCard'].includes(id) &&
+        typeof loadOverview === 'function' &&
+        Date.now() - (window._overviewAt || 0) > 60000) loadOverview();
     if (id === 'directClerkCard' && window.loadDirectLog &&
         !$('directLogTab').hidden) loadDirectLog(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1896,6 +1917,7 @@ if(document.body.classList.contains('authed')||($('loginCard')&&$('loginCard').h
     // overview non-notif 30 detik.
     badge('badgeWa', r.waPending); badge('badgeDevice', r.deviceRequestPending);
     var vm = $('vmBackupStatus') ? $('vmBackupStatus').textContent : '';
+    if (/^Memuat/.test(vm)) vm = '-';
     $('overview').innerHTML = '<span class="pill info">Backup VM: ' + esc(vm || '-') + '</span>';
   }
 
@@ -2103,6 +2125,7 @@ if(document.body.classList.contains('authed')||($('loginCard')&&$('loginCard').h
   }
 
   // ---------- HRM ----------
+  window.renderHrmAdmin = renderHrm;
   function renderHrm() {
     var users = gabungUser();
     var grup = function (kunci) {
@@ -2177,8 +2200,9 @@ if(document.body.classList.contains('authed')||($('loginCard')&&$('loginCard').h
     }
     if (overview && overview !== overviewTerakhir) {
       overviewTerakhir = overview;
-      renderDashboard(); renderUsers(); renderHrm();
-      if (authed()) showAdminView(viewAktif);
+      if (viewAktif === 'overviewCard') renderDashboard();
+      if (viewAktif === 'userCard') renderUsers();
+      if (viewAktif === 'hrmCard') renderHrm();
     }
   }, 600);
 })();
@@ -2205,7 +2229,7 @@ window.loadLogApp=async function(app){
   document.querySelectorAll('[data-logapp]').forEach(function(b){
    b.onclick=function(){logAppAktif=b.dataset.logapp;loadLogApp(logAppAktif)}});
   if(app){
-   $('logAppList').innerHTML=(d.rows||[]).length?d.rows.map(function(r){
+   $('logAppList').innerHTML=(d.rows||[]).length?d.rows.slice(0,60).map(function(r){
     return itemHtml('<span class="pill '+(Number(r.test)?'warn':'on')+'">'+esc(String(r.status||'dibuka').toUpperCase())+(Number(r.test)?' · TEST':'')+'</span> '+esc(waktuWib(r.dibuat)),
      esc(r.nik)+' · '+esc(r.nama||'-')+' · '+esc([r.kode_toko,r.nama_toko].filter(Boolean).join(' | ')||'-')+' · Branch '+esc([r.kode_branch,r.nama_branch].filter(Boolean).join(' ')||'-'),
      '<div class="dlist"><div class="drow"><span>NIK</span><b>'+esc(r.nik)+'</b></div><div class="drow"><span>Nama</span><b>'+esc(r.nama||'-')+'</b></div><div class="drow"><span>Toko</span><b>'+esc([r.kode_toko,r.nama_toko].filter(Boolean).join(' | ')||'-')+'</b></div><div class="drow"><span>Branch</span><b>'+esc([r.kode_branch,r.nama_branch].filter(Boolean).join(' ')||'-')+'</b></div><div class="drow"><span>Waktu</span><b>'+esc(waktuWib(r.dibuat))+'</b></div><div class="drow"><span>Status</span><b>'+esc(r.status||'dibuka')+(Number(r.test)?' · TEST LOGIN':'')+'</b></div></div>');
