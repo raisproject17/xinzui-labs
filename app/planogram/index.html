@@ -35,7 +35,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:8px 10px;
 <header class="topbar"><img src="/xinzui-labs/assets/icon-192.png" alt="Logo XINZUI.LABS"><div><div class="portal-brand">PORTAL XINZUI.LABS 2026 V1.00</div><h1>PLANOGRAM</h1><div class="toko" id="tokoLbl">Isi rak</div></div></header>
 <main class="wrap">
 <section class="card"><h2>Planogram per Rak</h2>
-<form id="fRak"><div class="row"><select id="rak" required><option value="">Pilih rak</option></select><button type="submit">Tampilkan</button></div></form>
+<form id="fRak"><div class="row"><select id="rak" required><option value="">Memuat rak…</option></select><button type="submit">Tampilkan</button></div></form>
 <div class="row" style="margin-top:10px"><input id="filter" placeholder="Filter PLU / nama / barcode"></div>
 <div class="msg" id="msg"></div><div id="hasil"></div></section>
 </main>
@@ -83,9 +83,9 @@ function renderRak(){if(!dataRak)return;const f=$('filter').value.trim().toLower
  $('hasil').innerHTML=tabelHtml(dataRak.kolom,baris);
  $('msg').textContent='Rak '+dataRak.rak+' · '+baris.length+' item'}
 $('filter').oninput=renderRak;
-(async()=>{try{const d=await api('/app/planogram/api/rak');
+async function muatRak(){$('rak').innerHTML='<option value="">Memuat rak…</option>';$('msg').className='msg';$('msg').textContent='Memuat rak…';try{const d=await api('/app/planogram/api/rak');
  $('rak').innerHTML='<option value="">Pilih rak</option>'+d.rak.map(r=>'<option value="'+esc(r.kode)+'">'+esc(r.kode+(r.nama?' - '+r.nama:''))+'</option>').join('');
- }catch(e){$('msg').className='msg err';$('msg').textContent=e.message}})();
+ $('msg').textContent=d.rak.length+' rak';}catch(e){$('rak').innerHTML='<option value="">Gagal memuat rak</option>';$('msg').className='msg err';$('msg').innerHTML='';$('msg').append(document.createTextNode(e.message+' '));const b=document.createElement('button');b.type='button';b.textContent='COBA LAGI';b.onclick=muatRak;$('msg').append(b)}}muatRak();
 $('fRak').onsubmit=async e=>{e.preventDefault();const msg=$('msg');msg.className='msg';msg.textContent='Memuat rak...';
  try{dataRak=await api('/app/planogram/api/isi?rak='+encodeURIComponent($('rak').value));renderRak();
  }catch(err){msg.className='msg err';msg.textContent=err.message}};

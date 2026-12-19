@@ -5014,7 +5014,19 @@ $('btnSimpanQr').onclick = async () => {
   } catch (e) { sesiHabis(e); $('qrOk').textContent = e.message; }
 };
 
-tampilApp();
+(async()=>{try{
+ if((!token||!user||!(Number(user.sesiDeadline)>Date.now()))&&
+    localStorage.getItem('portal_admin_portal')==='1'){
+  const r=await fetch('/app/clerk/api/portal/admin/portal',{method:'POST',
+   headers:{'Content-Type':'application/json'},body:'{}'});
+  const d=await r.json().catch(()=>({}));
+  if(r.ok&&d.clerk&&d.clerk.token){token=d.clerk.token;user=d.clerk.user||d.clerk;
+   user.sesiDeadline=d.sesiBerakhir||Date.now()+600000;
+   localStorage.setItem('clerk_token',token);
+   localStorage.setItem('clerk_user',JSON.stringify(user));
+   localStorage.setItem('portal_exp',String(user.sesiDeadline));}
+ }
+}catch(e){} tampilApp();})();
 </script>
 
 <style id="portalModeStyle">

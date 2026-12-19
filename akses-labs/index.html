@@ -714,7 +714,7 @@ function renderDeviceRequests(){
   const d=await adminAction({aksi:'reset-device',nik:b.dataset.deviceResetRequest,app:'all'});
   if(d)loadOverview();});
 }
-async function api(p,o={}){let r;try{r=await fetch(p,{headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(20000),...o})}catch(e){throw new Error(e&&e.name==='TimeoutError'?'Server lambat, coba lagi':'Koneksi gagal, coba lagi')}const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.pesan||'Gagal');return d}
+async function api(p,o={}){let r;try{r=await fetch(p,{headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(12000),...o})}catch(e){throw new Error(e&&e.name==='TimeoutError'?'Server lambat, coba lagi':'Koneksi gagal, coba lagi')}const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.pesan||'Gagal');return d}
 let ordersCache=[],ordersFilter='semua',ordersJalan=false;
 window.loadOrdersAdmin=async function(){
  if(ordersJalan)return;ordersJalan=true;
@@ -737,8 +737,7 @@ async function load(){
  $('loginCard').hidden=true;document.body.classList.add('authed');
  $('btnRefresh').hidden=false;$('btnLogout').hidden=false;
  if(window.showAdminView)showAdminView(window._adminViewAktif||'overviewCard');
- loadOverview();loadLegacy();loadForum();loadVmBackup();if(window.loadChatThreads)loadChatThreads();
- loadOrdersAdmin();
+ loadOverview();setTimeout(()=>{loadLegacy();loadForum();loadVmBackup();if(window.loadChatThreads)loadChatThreads();loadOrdersAdmin()},800);
  let d={orders:ordersCache};
  if(false)$('orders').innerHTML=d.orders.length?d.orders.map(o=>{
   const jenis=(o.app==='all'?'ALL ACCESS':o.app==='clerk'?'CLERK 0 RP':'OH / STOCK OPNAME')+' · '+esc(o.paket_nama||'');

@@ -1825,7 +1825,8 @@ function sesiMati(){
  mulaiPollChat();mulaiPollForum();mulaiAutoRefresh();
  if(!hintHidup)tanganiHash();
  if(new URLSearchParams(location.search).get('gps')==='mati'&&
-    !(me&&(me.adminPortal||me.testAdmin))){
+    !(me&&(me.adminPortal||me.testAdmin))&&
+    localStorage.getItem('portal_admin_portal')!=='1'){
   try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
   popupCard({judul:'GPS MATI',teks:'Aktifkan GPS untuk login'});
  }
