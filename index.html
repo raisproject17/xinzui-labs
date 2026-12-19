@@ -3726,7 +3726,9 @@ async function pollChat(){
  // masih berjalan; error diam, dicoba lagi siklus berikutnya.
  if(!bisaChat()||chatPollJalan||document.hidden)return;
  chatPollJalan=true;
- try{const d=await api('/api/portal/chat');
+ // Chat tertutup: poll unread ringan saja, bukan full thread.
+ try{const d=await api(chatTerbuka?'/api/portal/chat':'/api/portal/chat/unread');
+  if(!chatTerbuka){updateBadge(d.unread);chatUnreadDikenal=Number(d.unread)||0;return}
   await notifChatBaru(d.chat||[],d.unread);
   chatUnreadDikenal=Number(d.unread)||0;
   if(chatTerbuka){
