@@ -79,6 +79,10 @@
       "destination": "/app/penjualan-kasir-sementara/index.html"
     },
     {
+      "source": "/xinzui-labs/app/so-pda/",
+      "destination": "/app/so-pda/index.html"
+    },
+    {
       "source": "/xinzui-labs/app/forum/",
       "destination": "/app/forum/index.html"
     },
