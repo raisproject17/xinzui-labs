@@ -60,10 +60,22 @@ export default async function handler(req, res) {
     body = Buffer.concat(chunks);
   }
   let r;
-  try {
-    r = await fetch(target, { method: req.method, headers, body,
-      redirect: 'manual', signal: AbortSignal.timeout(30000) });
-  } catch { return tolak(502, 'Server lambat, coba lagi'); }
+  const bolehRetry = ['api/portal/check', 'api/portal/login']
+    .includes(pathBersih);
+  for (let coba = 0; ; coba++) {
+    try {
+      r = await fetch(target, { method: req.method, headers, body,
+        redirect: 'manual', signal: AbortSignal.timeout(30000) });
+    } catch {
+      if (bolehRetry && coba === 0) continue;
+      return tolak(502, 'Server lambat, coba lagi');
+    }
+    if (r.status >= 500 && bolehRetry && coba === 0) {
+      try { await r.body.cancel(); } catch {}
+      continue;
+    }
+    break;
+  }
   res.statusCode = r.status;
   r.headers.forEach((v, k) => {
     if (['content-encoding', 'content-length', 'transfer-encoding',
@@ -78,11 +90,15 @@ export default async function handler(req, res) {
     ? r.headers.getSetCookie() : [];
   if (cookies.length) res.setHeader('set-cookie', cookies);
   if (!r.body) return res.end();
-  const reader = r.body.getReader();
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    res.write(Buffer.from(value));
+  try {
+    const reader = r.body.getReader();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      res.write(Buffer.from(value));
+    }
+  } catch {
+    if (!res.headersSent) return tolak(502, 'Server lambat, coba lagi');
   }
   res.end();
 }

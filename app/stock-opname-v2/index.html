@@ -110,8 +110,15 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 window.addEventListener('beforeinstallprompt',e=>e.preventDefault());
 const sheet=$('sheet'),backdrop=$('sheetBackdrop');
+function tutupSheet(){sheet.hidden=true;backdrop.hidden=true}
 $('menuBtn').onclick=()=>{const buka=sheet.hidden;sheet.hidden=!buka;backdrop.hidden=!buka};
-backdrop.onclick=()=>{sheet.hidden=true;backdrop.hidden=true};
+backdrop.onclick=tutupSheet;
+// Dialog Menu wajib tertutup otomatis saat bottom bar lain diklik
+// (Rak Khusus/Search by PLU/Stock Opname/Beranda).
+document.querySelectorAll('#portalBar > *:not(#menuBtn)')
+ .forEach(el=>el.addEventListener('click',tutupSheet));
+sheet.querySelectorAll('a').forEach(el=>el.addEventListener('click',tutupSheet));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')tutupSheet()});
 function tampilMenu(cara){
  $('cardSelisih').hidden=cara;$('cardCara').hidden=!cara;
  $('menuSelisih').classList.toggle('aktif',!cara);
