@@ -60,7 +60,9 @@ export default async function handler(req, res) {
          'connection', 'set-cookie'].includes(k)) return;
     res.setHeader(k, v);
   });
-  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Cache-Control',
+    req.method === 'GET' && path.replace(/\/+$/, '') === 'api/portal/catalog'
+      ? 'private, max-age=30, stale-while-revalidate=120' : 'no-store');
   const cookies = typeof r.headers.getSetCookie === 'function'
     ? r.headers.getSetCookie() : [];
   if (cookies.length) res.setHeader('set-cookie', cookies);

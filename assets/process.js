@@ -103,14 +103,14 @@
   var tombolTerakhir = null;
   var overlay = null, banner = null, labelEl = null, barEl = null;
   var bannerTeks = null, bannerBtn = null;
-  var timerOverlay = null, timerSembunyi = null, timerBanner = null;
+  var timerOverlay = null, timerSembunyi = null, timerBanner = null, timerTampil = null;
   var overlaySejak = 0, bannerUntuk = null;
 
   function buatUI() {
     if (overlay) return;
     var style = document.createElement('style');
     style.textContent = [
-      '#xzProses{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.55);backdrop-filter:blur(2px)}',
+      '#xzProses{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.45)}',
       '#xzProses[hidden]{display:none}',
       '#xzProses .xz-kartu{background:#fff;border:1px solid #e1e7f0;border-radius:20px;box-shadow:0 18px 44px rgba(20,26,46,.18);padding:24px 28px;width:min(340px,86vw);text-align:center;color:#141a2e;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}',
       '#xzProses .xz-spin{width:52px;height:52px;margin:0 auto 14px;border-radius:50%;border:6px solid #e1e7f0;border-top-color:#1565c0;animation:xzPutar .8s linear infinite}',
@@ -155,6 +155,16 @@
   function tampilOverlay(label) {
     buatUI();
     clearTimeout(timerSembunyi);
+    // Request cepat (<250ms) tidak perlu overlay: layar tidak flash/
+    // freeze tiap klik. Overlay tetap maks 5 detik sejak tampil.
+    if (overlay.hidden && !timerTampil) {
+      timerTampil = setTimeout(function () {
+        timerTampil = null;
+        if (aktif.size) tampilOverlay(label);
+      }, 250);
+      labelEl.textContent = label || 'Memproses...';
+      return;
+    }
     if (overlay.hidden) {
       overlay.hidden = false;
       overlaySejak = Date.now();
@@ -186,6 +196,7 @@
       return;
     }
     clearTimeout(timerOverlay);
+    clearTimeout(timerTampil); timerTampil = null;
     // Jeda singkat agar proses berurutan (login -> me, switch -> challenge)
     // tidak membuat animasi berkedip.
     clearTimeout(timerSembunyi);
@@ -281,7 +292,7 @@
     // Baca data admin tidak pakai overlay: dashboard/menu tidak freeze.
     if (method === 'GET' && path.indexOf('/api/portal/admin/') === 0) return false;
     if (new URL(url, location.href).origin !== location.origin) return false;
-    if (/\/(poll|session-check|session-activity|activity|dibaca|log-lokasi|log-cektoko|config)$/.test(path)) return false;
+    if (/\/(poll|session-check|session-activity|activity|dibaca|log-lokasi|log-cektoko|config|online|read|unread)$/.test(path)) return false;
     if (method !== 'GET') return true;
     if (/\/api\/portal\/(catalog|me|chat)$/.test(path)) return false;
     if (/\/api\/portal\/admin\/(overview|orders|chat|chat\/threads|forum|legacy|wa-pending|usage)$/.test(path)) return false;

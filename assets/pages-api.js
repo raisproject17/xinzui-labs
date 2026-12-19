@@ -80,23 +80,30 @@
     if (v.indexOf('/#') === 0 || v.indexOf('/?') === 0) return BASE + v;
     return v;
   }
-  function betulkan(el) {
-    if (!el || el.nodeType !== 1) return;
+  function betulkanSatu(el) {
+    if (!el || el.nodeType !== 1 || !el.hasAttribute) return;
     ['src', 'href', 'poster', 'action'].forEach(function (attr) {
-      if (!el.hasAttribute || !el.hasAttribute(attr)) return;
+      if (!el.hasAttribute(attr)) return;
       var lama = el.getAttribute(attr);
       var baru = betulkanNilai(lama);
       if (baru !== lama) el.setAttribute(attr, baru);
     });
-    if (el.querySelectorAll) {
-      el.querySelectorAll('[src],[href],[poster],[action]').forEach(betulkan);
+  }
+  function betulkan(el) {
+    // Sekali query per subtree yang ditambah; mutasi atribut hanya
+    // elemen itu sendiri (dulu scan ulang semua turunan = hang saat
+    // render chat/katalog besar).
+    betulkanSatu(el);
+    if (el && el.querySelectorAll) {
+      el.querySelectorAll('[src],[href],[poster],[action]')
+        .forEach(betulkanSatu);
     }
   }
   function mulai() {
     betulkan(document.documentElement);
     new MutationObserver(function (daftar) {
       daftar.forEach(function (m) {
-        if (m.type === 'attributes') betulkan(m.target);
+        if (m.type === 'attributes') betulkanSatu(m.target);
         m.addedNodes.forEach(betulkan);
       });
     }).observe(document.documentElement, {
