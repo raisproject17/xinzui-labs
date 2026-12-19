@@ -724,10 +724,10 @@ async function load(){
  $('loginCard').hidden=true;document.body.classList.add('authed');
  $('btnRefresh').hidden=false;$('btnLogout').hidden=false;
  if(window.showAdminView)showAdminView(window._adminViewAktif||'overviewCard');
+ loadOverview();loadLegacy();loadForum();loadVmBackup();if(window.loadChatThreads)loadChatThreads();
  let d={orders:ordersCache};
  try{d=await api('/api/portal/admin/orders');ordersCache=d.orders||[]}
  catch(e){if(window.toastAdmin)toastAdmin(e.message,true)}
- loadOverview();loadLegacy();loadForum();loadVmBackup();if(window.loadChatThreads)loadChatThreads();
  renderOrders();
  if(false)$('orders').innerHTML=d.orders.length?d.orders.map(o=>{
   const jenis=(o.app==='all'?'ALL ACCESS':o.app==='clerk'?'CLERK 0 RP':'OH / STOCK OPNAME')+' · '+esc(o.paket_nama||'');
@@ -761,6 +761,8 @@ async function decide(id,keputusan){try{await api('/api/portal/admin/decide',{me
 
 let overview=null,overviewJalan=false;
 async function loadOverview(){if(overviewJalan)return;overviewJalan=true;
+ if(!overview&&!$('statGrid').children.length)
+  $('statGrid').innerHTML=Array.from({length:10},()=>'<div class="stat"><div class="n">…</div><div class="t">Memuat</div></div>').join('');
 try{overview=await api('/api/portal/admin/overview');
  const r=overview.ringkas;
  $('overview').textContent='Database Supabase primary'+(overview.database&&overview.database.d1Terbaca===false?' · data lama D1 menunggu transfer 07.10 WIB':'')+' · User aktif '+r.entitlementAktif+' · CLERK aktif '+r.clerkAktif+' · OH aktif '+r.checkOhAktif+' · Order pending '+r.orderPending+' · WA pending '+r.waPending;
@@ -860,7 +862,12 @@ try{overview=await api('/api/portal/admin/overview');
  document.querySelectorAll('[data-blokir-buka-list]').forEach(b=>b.onclick=()=>{
   $('uNik').value=b.dataset.blokirBukaList;$('btnBukaBlokir').click()});
  loadLoginLog();
-}catch(e){}finally{overviewJalan=false}}
+}catch(e){
+ if(!overview){
+  $('statGrid').innerHTML='<div class="muted">'+esc(e.message||'Data gagal dimuat')+'</div>';
+  $('overview').innerHTML='<button type="button" class="ghost" onclick="loadOverview()">COBA LAGI</button>';
+ }else if(window.toastAdmin)toastAdmin(e.message,true);
+}finally{overviewJalan=false}}
 // Auto refresh overview Panel Admin tiap 30 detik (non-notif):
 // badge order/WA/device + dashboard ikut segar tanpa full reload.
 // Siklus dilewati saat tab hidden, lagi ngetik/fokus form, edit
