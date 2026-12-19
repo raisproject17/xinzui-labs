@@ -1823,6 +1823,27 @@ if(document.body.classList.contains('authed')&&!$('chatCard').hidden)
         navigator.serviceWorker.getRegistration()
           .then(function (r) { if (r) r.update(); }).catch(function () {});
       var id = window._adminViewAktif || 'overviewCard';
+      // Transaksi/Dashboard: toast saat cache ter-render, sync
+      // orders+stat paralel di background (tidak menahan toast).
+      // Dulu toast menunggu loadStatRingkas(true) hitung penuh
+      // server 2-3 dtk walau orders cache sudah tampil.
+      var adaCache = id === 'ordersCard' ? ordersCache.length > 0 :
+        id === 'overviewCard' ? !!statRingkas : false;
+      if (adaCache) {
+        if (id === 'ordersCard') renderOrders();
+        renderStatRingkas();
+        toast('Data diperbarui · ' +
+          ((Date.now() - t0) / 1000).toFixed(1) + ' dtk');
+        btn.disabled = false; btn.textContent = teks;
+        var syncBg = [loadStatRingkas(true)];
+        if (id === 'ordersCard' && window.loadOrdersAdmin)
+          syncBg.push(loadOrdersAdmin(true));
+        Promise.allSettled(syncBg).then(function (hasil) {
+          if (hasil.some(function (x) { return x.status === 'rejected'; }))
+            toast('Sebagian data gagal diperbarui', true);
+        });
+        return;
+      }
       var perluOverview = ['userCard','hrmCard','priceCard','snkCard',
         'layoutCard','deviceCard','opsCard'].includes(id);
       var kerja = [loadStatRingkas(true)];
