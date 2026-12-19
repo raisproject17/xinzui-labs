@@ -61,6 +61,17 @@
       if (area) area.focus();
     });
   };
+  // Drawer Menu modul: V1/CCTV pakai data-popup-* (inline onclick
+  // lama rusak oleh escape \' -> klik hanya # tanpa popup).
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-popup-judul]');
+    if (!a) return;
+    e.preventDefault(); e.stopPropagation();
+    var sheet = a.closest('#sheet,#menuSheet,#portalSheet');
+    if (sheet) sheet.hidden = true;
+    window.popupCard({ judul: a.getAttribute('data-popup-judul'),
+      teks: a.getAttribute('data-popup-teks') || '' });
+  }, true);
   window.konfirmasiCard = function (teks, judul) {
     return window.popupCard({ judul: judul || 'KONFIRMASI', teks: teks,
       tombol: [{ label: 'BATAL', nilai: false, kelas: 'ghost' },
@@ -80,6 +91,7 @@
       'html,body{touch-action:pan-x pan-y;overscroll-behavior-y:auto}',
       'button,a,.card,.app,.stat,.order,.nav,.bb-btn,.chip,.pkg,.feat,.direct-head,.wa-thread{touch-action:pan-x pan-y}',
       '.app img,.app svg,.stat img,.card-btn img,.nav img{pointer-events:none}',
+      '#sheet .ps-grid a small{display:block;margin-top:3px;font-weight:800;letter-spacing:.02em}',
       '.slider-list,#users,#orders,#logs,#waQueue,#usage,#auditLog,#trialList,#blokirList,#prices,#bcHistory,#deviceRequests,#logAppList,#directClerkList,#statGrid,#hrmBranch,#hrmToko,#hrmJabatan{overscroll-behavior:auto!important;-webkit-overflow-scrolling:touch;touch-action:pan-y}'
     ].join('\n');
     (document.head || document.documentElement).appendChild(style);
@@ -479,6 +491,7 @@
     if (location.pathname.indexOf('/akses-labs') >= 0) return false;
     try {
       if (sessionStorage.getItem('xinzui_test_admin') === '1') return false;
+      if (localStorage.getItem('portal_test_admin') === '1') return false;
       // Admin portal ALL ACCESS dikecualikan GPS: tidak loop GPS MATI.
       if (sessionStorage.getItem('xinzui_admin_portal') === '1') return false;
       if (localStorage.getItem('portal_admin_portal') === '1') return false;

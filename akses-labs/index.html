@@ -714,7 +714,7 @@ function renderDeviceRequests(){
   const d=await adminAction({aksi:'reset-device',nik:b.dataset.deviceResetRequest,app:'all'});
   if(d)loadOverview();});
 }
-async function api(p,o={}){let r;try{r=await fetch(p,{headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(12000),...o})}catch(e){throw new Error(e&&e.name==='TimeoutError'?'Server lambat, coba lagi':'Koneksi gagal, coba lagi')}const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.pesan||'Gagal');return d}
+async function api(p,o={}){const ms=o.timeoutMs||12000;delete o.timeoutMs;let r;try{r=await fetch(p,{headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(ms),...o})}catch(e){throw new Error(e&&e.name==='TimeoutError'?'Server lambat, coba lagi':'Koneksi gagal, coba lagi')}const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.pesan||'Gagal');return d}
 let ordersCache=[],ordersFilter='semua',ordersJalan=false;
 window.loadOrdersAdmin=async function(){
  if(ordersJalan)return;ordersJalan=true;
@@ -737,7 +737,7 @@ async function load(){
  $('loginCard').hidden=true;document.body.classList.add('authed');
  $('btnRefresh').hidden=false;$('btnLogout').hidden=false;
  if(window.showAdminView)showAdminView(window._adminViewAktif||'overviewCard');
- loadOverview();setTimeout(()=>{loadLegacy();loadForum();loadVmBackup();if(window.loadChatThreads)loadChatThreads();loadOrdersAdmin()},800);
+ loadStatRingkas().finally(()=>loadOverview());setTimeout(()=>{loadLegacy();loadForum();loadVmBackup();if(window.loadChatThreads)loadChatThreads();loadOrdersAdmin()},1500);
  let d={orders:ordersCache};
  if(false)$('orders').innerHTML=d.orders.length?d.orders.map(o=>{
   const jenis=(o.app==='all'?'ALL ACCESS':o.app==='clerk'?'CLERK 0 RP':'OH / STOCK OPNAME')+' · '+esc(o.paket_nama||'');
@@ -769,11 +769,54 @@ async function load(){
 }
 async function decide(id,keputusan){try{await api('/api/portal/admin/decide',{method:'POST',body:JSON.stringify({id,keputusan})});load()}catch(e){alert(e.message)}}
 
-let overview=null,overviewJalan=false;
+let overview=null,overviewJalan=false,statRingkas=null,statJalan=false;
+function renderStatRingkas(){
+ if(!statRingkas||overview)return;
+ const r=statRingkas.ringkas||{};
+ const stats=[
+  [r.userTerdata||0,'User Terdata','userCard',''],[r.acos||0,'ACOS','hrmCard',''],
+  [r.cos||0,'COS','hrmCard',''],[r.free||0,'Free','userCard',''],
+  [r.allAccessAktif||0,'ALL ACCESS Aktif','userCard','good'],
+  [r.hampirHabis||0,'Hampir Habis','userCard',r.hampirHabis?'warn':''],
+  [r.orderPending||0,'Order Pending','ordersCard',r.orderPending?'hot':''],
+  [r.chatUnread||0,'Chat Unread','chatCard',r.chatUnread?'hot':''],
+  [r.forumPesan||0,'Pesan Forum','forumCard',''],
+  [r.loginUserHariIni||0,'Login Hari Ini','logCard',''],
+  [rp(r.pendapatanTotal||0),'Pendapatan','ordersCard','good'],
+  [r.waPending||0,'WA Pending','waCard',r.waPending?'warn':''],
+  [r.blokir||0,'Blokir','userCard',r.blokir?'hot':''],
+  [r.userKhusus||0,'User Khusus','userCard',''],
+  [r.deviceRequestPending||0,'Request Reset Device','deviceCard',r.deviceRequestPending?'hot':'']];
+ $('statGrid').innerHTML=stats.map(function(x){
+  var kat=/Pendapatan/.test(x[1])?'pendapatan':x[2]==='ordersCard'?'order':
+   (x[2]==='chatCard'||x[2]==='forumCard'||x[2]==='waCard')?'komunikasi':'user';
+  return '<button class="stat '+x[3]+'" data-kat="'+kat+'" data-go="'+x[2]+'">'+
+   '<div class="n">'+esc(x[0])+'</div><div class="t">'+esc(x[1])+'</div></button>'}).join('');
+ const badge=function(id,n){const e=$(id);if(e)e.textContent=n?String(n):''};
+ badge('badgeOrder',r.orderPending);badge('badgeWa',r.waPending);
+ badge('badgeDevice',r.deviceRequestPending);
+}
+async function loadStatRingkas(){
+ if(statJalan)return;statJalan=true;
+ try{
+  const cache=sessionStorage.getItem('xz_stat_admin');
+  if(cache&&!statRingkas){statRingkas=JSON.parse(cache);renderStatRingkas()}
+ }catch(e){}
+ try{
+  statRingkas=await api('/api/portal/admin/stat-ringkas',{timeoutMs:8000});
+  try{sessionStorage.setItem('xz_stat_admin',JSON.stringify(statRingkas))}catch(e){}
+  renderStatRingkas();
+ }catch(e){
+  if(!statRingkas&&!overview){
+   $('statGrid').innerHTML='<div class="muted">'+esc(e.message||'Stat gagal dimuat')+'</div>';
+   $('overview').innerHTML='<button type="button" class="ghost" onclick="loadStatRingkas();loadOverview()">COBA LAGI</button>';
+  }
+ }finally{statJalan=false}
+}
 async function loadOverview(){if(overviewJalan)return;overviewJalan=true;
- if(!overview&&!$('statGrid').children.length)
+ if(!overview&&!statRingkas&&!$('statGrid').children.length)
   $('statGrid').innerHTML=Array.from({length:10},()=>'<div class="stat"><div class="n">…</div><div class="t">Memuat</div></div>').join('');
-try{overview=await api('/api/portal/admin/overview');
+try{overview=await api('/api/portal/admin/overview?fresh=1',{timeoutMs:20000});
  const r=overview.ringkas;
  $('overview').textContent='Database Supabase primary'+(overview.database&&overview.database.d1Terbaca===false?' · data lama D1 menunggu transfer 07.10 WIB':'')+' · User aktif '+r.entitlementAktif+' · CLERK aktif '+r.clerkAktif+' · OH aktif '+r.checkOhAktif+' · Order pending '+r.orderPending+' · WA pending '+r.waPending;
  $('revenue').textContent=overview.revenue.length?overview.revenue.map(x=>x.app+' '+x.orders+' order '+rp(x.total)).join(' · '):'Belum ada pendapatan portal.';
@@ -878,8 +921,8 @@ try{overview=await api('/api/portal/admin/overview');
   $('uNik').value=b.dataset.blokirBukaList;$('btnBukaBlokir').click()});
  loadLoginLog();
 }catch(e){
- if(!overview||!$('statGrid').querySelector('.stat .t')||
-    $('statGrid').textContent.includes('Memuat')){
+ if(!overview&&!statRingkas&&(!$('statGrid').querySelector('.stat .t')||
+    $('statGrid').textContent.includes('Memuat'))){
   $('statGrid').innerHTML='<div class="muted">'+esc(e.message||'Data gagal dimuat')+'</div>';
   $('overview').innerHTML='<button type="button" class="ghost" onclick="loadOverview()">COBA LAGI</button>';
  }else if(window.toastAdmin)toastAdmin(e.message,true);
@@ -900,7 +943,7 @@ setInterval(function(){
  var pr=document.getElementById('xzProses');
  if(pr&&!pr.hidden)return;
  if(document.getElementById('xzPopup'))return;
- loadOverview();
+ loadStatRingkas();loadOverview();
 },30000);
 async function loadLoginLog(){try{
  const q=new URLSearchParams();
@@ -1686,10 +1729,13 @@ if(document.body.classList.contains('authed')||($('loginCard')&&$('loginCard').h
     try {
       ['clerk_token', 'clerk_user', 'cekexp_user', 'cekexp_store', 'cekexp_dc',
        'cekexp_company', 'portal_exp', 'portal_last_activity', 'portal_logged_in',
-       'portal_identitas', 'portal_sesi_ui']
+       'portal_identitas', 'portal_sesi_ui', 'portal_admin_portal',
+       'portal_test_admin']
         .forEach(function (k) { localStorage.removeItem(k); });
       sessionStorage.removeItem('xinzui_so_sync');
       sessionStorage.removeItem('xinzui_test_admin');
+      sessionStorage.removeItem('xinzui_admin_portal');
+      sessionStorage.removeItem('xz_stat_admin');
     } catch (e) {}
     location.replace('/xinzui-labs/');
   };
@@ -2182,6 +2228,8 @@ $('btnTestLogin').onclick=async function(){
    localStorage.setItem('portal_identitas',JSON.stringify({nik:d.nik,nama:d.nama,kodeToko:d.kodeToko,namaToko:d.namaToko,kodeBranch:d.kodeBranch,namaBranch:d.namaBranch}));
    localStorage.removeItem('portal_sesi_ui');
    sessionStorage.setItem('xinzui_test_admin','1');
+   localStorage.setItem('portal_test_admin','1');
+   localStorage.removeItem('portal_admin_portal');
   }catch(e){}
   location.href='/xinzui-labs/#beranda';
  }catch(e){m.textContent=e.message;m.className='msg err'}
@@ -2205,6 +2253,9 @@ $('btnPortalAdmin').onclick=async function(){
    localStorage.setItem('portal_identitas',JSON.stringify({nik:d.nik,nama:d.nama||d.adminLabel,kodeToko:d.kodeToko,namaToko:d.namaToko,kodeBranch:d.kodeBranch,namaBranch:d.namaBranch}));
    localStorage.removeItem('portal_sesi_ui');
    sessionStorage.removeItem('xinzui_test_admin');
+   sessionStorage.setItem('xinzui_admin_portal','1');
+   localStorage.setItem('portal_admin_portal','1');
+   localStorage.removeItem('portal_test_admin');
   }catch(e){}
   location.href='/xinzui-labs/#beranda';
  }catch(e){alert(e.message);$('btnPortalAdmin').disabled=false}

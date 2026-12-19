@@ -14,6 +14,14 @@
 // -> Beranda langsung tampil dari paint pertama, landing/login tidak
 // sempat muncul. /me tetap jadi penentu akhir di init.
 try{
+ // ?gps=mati dibersihkan sejak paint pertama; landing/login
+ // disembunyikan provisional sampai /me memastikan sesi (admin
+ // portal tidak flash form login, member tetap popup GPS MATI).
+ if(new URLSearchParams(location.search).get('gps')==='mati'){
+  sessionStorage.setItem('xz_gps_mati','1');
+  history.replaceState(null,'',location.pathname+location.hash);
+  document.documentElement.classList.add('sesi-hidup');
+ }
  var _exp=Number(localStorage.getItem('portal_exp')||0);
  var _akt=Number(localStorage.getItem('portal_last_activity')||0);
  if(localStorage.getItem('portal_logged_in')==='1'&&
@@ -976,6 +984,8 @@ function renderBeranda(pertahankanView=false){
    localStorage.setItem('portal_admin_portal','1')}
   else if(me&&me.loggedIn){sessionStorage.removeItem('xinzui_admin_portal');
    localStorage.removeItem('portal_admin_portal')}
+  if(me&&me.testAdmin)localStorage.setItem('portal_test_admin','1');
+  else if(me&&me.loggedIn)localStorage.removeItem('portal_test_admin');
  }catch(e){}
  if(me&&me.adminPortal)$('adminBannerTeks').textContent=
   'PORTAL ADMIN · ALL ACCESS · '+(me.adminLabel||'ADMIN');
@@ -1824,10 +1834,14 @@ function sesiMati(){
  }
  mulaiPollChat();mulaiPollForum();mulaiAutoRefresh();
  if(!hintHidup)tanganiHash();
- if(new URLSearchParams(location.search).get('gps')==='mati'&&
-    !(me&&(me.adminPortal||me.testAdmin))&&
-    localStorage.getItem('portal_admin_portal')!=='1'){
-  try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
+ var _gpsMati=false;
+ try{_gpsMati=sessionStorage.getItem('xz_gps_mati')==='1';
+  sessionStorage.removeItem('xz_gps_mati')}catch(e){}
+ if(_gpsMati&&!(me&&(me.adminPortal||me.testAdmin))&&
+    localStorage.getItem('portal_admin_portal')!=='1'&&
+    localStorage.getItem('portal_test_admin')!=='1'){
+  document.documentElement.classList.remove('sesi-hidup','siap');
+  sesiMati();
   popupCard({judul:'GPS MATI',teks:'Aktifkan GPS untuk login'});
  }
  if(new URLSearchParams(location.search).get('clerk')==='sesi-habis'&&
