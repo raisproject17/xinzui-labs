@@ -4,8 +4,9 @@
 // login Vercel gagal). Pages: tetap fetch cross-origin ke Worker.
 (function () {
   var BASE = '/xinzui-labs';
-  var VERCEL = location.hostname.endsWith('.vercel.app');
-  var API = VERCEL ? '/api' : 'https://portal.weare.web.id';
+  var VERCEL = location.hostname.endsWith('.vercel.app') ||
+    location.hostname === 'portal.weare.web.id';
+  var API = VERCEL ? '/api' : 'https://api.weare.web.id';
   window.__XZ_BASE = BASE;
   window.__XZ_API = API;
   window.__XZ_API_URL = function (v) { return urlApi(v) || v; };
@@ -19,7 +20,8 @@
       var p = u.pathname;
       if (p.indexOf(BASE + '/') === 0) p = p.slice(BASE.length);
       if ((u.origin === location.origin ||
-           u.origin === 'https://portal.weare.web.id') && pathApi(p)) {
+           u.origin === 'https://portal.weare.web.id' ||
+           u.origin === 'https://api.weare.web.id') && pathApi(p)) {
         // Vercel trailingSlash:true me-308 API tanpa slash akhir.
         if (VERCEL && p.slice(-1) !== '/') p += '/';
         // Function proxy same-origin /api/proxy/?__path=<path API Worker>

@@ -2,7 +2,8 @@
 // Allowlist path API saja; origin target dari env PORTAL_API_ORIGIN
 // (non-secret) dengan allowlist persis satu origin Worker.
 export const config = { api: { bodyParser: false } };
-const ORIGIN_BOLEH = 'https://portal.weare.web.id';
+const ORIGIN_BOLEH = ['https://api.weare.web.id',
+  'https://portal.weare.web.id'];
 const PATH_API = /^(api\/[a-z0-9/_-]+|app\/[a-z0-9-]+\/api\/[a-z0-9/_-]+|app\/check-oh\/oh\/api\/[a-z0-9/_-]+|oh\/api\/[a-z0-9/_-]+)\/?$/;
 export default async function handler(req, res) {
   const tolak = (status, pesan) => {
@@ -20,9 +21,10 @@ export default async function handler(req, res) {
   url.searchParams.delete('__path');
   if (!PATH_API.test(path) || path.includes('..') ||
       /[\\?#\s]/.test(path)) return tolak(404, 'Tidak ditemukan');
-  const originEnv = String(process.env.PORTAL_API_ORIGIN || ORIGIN_BOLEH)
+  const originEnv = String(process.env.PORTAL_API_ORIGIN || ORIGIN_BOLEH[0])
     .replace(/\/+$/, '');
-  const origin = originEnv === ORIGIN_BOLEH ? originEnv : ORIGIN_BOLEH;
+  const origin = ORIGIN_BOLEH.includes(originEnv) ? originEnv
+    : ORIGIN_BOLEH[0];
   const qs = url.searchParams.toString();
   const target = origin + '/' + path + (qs ? '?' + qs : '');
   const headers = {};
