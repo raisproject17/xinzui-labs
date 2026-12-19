@@ -730,20 +730,26 @@ function renderDeviceRequests(){
   :'<div class="muted">Belum ada request reset device.</div>';
  document.querySelectorAll('[data-device-reset-request]').forEach(b=>b.onclick=async()=>{
   if(!await konfirmasiCard('Reset device '+b.dataset.deviceResetRequest+' manual?'))return;
-  const d=await adminAction({aksi:'reset-device',nik:b.dataset.deviceResetRequest,app:'all'});
-  if(d)loadOverview();});
+  const nikReset=b.dataset.deviceResetRequest;
+  const lamaReq=(overview&&overview.deviceRequests)||[];
+  if(overview){overview.deviceRequests=lamaReq.filter(r=>r.nik!==nikReset);renderDeviceRequests()}
+  const d=await adminAction({aksi:'reset-device',nik:nikReset,app:'all'});
+  if(!d&&overview){overview.deviceRequests=lamaReq;renderDeviceRequests()}});
 }
-async function api(p,o={}){const ms=o.timeoutMs||12000;delete o.timeoutMs;let r;try{r=await fetch(p,{headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(ms),...o})}catch(e){throw new Error(e&&(e.name==='TimeoutError'||e.name==='AbortError')?'Server lambat, coba lagi':'Koneksi gagal, coba lagi')}const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.pesan||'Gagal');return d}
+async function api(p,o={}){const ms=o.timeoutMs||12000;delete o.timeoutMs;let r;try{r=await fetch(p,{cache:'no-store',headers:{'Content-Type':'application/json','Cache-Control':'no-cache'},signal:AbortSignal.timeout(ms),...o})}catch(e){throw new Error(e&&(e.name==='TimeoutError'||e.name==='AbortError')?'Server lambat, coba lagi':'Koneksi gagal, coba lagi')}const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.pesan||'Gagal');return d}
 let ordersCache=[],ordersFilter='semua',ordersJalan=false;
-window.loadOrdersAdmin=async function(){
- if(ordersJalan)return;ordersJalan=true;
+window.loadOrdersAdmin=async function(fresh){
+ if(ordersJalan&&!fresh)return ordersJalan;
+ if(ordersJalan)return ordersJalan.then(()=>loadOrdersAdmin(true));
+ ordersJalan=(async()=>{
  if(!ordersCache.length)$('orders').innerHTML='<div class="muted">Memuat…</div>';
- try{const d=await api('/api/portal/admin/orders');
-  ordersCache=d.orders||[];renderOrders();}
- catch(e){$('orders').innerHTML='<div class="muted">'+esc(e.message)+
+ try{const d=await api('/api/portal/admin/orders'+(fresh?'?fresh='+Date.now():''));
+  ordersCache=d.orders||[];renderOrders();return d}
+ catch(e){if(!ordersCache.length)$('orders').innerHTML='<div class="muted">'+esc(e.message)+
   '</div><div class="actions"><button class="ghost" id="btnOrdersRetry">COBA LAGI</button></div>';
-  const b=$('btnOrdersRetry');if(b)b.onclick=()=>loadOrdersAdmin();}
+  const b=$('btnOrdersRetry');if(b)b.onclick=()=>loadOrdersAdmin(true);throw e}
  finally{ordersJalan=false}
+ })();return ordersJalan;
 };
 async function load(){
  // UI admin dibuka dari whoami, BUKAN menunggu orders: orders lambat/
@@ -788,7 +794,16 @@ async function load(){
   document.querySelector('[data-bukti-box="'+id+'"]').innerHTML='<img src="'+esc(d.gambar)+'" alt="Bukti bayar" onerror="this.outerHTML=\'<div class=&quot;muted&quot;>Gambar bukti tidak terbaca</div>\'">';
  }catch(e){alert(e.message)}});
 }
-async function decide(id,keputusan){try{await api('/api/portal/admin/decide',{method:'POST',body:JSON.stringify({id,keputusan})});load()}catch(e){alert(e.message)}}
+async function decide(id,keputusan){
+ const o=ordersCache.find(x=>String(x.id)===String(id));
+ const lama=o?o.status:null;
+ if(o){o.status=keputusan==='setujui'?'disetujui':'ditolak';o.diproses=new Date().toISOString();renderOrders()}
+ if(window.toastAdmin)toastAdmin(keputusan==='setujui'?'Menyetujui…':'Menolak…');
+ try{const d=await api('/api/portal/admin/decide',{method:'POST',body:JSON.stringify({id,keputusan})});
+  if(o&&d.status)o.status=d.status;renderOrders();
+  if(window.toastAdmin)toastAdmin(d.status==='disetujui'?'Langganan disetujui':'Langganan ditolak');
+  loadStatRingkas(true);loadOrdersAdmin(true).catch(()=>{});
+ }catch(e){if(o){o.status=lama;renderOrders()}alert(e.message)}}
 
 let overview=null,overviewJalan=false,statRingkas=null,statJalan=false;
 function renderStatRingkas(){
@@ -817,14 +832,16 @@ function renderStatRingkas(){
  badge('badgeOrder',r.orderPending);badge('badgeWa',r.waPending);
  badge('badgeDevice',r.deviceRequestPending);badge('badgeChat',r.chatUnread);
 }
-async function loadStatRingkas(){
- if(statJalan)return;statJalan=true;
+async function loadStatRingkas(fresh){
+ if(statJalan&&!fresh)return statJalan;
+ if(statJalan)return statJalan.then(()=>loadStatRingkas(true));
+ statJalan=(async()=>{
  try{
   const cache=sessionStorage.getItem('xz_stat_admin');
   if(cache&&!statRingkas){statRingkas=JSON.parse(cache);renderStatRingkas()}
  }catch(e){}
  try{
-  statRingkas=await api('/api/portal/admin/stat-ringkas',{timeoutMs:6000});
+  statRingkas=await api('/api/portal/admin/stat-ringkas'+(fresh?'?fresh=1&_='+Date.now():''),{timeoutMs:6000});
   try{sessionStorage.setItem('xz_stat_admin',JSON.stringify(statRingkas))}catch(e){}
   renderStatRingkas();
  }catch(e){
@@ -833,11 +850,15 @@ async function loadStatRingkas(){
    $('overview').innerHTML='<button type="button" class="ghost" onclick="loadStatRingkas();loadOverview()">COBA LAGI</button>';
   }
  }finally{statJalan=false}
+ })();return statJalan;
 }
-async function loadOverview(){if(overviewJalan)return;overviewJalan=true;
+async function loadOverview(fresh){
+ if(overviewJalan&&!fresh)return overviewJalan;
+ if(overviewJalan)return overviewJalan.then(()=>loadOverview(true));
+ overviewJalan=(async()=>{
  if(!overview&&!statRingkas&&!$('statGrid').children.length)
   $('statGrid').innerHTML=Array.from({length:10},()=>'<div class="stat"><div class="n">…</div><div class="t">Memuat</div></div>').join('');
-try{overview=await api('/api/portal/admin/overview?fresh=1',{timeoutMs:12000});window._overviewAt=Date.now();
+try{overview=await api('/api/portal/admin/overview'+(fresh?'?fresh=1&_='+Date.now():''),{timeoutMs:12000});window._overviewAt=Date.now();
  const r=overview.ringkas;
  $('overview').textContent='Database Supabase primary'+(overview.database&&overview.database.d1Terbaca===false?' · data lama D1 menunggu transfer 07.10 WIB':'')+' · User aktif '+r.entitlementAktif+' · CLERK aktif '+r.clerkAktif+' · OH aktif '+r.checkOhAktif+' · Order pending '+r.orderPending+' · WA pending '+r.waPending;
  $('revenue').textContent=overview.revenue.length?overview.revenue.map(x=>x.app+' '+x.orders+' order '+rp(x.total)).join(' · '):'Belum ada pendapatan portal.';
@@ -945,7 +966,9 @@ try{overview=await api('/api/portal/admin/overview?fresh=1',{timeoutMs:12000});w
   $('statGrid').innerHTML='<div class="muted">'+esc(e.message||'Data gagal dimuat')+'</div>';
   $('overview').innerHTML='<button type="button" class="ghost" onclick="loadOverview()">COBA LAGI</button>';
  }else if(window.toastAdmin)toastAdmin(e.message,true);
-}finally{overviewJalan=false}}
+}finally{overviewJalan=false}
+ })();return overviewJalan;
+}
 // Auto refresh overview Panel Admin tiap 30 detik (non-notif):
 // badge order/WA/device + dashboard ikut segar tanpa full reload.
 // Siklus dilewati saat tab hidden, lagi ngetik/fokus form, edit
@@ -1047,7 +1070,12 @@ $('btnLayoutSave').onclick=async()=>{
   renderLayoutApps();msg.textContent='Layout tersimpan, panel user ikut update';
  }catch(e){msg.textContent=e.message}};
 
-async function adminAction(body){try{const d=await api('/api/portal/admin/action',{method:'POST',body:JSON.stringify(body)});alert('Berhasil');loadOverview();return d}catch(e){alert(e.message)}}
+async function adminAction(body){
+ if(window.toastAdmin)toastAdmin('Memproses…');
+ try{const d=await api('/api/portal/admin/action',{method:'POST',body:JSON.stringify(body)});
+  if(window.toastAdmin)toastAdmin(d.pesan||'Berhasil');
+  loadStatRingkas(true);loadOverview(true);
+  return d}catch(e){alert(e.message)}}
 const uBody=()=>({nik:$('uNik').value,app:$('uApp').value,hari:Number($('uHari').value),maxDevice:Number($('uDevice').value),tokoScope:$('uScope').value});
 $('btnGrant').onclick=()=>adminAction({aksi:'grant',...uBody()});
 $('btnRevoke').onclick=async()=>{if(await konfirmasiCard('Cabut akses user ini?'))adminAction({aksi:'revoke',...uBody()})};
@@ -1760,7 +1788,34 @@ if(document.body.classList.contains('authed')&&!$('chatCard').hidden)
       g.style.display = ada ? '' : 'none';
     });
   });
-  $('btnRefresh').onclick = function () { load().then(function () { toast('Data diperbarui'); }); };
+  $('btnRefresh').onclick = async function () {
+    var btn = $('btnRefresh'), teks = btn.textContent, t0 = Date.now();
+    btn.disabled = true; btn.textContent = '↻ MEMPERBARUI…';
+    try {
+      try { sessionStorage.removeItem('xz_stat_admin'); } catch (e) {}
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistration)
+        navigator.serviceWorker.getRegistration()
+          .then(function (r) { if (r) r.update(); }).catch(function () {});
+      var id = window._adminViewAktif || 'overviewCard';
+      var kerja = [loadStatRingkas(true), loadOverview(true)];
+      if (id === 'ordersCard' && window.loadOrdersAdmin) kerja.push(loadOrdersAdmin(true));
+      if ((id === 'chatCard' || id === 'bcCard') && window.loadChatThreads) kerja.push(loadChatThreads());
+      if (id === 'forumCard' && typeof loadForum === 'function') kerja.push(loadForum());
+      if (id === 'logCard' && typeof loadLoginLog === 'function') kerja.push(loadLoginLog());
+      if (id === 'logAppCard' && window.loadLogApp) kerja.push(loadLogApp());
+      if (['usageCard','waCard','auditCard','qrCard'].includes(id) &&
+          typeof loadLegacy === 'function') kerja.push(loadLegacy());
+      if (id === 'vmBackupCard' && typeof loadVmBackup === 'function') kerja.push(loadVmBackup());
+      if (id === 'directClerkCard' && window.loadDirectLog) kerja.push(loadDirectLog(true));
+      var hasil = await Promise.allSettled(kerja);
+      if (window.renderUsers) renderUsers();
+      if (window.renderHrmAdmin) renderHrmAdmin();
+      if (typeof renderDeviceRequests === 'function') renderDeviceRequests();
+      var gagal = hasil.filter(function (x) { return x.status === 'rejected'; }).length;
+      toast(gagal ? 'Sebagian data gagal diperbarui' :
+        'Data diperbarui · ' + ((Date.now() - t0) / 1000).toFixed(1) + ' dtk', !!gagal);
+    } finally { btn.disabled = false; btn.textContent = teks; }
+  };
   $('btnLogout').onclick = async function () {
     try { await api('/api/portal/admin/logout', { method: 'POST', body: '{}' }); } catch (e) {}
     try {
