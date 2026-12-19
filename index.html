@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="id"><head>
-<script src="/xinzui-labs/assets/pages-api.js?v=77"></script>
+<script src="/xinzui-labs/assets/pages-api.js?v=84"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>XINZUI.LABS</title><meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
@@ -854,7 +854,7 @@ async function klikApp(a){
     }
    }
   }
-  if(a.status==='live'&&a.route){location.href=window.__XZ_BASE+a.route;return}
+  if(a.status==='live'&&a.route){location.href=(me&&me.adminPortal&&a.id==='forum'?'/xinzui-labs/akses-labs/#forumCard':a.route);return}
   bukaModal(a,a.id==='stock-opname'?'maintenance':'COMING SOON');return;
  }
  return; // sebelum login card landing tidak bisa diklik
@@ -928,7 +928,7 @@ async function renderProfil(){
   ['Masa Aktif',me.aktif?tglProfil(me.masaAktif):'-'],
   ['Device',(me.jumlahDevice||0)+' / '+(me.maxDevice||1)],
   ['GPS',gps],['Sesi',sesi],['User Khusus',me.userKhusus?'Ya':'Tidak'],
-  ['Request Reset Device',me.requestResetDevice&&me.requestResetDevice.status==='menunggu'
+  ['Request Reset Device',me.requestResetDevice&&['menunggu','proses'].includes(me.requestResetDevice.status)
    ?'Menunggu admin reset manual':'-']];
  $('profilList').innerHTML=rows.map(r=>'<dt style="color:#5a6478">'+esc(r[0])+
   '</dt><dd style="margin:0;font-weight:700;overflow-wrap:anywhere">'+esc(r[1]||'-')+'</dd>').join('');
@@ -1111,7 +1111,7 @@ function renderPaket(){
      $('qrBox').innerHTML=q.createSvgTag({cellSize:6,margin:12,scalable:true});
     }catch(e){$('payNominal').textContent='QRIS belum tersedia'}};
    if(window.qrcode)gambarQr();
-   else{const sc=document.createElement('script');sc.src='/xinzui-labs/assets/qrcode.js?v=77';
+   else{const sc=document.createElement('script');sc.src='/xinzui-labs/assets/qrcode.js?v=84';
     sc.onload=gambarQr;
     sc.onerror=()=>{$('payNominal').textContent='QRIS belum tersedia'};
     document.head.appendChild(sc)}}
@@ -1210,6 +1210,33 @@ async function kirimRequestResetDevice(pinOverride){
   checkOhDeviceId:idStabil('cekexp_device'),
   namaDevice:navigator.userAgent.slice(0,80)})});
 }
+async function popupCountdownReset(d){
+ // Popup countdown 10 detik: poll status, server auto-approved
+ // sesudah countdown habis, lalu tampil DISETUJUI.
+ let sisa=Math.max(0,Number(d&&d.countdownDetik)||0);
+ const el=document.createElement('div');
+ el.style.cssText='position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;background:rgba(20,26,46,.45);padding:20px';
+ el.innerHTML='<div style="background:#fff;border-radius:20px;padding:24px;max-width:360px;width:100%;text-align:center;box-shadow:0 18px 48px rgba(20,26,46,.28)">'+
+  '<div style="font-weight:900;font-size:17px;margin-bottom:8px">REQUEST RESET DEVICE</div>'+
+  '<div id="rstTeks" style="color:#5a6478;font-weight:700;margin-bottom:12px">Reset device sedang diproses, auto-approved dalam</div>'+
+  '<div id="rstAngka" style="font-size:52px;font-weight:900;color:#1463ff;line-height:1">'+sisa+'</div>'+
+  '<div style="color:#5a6478;font-weight:700;margin-top:6px">detik</div></div>';
+ document.body.appendChild(el);
+ const angka=el.querySelector('#rstAngka'),teks=el.querySelector('#rstTeks');
+ try{
+  while(sisa>0){await new Promise(r=>setTimeout(r,1000));sisa--;angka.textContent=sisa}
+  let st=null;
+  for(let i=0;i<6;i++){
+   st=await api('/api/portal/device-reset-status?nik='+
+    encodeURIComponent(me?me.nik:'')).catch(()=>null);
+   if(st&&st.status==='selesai')break;
+   await new Promise(r=>setTimeout(r,1000));}
+  teks.textContent=(st&&st.pesan)||'Reset device DISETUJUI, silahkan login device baru';
+  angka.textContent='✓';angka.style.color='#128c4a';
+  await new Promise(r=>setTimeout(r,1600));
+  return st;
+ }finally{el.remove()}
+}
 async function popupDevicePenuh(data,pin){
  const pilih=await popupCard({judul:'DEVICE PENUH',
   teks:(data&&data.pesan)||'Device penuh. Request reset device, admin reset manual.',
@@ -1218,7 +1245,7 @@ async function popupDevicePenuh(data,pin){
  if(!pilih)return;
  try{
   const d=await kirimRequestResetDevice(pin);
-  await popupCard({judul:'REQUEST RESET DEVICE',teks:d.pesan});
+  await popupCountdownReset(d);
  }catch(e){
   await popupCard({judul:'REQUEST RESET DEVICE',teks:e.message});
  }
@@ -1319,7 +1346,8 @@ $('btnRequestResetDevice').onclick=async()=>{
  if(!pilih)return;
  try{
   const d=await kirimRequestResetDevice('');
-  msg.textContent=d.pesan;msg.className='msg ok';
+  const st=await popupCountdownReset(d);
+  msg.textContent=(st&&st.pesan)||d.pesan;msg.className='msg ok';
   try{me=await api('/api/portal/me');await renderProfil()}catch(e){}
  }catch(e){msg.textContent=e.message;msg.className='msg err'}
 };
@@ -1755,9 +1783,18 @@ function goProfil(){setSlug('profil');tutupChat(false);
  else arahanCheckNik('Check NIK dulu untuk Profil')}
 $('navBeranda').onclick=goBeranda;
 $('navAplikasi').onclick=goAplikasi;
-$('navChat').onclick=toggleChat;
-$('navForum').onclick=function(){location.href='/xinzui-labs/app/forum/'};
-$('chatToggle').onclick=toggleChat;
+function keAdminMenu(menu){
+ // Login Panel Admin: menu Chat = list thread admin, menu Forum =
+ // forum mode admin (identitas lengkap), bukan mode member.
+ location.href='/xinzui-labs/akses-labs/#'+menu;
+}
+$('navChat').onclick=function(){
+ if(me&&me.adminPortal)return keAdminMenu('chatCard');toggleChat()};
+$('navForum').onclick=function(){
+ if(me&&me.adminPortal)return keAdminMenu('forumCard');
+ location.href='/xinzui-labs/app/forum/'};
+$('chatToggle').onclick=function(){
+ if(me&&me.adminPortal)return keAdminMenu('chatCard');toggleChat()};
 $('navProfil').onclick=goProfil;
 function tanganiHash(){
  if(location.hash==='#chat')bukaChat();
@@ -1960,7 +1997,7 @@ function sesiMati(){
   tampil();
 })();
 </script>
-<script src="/xinzui-labs/assets/process.js?v=77"></script><script>
+<script src="/xinzui-labs/assets/process.js?v=84"></script><script>
 (function(){let dev='';try{dev=localStorage.getItem('portal_device_id')||'';if(!dev){dev='d'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('portal_device_id',dev)}}catch(e){dev='web'}
 async function beat(){if(document.hidden)return;try{const r=await fetch('/api/portal/online',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:dev})});const d=await r.json();const el=document.getElementById('onlinePin');if(el&&d.ok)el.textContent='● '+d.online+' ONLINE'}catch(e){}}
 beat();setInterval(beat,30000);document.addEventListener('visibilitychange',beat)})();

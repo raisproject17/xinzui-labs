@@ -25,7 +25,8 @@ export default async function handler(req, res) {
   // (tanpa sesi 401). Path lain tetap wajib header shim fetch.
   const pathBersih = path.replace(/\/+$/, '');
   const nativeGet = ['api/portal/admin/file', 'api/portal/file',
-    'app/stock-opname-v2/api/export', 'app/music-mp3/api/stream']
+    'app/stock-opname-v2/api/export', 'app/music-mp3/api/stream',
+    'app/inventory/api/gambar']
     .includes(pathBersih);
   if (req.headers['x-portal-client'] !== 'vercel' &&
       !(nativeGet && ['GET', 'HEAD'].includes(req.method)))

@@ -599,6 +599,18 @@
   }, 5000);
   mulaiGuardGps();
 
+  // Mode admin portal: bottom bar Live Chat/Forum modul diarahkan
+  // ke Panel Admin (list thread + forum identitas lengkap).
+  try {
+    if (sessionStorage.getItem('xinzui_admin_portal') === '1') {
+      document.querySelectorAll('#portalBar a[href$="#chat"], #portalBar a[href$="/app/forum/"]')
+        .forEach(function (a) {
+          var forum = a.href.indexOf('/app/forum/') >= 0;
+          a.href = (window.__XZ_BASE || '') + '/akses-labs/#' +
+            (forum ? 'forumCard' : 'chatCard');
+        });
+    }
+  } catch (e) {}
   // Badge unread Forum di bottom bar modul (shortcut sebelah Live Chat).
   function pollBadgeForum() {
     var b = document.getElementById('forumBadgeBar');

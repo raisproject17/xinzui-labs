@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="id"><head>
-<script src="/xinzui-labs/assets/pages-api.js?v=77"></script>
+<script src="/xinzui-labs/assets/pages-api.js?v=84"></script>
 <meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>XINZUI.LABS ADMIN</title><link rel="icon" type="image/png" href="/xinzui-labs/assets/favicon.png">
@@ -270,7 +270,7 @@ label.check input{width:auto;height:auto}
 <div class="nav-group">KOMUNIKASI</div>
 <button class="nav" data-go="chatCard" data-judul="LIVE CHAT" data-fungsi="Chat member portal"><span class="ico">💬</span><span class="lbl">LIVE CHAT</span><span class="badge" id="badgeChat"></span></button>
 <button class="nav" data-go="bcCard" data-judul="BROADCAST" data-fungsi="Auto push ke member"><span class="ico">📣</span><span class="lbl">BROADCAST</span></button>
-<button class="nav" data-go="forumCard" data-judul="FORUM DISKUSI" data-fungsi="Balas, hapus, peringati"><span class="ico">🗣</span><span class="lbl">FORUM DISKUSI</span></button>
+<button class="nav" data-go="forumCard" data-judul="FORUM DISKUSI" data-fungsi="Balas, hapus, peringati"><span class="ico">🗣</span><span class="lbl">FORUM DISKUSI</span><span class="badge" id="badgeForum"></span></button>
 <button class="nav" data-go="waCard" data-judul="ANTREAN WA" data-fungsi="List dan detail antrean"><span class="ico">🟢</span><span class="lbl">ANTREAN WA</span><span class="badge" id="badgeWa"></span></button>
 <div class="nav-group">HRM</div>
 <button class="nav" data-go="hrmCard" data-judul="STRUKTUR TOKO" data-fungsi="Branch, toko, jabatan"><span class="ico">🏪</span><span class="lbl">STRUKTUR TOKO</span></button>
@@ -531,7 +531,7 @@ const CHIP={
  auditLog:[['semua','SEMUA'],['order','ORDER'],['grant','GRANT'],['blokir','BLOKIR'],['maintenance','MAINTENANCE'],['broadcast','BROADCAST'],['forum','FORUM'],['app-terbatas','APP TERBATAS']],
  waQueue:[['semua','SEMUA'],['pending','PENDING'],['terkirim','TERKIRIM'],['gagal','GAGAL'],['payment','PAYMENT'],['jarvis','JARVIS']],
  prices:[['semua','SEMUA'],['aktif','AKTIF'],['nonaktif','DISABLE']],
- deviceRequests:[['semua','SEMUA'],['menunggu','MENUNGGU']],
+ deviceRequests:[['semua','SEMUA'],['menunggu','PROSES AUTO']],
  bcHistory:[['semua','SEMUA'],['berhasil','BERHASIL'],['gagal','ADA GAGAL']],
  chatThreads:[['semua','SEMUA'],['unread','UNREAD'],['dibaca','DIBACA']],
  hrm:[['semua','SEMUA'],['branch','BRANCH'],['toko','TOKO'],['jabatan','JABATAN']],
@@ -1318,10 +1318,28 @@ async function loadForum(){try{const d=await api('/api/portal/admin/forum');
     '<a class="filechip" href="'+esc(d2.gambar)+'" download="'+esc(d2.namaFile||'file')+'">📄 '+esc(d2.namaFile||'File')+'</a>';
   }catch(e){alert(e.message)}});
 }catch(e){}}
+async function pollBadgeForumAdmin(){
+ try{const d=await api('/api/portal/forum/unread');
+  const b=$('badgeForum');if(b)b.textContent=d.unread?String(d.unread>99?'99+':d.unread):'';
+ }catch(e){}
+}
+pollBadgeForumAdmin();setInterval(pollBadgeForumAdmin,10000);
+// Dari portal mode admin: #chatCard = list thread admin,
+// #forumCard = forum mode admin identitas lengkap.
+(function(){const h=location.hash.replace('#','');
+ if(!['chatCard','forumCard'].includes(h))return;
+ let n=0;const t=setInterval(()=>{n++;
+  if(document.body.classList.contains('authed')&&window.showAdminView){
+   clearInterval(t);showAdminView(h);
+   if(h==='forumCard'){loadForum();
+    api('/api/portal/forum/read',{method:'POST',body:'{}'})
+     .then(()=>pollBadgeForumAdmin()).catch(()=>{});}
+   if(h==='chatCard'&&window.loadChatThreads)loadChatThreads();}
+  else if(n>40)clearInterval(t);},250);})();
 setInterval(()=>{const c=$('forumCard');
  if(c&&!c.hidden&&document.body.classList.contains('authed'))loadForum()},10000);
 load().catch(()=>{var sh=$('adminShell');if(sh)sh.hidden=true;if(!document.body.classList.contains('authed'))$('loginCard').hidden=false;});
-</script><script src="/xinzui-labs/assets/process.js?v=77"></script><script>
+</script><script src="/xinzui-labs/assets/process.js?v=84"></script><script>
 async function loadSupabase(){try{const d=await api('/api/portal/admin/supabase-status');
  const s=d.supabase||{};const total=Object.values(s.tabel||{}).reduce((a,b)=>a+(Number(b)||0),0);
  $('supabaseStatus').textContent=s.aktif?'Primary aktif · '+total+' baris':'Belum aktif';
