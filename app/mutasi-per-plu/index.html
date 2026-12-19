@@ -18,7 +18,9 @@ button.ghost,.btn.ghost{background:#eef4ff;color:#1463ff}
 .tblwrap{overflow:auto;border:1px solid #e1e7f0;border-radius:14px;max-height:65dvh}
 table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:8px 10px;border-bottom:1px solid #edf2f9;text-align:left;white-space:nowrap}th{background:#eef4ff;position:sticky;top:0;z-index:2}
 .item{width:100%;text-align:left;background:#fff;color:#14213d;border:1px solid #e1e7f0;margin-bottom:8px;justify-content:space-between;gap:10px}
-.item small{color:#5a6478;font-weight:700}.oh{font-size:20px;font-weight:900;color:#1463ff}
+.item small{color:#5a6478;font-weight:700}
+.kandidat{background:#fff;color:#14213d;border:1px solid #cfdbee;text-align:left;justify-content:flex-start;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;margin:0}
+.kandidat b{color:#1463ff;font-size:16px}.kandidat .knama{color:#14213d;font-weight:800}.kandidat small{color:#5a6478;font-weight:700}.oh{font-size:20px;font-weight:900;color:#1463ff}
 .menu-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:700px){.menu-grid{grid-template-columns:repeat(3,1fr)}}
 .menu-card{min-height:92px;flex-direction:column;gap:6px;font-size:16px}
 #portalBar{position:fixed;left:14px;right:14px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:9999;display:flex;gap:3px;background:rgba(255,255,255,.58);backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);border:1px solid rgba(255,255,255,.72);border-radius:20px;box-shadow:0 10px 28px rgba(16,55,110,.16);padding:4px;contain:layout paint;max-width:1076px;margin:0 auto}
@@ -81,7 +83,7 @@ $('fMutasi').onsubmit=async e=>{e.preventDefault();const msg=$('msg');msg.classN
   d.baris.map(r=>[r.tgl,r.plu,r.nama,r.saldoAwal,r.receipt,r.retur,r.sales,r.koreksi,r.saldo,r.selisih]));
   }catch(err){msg.className='msg err';msg.textContent=err.message;
    const k=(err.data&&err.data.kandidat)||[];
-   $('hasil').innerHTML=k.length?'<div class="grid">'+k.map(x=>'<button type="button" class="card" data-plu="'+esc(x.plu)+'"><b>'+esc(x.plu)+'</b> '+esc(x.nama)+'<br><small>'+esc(x.barcode)+'</small></button>').join('')+'</div>':'';
+   $('hasil').innerHTML=k.length?'<div class="grid">'+k.map(x=>'<button type="button" class="card kandidat" data-plu="'+esc(x.plu)+'"><b>PLU '+esc(x.plu)+'</b><span class="knama">'+esc(x.nama||'-')+'</span><small>'+esc(x.barcode||'-')+'</small></button>').join('')+'</div>':'';
    document.querySelectorAll('[data-plu]').forEach(b=>b.onclick=()=>{$('q').value=b.dataset.plu;$('fMutasi').requestSubmit()});
   }};
 </script>

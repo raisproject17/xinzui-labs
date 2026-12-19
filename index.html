@@ -40,7 +40,10 @@ header .brand-portal{display:none}body.logged-in header{text-align:left}
 body.logged-in header .logo-landing{display:none}
 body.logged-in header .brand-portal{display:flex;align-items:center;gap:10px}
 html.sesi-hidup:not(.siap) #landing,html.sesi-hidup:not(.siap) #snkCardLanding,
+html.sesi-hidup:not(.siap) #saluranCardLanding,
 html.sesi-hidup:not(.siap) #featureCard,html.sesi-hidup:not(.siap) #listAppCard,
+body.logged-in #snkCardLanding,body.logged-in #saluranCardLanding,
+body.logged-in #featureCard,
 html.sesi-hidup:not(.siap) header .logo-landing{display:none!important}
 html.sesi-hidup:not(.siap) header{text-align:left}
 html.sesi-hidup:not(.siap) header .brand-portal{display:flex;align-items:center;gap:10px}
@@ -405,7 +408,7 @@ if(document.documentElement.classList.contains('sesi-hidup')&&
 </div></div>
 </section>
 
-<section class="card" id="saluranCardLanding" hidden style="padding:0;overflow:hidden">
+<section class="card" id="saluranCardLanding" style="padding:0;overflow:hidden">
 <button type="button" class="card-btn" id="btnSaluranLanding" aria-expanded="false" aria-controls="saluranDetail" style="padding:20px">
 <span class="top"><span class="judul">SALURAN WhatsApp</span>
 <span class="chev" aria-hidden="true">⌄</span></span>
@@ -422,14 +425,14 @@ GIVE AWAY Free Akses All Apps</p>
 </div></div>
 </section>
 
-<section class="card" id="featureCard" hidden style="padding:0;overflow:hidden">
+<section class="card" id="featureCard" style="padding:0;overflow:hidden">
 <button type="button" class="card-btn" id="btnFeature" aria-expanded="false" aria-controls="featureDetail" style="padding:20px">
 <span class="top"><span class="judul">FEATURE</span>
 <span class="chev" aria-hidden="true">⌄</span></span>
 </button>
 <div class="collapse" id="featureDetail"><div class="collapse-inner">
 <div class="detail-isi">
-<ul class="benefit-list" id="featureGrid"></ul>
+<ul class="benefit-list" id="featureGrid"><li>✓ acces all aplikasi</li><li>✓ semu syncron ke server SAT</li><li>✓ keamanan data terjamin</li><li>✓ fitur live chat member to admin 🔄</li><li>✓ forum web ( diskusi member)</li></ul>
 </div>
 </div></div>
 </section>
@@ -676,7 +679,7 @@ function renderApps(){
  const daftar=me&&me.crew?apps.filter(a=>CREW_APPS.includes(a.id)):apps;
  $('appGrid').innerHTML=daftar.map(a=>({a,i:apps.indexOf(a)})).filter(x=>x.a.status!=='nonaktif').map(({a,i})=>{
   const kunci=masuk&&appPremiumWajib(a)&&!aksesApp(a);
-  const kuning=a.status==='coming-soon';
+  const kuning=['coming-soon','akses-cctv','stock-opname'].includes(a.id);
   const ket=a.id==='stock-opname'?'maintenance':(kuning?'COMING SOON':'');
   const warna=APP_WARNA[a.id]||APP_WARNA.inventory;
   const gaya=' style="--app:'+warna[0]+';--app-soft:'+warna[1]+';--app-border:'+warna[2]+'"';
@@ -704,9 +707,10 @@ function simpanSnkSetuju(nik){const k=snkAktif();if(!k||!nik)return;
   localStorage.setItem('clerk_snk_'+nik,k.versi)}catch(e){}}
 function renderFeatures(){
  const list=(catalog&&catalog.features)||[];
- const tampil=!(me&&me.loggedIn)&&list.length>0;
+ const tampil=!(me&&me.loggedIn);
  $('featureCard').hidden=!tampil;
- if(!tampil)return;
+ $('saluranCardLanding').hidden=!tampil;
+ if(!tampil||!list.length)return;
  $('featureGrid').innerHTML=list.map(f=>'<li>'+esc(f.judul)+'</li>').join('');
 }
 function toggleCollapse(btnId,panelId){
@@ -889,7 +893,7 @@ function renderDetail(){
   ['Nama Toko',me.taskForce?'USER DC':me.namaToko],
   ['Branch',me.taskForce?'TASKFORCE':me.branch],
   ['Jabatan',me.taskForce?'TASKFORCE':me.jabatan],
-  ['Status','<span class="status '+(me.aktif?'on':'off')+'">'+me.statusAktif+'</span>']];
+  ['Status','<span class="status '+((me.aktif||me.crew)?'on':'off')+'">'+(me.crew?'AKTIF':me.statusAktif)+'</span>']];
  $('detailList').innerHTML=rows.map(r=>'<dt>'+esc(r[0])+'</dt><dd>'+(r[0]==='Status'?r[1]:esc(r[1]||'-'))+'</dd>').join('');
  $('detailCard').hidden=false;
  $('btnShowLogin').hidden=!(me.loginBoleh||me.clerkBoleh||me.crew||me.admin2);
