@@ -5046,8 +5046,8 @@ html,body{max-width:100%;overflow-x:clip}
 #portalSheetBackdrop[hidden],#portalSheet[hidden]{display:none!important}
 #portalSheet{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:10001;max-width:1076px;margin:0 auto;background:rgba(255,255,255,.98);border:1px solid #dbe7f5;border-radius:20px;box-shadow:0 18px 44px rgba(16,55,110,.24);padding:10px;box-sizing:border-box}
 #portalSheet .ps-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-#portalSheet button{min-height:56px;display:flex;align-items:center;justify-content:center;gap:8px;font:700 14px system-ui,sans-serif;color:#334155;background:#f1f6fd;border:1px solid #dbe7f5;border-radius:14px;padding:10px 8px;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
-#portalSheet button.aktif{background:linear-gradient(135deg,#1463ff,#00a6ff);border-color:transparent;color:#fff}
+#portalSheet button,#portalSheet a{min-height:56px;display:flex;align-items:center;justify-content:center;gap:8px;font:700 14px system-ui,sans-serif;color:#334155;background:#f1f6fd;border:1px solid #dbe7f5;border-radius:14px;padding:10px 8px;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+#portalSheet a.kuning{background:#fff3c4}#portalSheet button.aktif{background:linear-gradient(135deg,#1463ff,#00a6ff);border-color:transparent;color:#fff}
 @media(max-width:430px){#portalBar a,#portalBar button,#portalBar .pb-app{font-size:11px}#portalSheet button{font-size:13px}}
 @media(min-width:768px) and (max-width:1023px){#portalBar,#portalSheet{left:18px;right:18px}}
 
@@ -5061,7 +5061,7 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
 <div id="portalSheet" role="dialog" aria-label="Menu CLERK" hidden><div class="ps-grid">
 <button type="button" data-proses="Dashboard">&#128202; Dashboard</button>
 <button type="button" data-proses="Clerk">&#129534; CLERK</button>
-</div></div>
+<a href="/xinzui-labs/app/inventory/">INVENTORY</a><a href="/xinzui-labs/app/planogram/">PLANOGRAM</a><a href="/xinzui-labs/app/jadwal-so/">JADWAL SO</a><a href="/xinzui-labs/app/daily-performance/">DAILY PERFORMANCE</a><a href="/xinzui-labs/app/stock-opname-v2/">STOCK OPNAME V2</a><a href="/xinzui-labs/app/report-23-24/">REPORT 23 &amp; 24</a><a href="/xinzui-labs/app/mutasi-per-plu/">MUTASI PER PLU</a><a href="/xinzui-labs/app/clerk/">CLERK 0 RP</a><a href="/xinzui-labs/app/penjualan-kasir-sementara/">PENJUALAN KASIR SEMENTARA</a><a href="/xinzui-labs/app/lpb-pda/">LPB PDA</a><a href="/xinzui-labs/app/report-39/">REPORT 39</a><a href="/xinzui-labs/app/music-mp3/">MUSIC MP3</a><a class="kuning" href="#" data-popup-judul="STOCK OPNAME V1" data-popup-teks="maintenance">STOCK OPNAME V1<br><small>maintenance</small></a><a class="kuning" href="#" data-popup-judul="AKSES CCTV" data-popup-teks="COMING SOON">AKSES CCTV<br><small>COMING SOON</small></a><a href="/xinzui-labs/app/forum/">FORUM DISKUSI</a><a class="kuning" href="#" data-popup-judul="COMING SOON" data-popup-teks="COMING SOON">COMING SOON<br><small>COMING SOON</small></a></div></div>
 <script>
 (function(){
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault()});

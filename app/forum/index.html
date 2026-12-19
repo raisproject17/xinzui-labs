@@ -61,7 +61,7 @@ header h1{font-size:20px;margin:0}
 .sheet{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:60;background:#fff;border:1px solid #e1e7f0;border-radius:18px;padding:16px;box-shadow:0 18px 48px rgba(20,26,46,.28)}
 .sheet[hidden]{display:none}
 .sheet h2{margin:0 0 6px;font-size:18px}.sheet .muted{color:#5a6478;font-size:14px}
-.sheet button{margin-top:12px;border:0;border-radius:12px;background:#eef2f7;color:#141a2e;font-weight:800;padding:0 22px;min-height:48px;cursor:pointer;width:100%}
+.sheet .ps-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-height:55vh;overflow:auto}.sheet .ps-grid a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:8px;border-radius:12px;background:#f1f6fd;color:#141a2e;font-weight:800;text-decoration:none}.sheet .ps-grid a.kuning{background:#fff3c4}.sheet button{margin-top:12px;border:0;border-radius:12px;background:#eef2f7;color:#141a2e;font-weight:800;padding:0 22px;min-height:48px;cursor:pointer;width:100%}
 </style></head><body>
 <main class="wrap">
 <header><img src="/xinzui-labs/assets/icon-192.png" alt="Logo XINZUI.LABS"><div style="flex:1"><div style="font-size:12px;font-weight:900">PORTAL XINZUI.LABS 2026 V1.00</div><h1>FORUM DISKUSI</h1></div><button type="button" id="btnNotifForum" hidden style="border:0;border-radius:12px;background:#25d366;color:#fff;font-weight:800;padding:0 16px;min-height:48px;cursor:pointer">NOTIF</button></header>
@@ -86,13 +86,7 @@ xinzui.labs - Sumatera</div>
 <div class="log" id="forumLog"><div class="kosong">Memuat…</div></div>
 </main>
 
-<div class="sheet" id="menuSheet" hidden>
-<h2>FORUM DISKUSI</h2>
-<div class="muted">Diskusi member</div>
-<button type="button" id="btnSheetCctv">AKSES CCTV · COMING SOON</button>
-<button type="button" onclick="location.href='/xinzui-labs/app/music-mp3/'">MUSIC MP3</button>
-<button type="button" id="btnSheetTutup">TUTUP</button>
-</div>
+<div class="sheet" id="menuSheet" hidden><div class="ps-grid"><a href="/xinzui-labs/app/inventory/">INVENTORY</a><a href="/xinzui-labs/app/planogram/">PLANOGRAM</a><a href="/xinzui-labs/app/jadwal-so/">JADWAL SO</a><a href="/xinzui-labs/app/daily-performance/">DAILY PERFORMANCE</a><a href="/xinzui-labs/app/stock-opname-v2/">STOCK OPNAME V2</a><a href="/xinzui-labs/app/report-23-24/">REPORT 23 &amp; 24</a><a href="/xinzui-labs/app/mutasi-per-plu/">MUTASI PER PLU</a><a href="/xinzui-labs/app/clerk/">CLERK 0 RP</a><a href="/xinzui-labs/app/penjualan-kasir-sementara/">PENJUALAN KASIR SEMENTARA</a><a href="/xinzui-labs/app/lpb-pda/">LPB PDA</a><a href="/xinzui-labs/app/report-39/">REPORT 39</a><a href="/xinzui-labs/app/music-mp3/">MUSIC MP3</a><a class="kuning" href="#" data-popup-judul="STOCK OPNAME V1" data-popup-teks="maintenance">STOCK OPNAME V1<br><small>maintenance</small></a><a class="kuning" href="#" data-popup-judul="AKSES CCTV" data-popup-teks="COMING SOON">AKSES CCTV<br><small>COMING SOON</small></a><a href="/xinzui-labs/app/forum/">FORUM DISKUSI</a><a class="kuning" href="#" data-popup-judul="COMING SOON" data-popup-teks="COMING SOON">COMING SOON<br><small>COMING SOON</small></a></div><button type="button" id="btnSheetTutup">TUTUP</button></div>
 
 <div class="compose-wrap"><div class="compose-inner">
 <div class="msg" id="forumMsg"></div>
@@ -315,7 +309,6 @@ $('btnForumReplyBatal').onclick=()=>setForumBalas(null);
 })();
 $('navMenu').onclick=()=>{$('menuSheet').hidden=!$('menuSheet').hidden};
 $('btnSheetTutup').onclick=()=>$('menuSheet').hidden=true;
-$('btnSheetCctv').onclick=()=>popupCard({judul:'AKSES CCTV',teks:'COMING SOON'});
 // PWA hanya portal: cegah prompt install per aplikasi.
 window.addEventListener('beforeinstallprompt',e=>e.preventDefault());
 loadForum(true).catch(e=>{

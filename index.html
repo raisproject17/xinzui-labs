@@ -405,9 +405,26 @@ if(document.documentElement.classList.contains('sesi-hidup')&&
 </div></div>
 </section>
 
+<section class="card" id="saluranCardLanding" hidden style="padding:0;overflow:hidden">
+<button type="button" class="card-btn" id="btnSaluranLanding" aria-expanded="false" aria-controls="saluranDetail" style="padding:20px">
+<span class="top"><span class="judul">SALURAN WhatsApp</span>
+<span class="chev" aria-hidden="true">⌄</span></span>
+</button>
+<div class="collapse" id="saluranDetail"><div class="collapse-inner">
+<div class="detail-isi"><div class="saluran-beranda" style="margin-top:0" aria-label="SALURAN WHATSAPP">
+<p>Silahkan gabung ke saluran WhatsApp resmi kami<br>
+<span class="saluran-nama">"xinzui.labs 2026"</span></p>
+<p>semua info terupdate,request apps, dll<br>
+GIVE AWAY Free Akses All Apps</p>
+<p>xinzui.labs 2026<br>
+<a href="https://whatsapp.com/channel/0029Vb9WrI1K0IBkbbNfR81X" target="_blank" rel="noopener noreferrer">https://whatsapp.com/channel/0029Vb9WrI1K0IBkbbNfR81X</a></p>
+</div></div>
+</div></div>
+</section>
+
 <section class="card" id="featureCard" hidden style="padding:0;overflow:hidden">
 <button type="button" class="card-btn" id="btnFeature" aria-expanded="false" aria-controls="featureDetail" style="padding:20px">
-<span class="top"><span class="judul">Feature &amp; Benefit</span>
+<span class="top"><span class="judul">FEATURE</span>
 <span class="chev" aria-hidden="true">⌄</span></span>
 </button>
 <div class="collapse" id="featureDetail"><div class="collapse-inner">
@@ -653,6 +670,7 @@ function ikonApp(a){
  return '<span class="logo-wrap" aria-hidden="true"><svg class="app-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+jalur+'</svg></span>';
 }
 function renderApps(){
+ if(!apps.length){$('appGrid').innerHTML='<div class="card">Memuat aplikasi…</div>';return}
  const masuk=!!(me&&me.loggedIn);
  const CREW_APPS=['planogram','report-23-24','jadwal-so','daily-performance','music-mp3','forum','inventory'];
  const daftar=me&&me.crew?apps.filter(a=>CREW_APPS.includes(a.id)):apps;
@@ -748,6 +766,7 @@ $('btnSnkBeranda').onclick=()=>{
  $('snkBerandaLabel').textContent=d.hidden?'TAMPILKAN DETAIL ⌄':'SEMBUNYIKAN DETAIL ⌃';
 };
 $('btnFeature').onclick=()=>toggleCollapse('btnFeature','featureDetail');
+$('btnSaluranLanding').onclick=()=>toggleCollapse('btnSaluranLanding','saluranDetail');
 $('btnSnkTutup').onclick=()=>{if(!snkGateAktif)$('snkModal').hidden=true};
 $('snkPahamCheck').onchange=segarkanTombolSnkGate;
 $('btnSnkBatal').onclick=()=>{if(snkSisa>0)return;tutupSnkGate()};
@@ -968,9 +987,16 @@ $('btnSwitchToko').onclick=async()=>{
 let listAppTerbuka=false;
 function setListApp(buka){
  listAppTerbuka=!!buka;
+ $('appListDetail').hidden=false;
  $('appListDetail').classList.toggle('open',
   listAppTerbuka||!!(me&&me.loggedIn));
  $('btnListApp').setAttribute('aria-expanded',String(listAppTerbuka));
+ if(listAppTerbuka&&!apps.length){
+  $('appGrid').innerHTML='<div class="card">Memuat aplikasi…</div>';
+  api('/api/portal/catalog').then(d=>{catalog=d.catalog;apps=catalog.apps||[];renderCatalog()})
+   .catch(()=>{$('appGrid').innerHTML='<div class="card">Katalog gagal dimuat. '+
+    '<button type="button" onclick="setListApp(true)">COBA LAGI</button></div>'});
+ }
 }
 $('btnListApp').onclick=()=>setListApp(!listAppTerbuka);
 function renderBeranda(pertahankanView=false){
@@ -1001,7 +1027,7 @@ function renderBeranda(pertahankanView=false){
   if(!sesiSementara)simpanSesiUi();
  }catch(e){}
  $('landing').hidden=true;
- $('snkCardLanding').hidden=true;$('listAppCard').hidden=true;
+ $('snkCardLanding').hidden=true;$('saluranCardLanding').hidden=true;$('listAppCard').hidden=true;
  $('featureCard').hidden=true;
  if(!me.userKhusus&&!me.taskForce&&me.kodeToko){
   try{localStorage.setItem('cekexp_store',me.kodeToko)}catch(e){}}
@@ -1777,8 +1803,8 @@ function sesiMati(){
   localStorage.removeItem('portal_sesi_ui')}catch(e){}
  $('landing').hidden=false;$('beranda').hidden=true;
  $('profilCard').hidden=true;$('langganan').hidden=true;
- $('appListDetail').hidden=true;$('appListDetail').classList.remove('open');
- $('snkCardLanding').hidden=false;$('featureCard').hidden=false;
+ $('appListDetail').hidden=false;$('appListDetail').classList.remove('open');
+ $('snkCardLanding').hidden=false;$('saluranCardLanding').hidden=false;$('featureCard').hidden=false;
  $('listAppCard').hidden=false;
 }
 (async()=>{
