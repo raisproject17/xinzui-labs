@@ -33,15 +33,42 @@ video{width:100%;border-radius:14px;background:#000}
 #sheet .ps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 #sheet a.kuning{background:#fff7d6!important;border:1px solid #f2d06b;color:#7a5600}
 #sheet a{min-height:52px;display:flex;align-items:center;justify-content:center;text-align:center;background:#eef4ff;color:#14213d;border-radius:14px;text-decoration:none;font-weight:800;font-size:12px;padding:6px}
-</style></head><body>
-<header class="topbar"><img src="/xinzui-labs/assets/icon-192.png" alt="Logo XINZUI.LABS"><div><div class="portal-brand">PORTAL XINZUI.LABS 2026 V1.00</div><h1>SO PDA</h1><div class="toko" id="tokoLbl">Stock Opname</div></div></header>
-<main class="wrap">
-<section class="card"><h2>Tanggal SO</h2>
-<div class="row"><input type="date" id="tanggal"><button type="button" id="btnMenu">Tampilkan</button></div>
-<div class="msg" id="statusMenu"></div>
-<div class="menu" id="menuJenis"></div></section>
 
-<section class="card" id="entryCard" hidden><h2 id="entryJudul">Entry SO</h2>
+/* Menu bar + back sistem APK SO PDA */
+.menubar{position:sticky;top:0;z-index:30;background:#1565c0;color:#fff;display:flex;align-items:center;gap:4px;padding:8px 10px;box-shadow:0 4px 16px rgba(16,55,110,.25)}
+.menubar button{background:transparent;min-height:44px;padding:0 10px;border-radius:10px;font-size:15px}
+.menubar button:active{background:rgba(255,255,255,.2)}
+.menubar .judul{flex:1;font-weight:900;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menubar .tgl{font-size:12px;font-weight:800;opacity:.9}
+#drawerBackdrop{position:fixed;inset:0;background:rgba(10,20,40,.4);z-index:9997}
+#drawer{position:fixed;top:0;left:0;bottom:0;width:min(300px,84vw);z-index:9998;background:#fff;box-shadow:8px 0 32px rgba(20,26,46,.3);padding:16px 12px;overflow:auto}
+#drawer h3{margin:4px 8px 12px;font-size:16px}
+#drawer button,#drawer a{display:flex;width:100%;min-height:52px;align-items:center;padding:0 14px;border-radius:12px;background:#eef4ff;color:#14213d;font-weight:800;font-size:15px;text-decoration:none;margin-bottom:8px;border:1px solid #cfdbee;cursor:pointer}
+#drawer button.aktif{background:linear-gradient(135deg,#1565c0,#0288d1);color:#fff}
+.screen{display:none}.screen.aktif{display:block}
+.menuapk{display:grid;grid-template-columns:1fr;gap:10px}
+.menuapk button{min-height:64px;justify-content:flex-start;padding:0 18px;font-size:16px;background:#eef4ff;color:#14213d;border:1px solid #cfdbee}
+.menuapk button small{margin-left:auto;font-weight:700;opacity:.7}
+body{padding-bottom:16px}
+</style></head><body>
+<header class="menubar"><button type="button" id="btnBack" aria-label="Kembali">&#8592; Kembali</button><div class="judul" id="judulLayar">SO PDA</div><span class="tgl" id="tglLbl"></span><button type="button" id="btnDrawer" aria-label="Menu">&#9776;</button></header>
+<header class="topbar" hidden><img src="/xinzui-labs/assets/icon-192.png" alt="Logo XINZUI.LABS"><div><div class="portal-brand">PORTAL XINZUI.LABS 2026 V1.00</div><h1>SO PDA</h1><div class="toko" id="tokoLbl">Stock Opname</div></div></header>
+<main class="wrap">
+<section class="screen aktif" data-layar="tanggal" data-judul="Tanggal Stock Opname"><div class="card"><h2>Tanggal Stock Opname</h2>
+<div class="row"><input type="date" id="tanggal"><button type="button" id="btnMenu">PILIH TIPE SO</button></div>
+<div class="msg" id="statusMenu"></div>
+<div class="menu" id="menuJenis"></div></div></section>
+
+<section class="screen" data-layar="menu" data-judul="SO - MENU"><div class="card"><h2 id="menuUtamaJudul">PILIH TIPE SO</h2><div class="menuapk">
+<button type="button" data-nav="entry">ENTRY<small>&#8250;</small></button>
+<button type="button" data-nav="check">CEK ENTRY<small>&#8250;</small></button>
+<button type="button" data-nav="checkdata">CEK DATA ENTRY<small>&#8250;</small></button>
+<button type="button" data-nav="edit">EDIT SO<small>&#8250;</small></button>
+<button type="button" data-nav="report">CETAK SELISIH<small>PREVIEW</small></button>
+<button type="button" data-nav="utility">Utilitas<small>&#8250;</small></button>
+<button type="button" data-nav="report">Laporan<small>&#8250;</small></button>
+</div></div></section>
+<section class="screen" data-layar="entry" data-judul="SO - ENTRY"><div class="card" id="entryCard"><h2 id="entryJudul">Entry SO</h2>
 <div class="row"><input id="rak" placeholder="Rak" autocomplete="off">
 <input id="q" placeholder="PLU / Barcode / Nama" autocomplete="off">
 <button type="button" id="btnCari">Cari Item</button>
@@ -49,20 +76,20 @@ video{width:100%;border-radius:14px;background:#000}
 <div id="scanBox" hidden><video id="scanVideo" playsinline muted></video>
 <button type="button" class="ghost" id="btnScanStop">Tutup Kamera</button></div>
 <div class="msg" id="msgEntry"></div><div id="entryTabel"></div>
-<button type="button" id="btnSimpanEntry">Simpan Entry</button></section>
+<button type="button" id="btnSimpanEntry">SIMPAN ENTRY</button></div></section>
 
-<section class="card"><h2>Check / Edit SO</h2>
+<section class="screen" data-layar="check" data-judul="CEK ENTRY"><div class="card"><h2 id="checkJudul">CEK ENTRY</h2>
 <div class="row"><input id="rakCheck" placeholder="Rak" autocomplete="off">
 <button type="button" id="btnCheck">Check Entry</button>
 <button type="button" class="ghost" id="btnEditRak">Edit SO</button></div>
 <div class="msg" id="msgCheck"></div><div id="checkTabel"></div>
-<button type="button" id="btnSimpanEdit" hidden>Simpan Edit</button></section>
+<button type="button" id="btnSimpanEdit" hidden>SIMPAN EDIT</button></div></section>
 
-<section class="card"><h2>Utility</h2>
+<section class="screen" data-layar="utility" data-judul="Utilitas"><div class="card"><h2>Utilitas</h2>
 <div class="row"><button type="button" id="btnJadwal">Jadwal SO</button></div>
-<div class="msg" id="msgJadwal"></div><div id="jadwalHasil"></div></section>
+<div class="msg" id="msgJadwal"></div><div id="jadwalHasil"></div></div></section>
 
-<section class="card"><h2>Report</h2>
+<section class="screen" data-layar="report" data-judul="Laporan"><div class="card"><h2>Pilih Laporan</h2>
 <div class="row"><select id="reportVarian">
 <option value="selisih">Preview Cetak Selisih</option>
 <option value="prosentase_so">Prosentase SO</option>
@@ -75,8 +102,18 @@ video{width:100%;border-radius:14px;background:#000}
 <option value="report_rak_tidak_ada_jadwal">Rak Tidak Ada Jadwal</option>
 </select><input id="reportLimit" type="number" min="0" placeholder="Limit">
 <button type="button" id="btnReport">Tampilkan</button></div>
-<div class="msg" id="msgReport"></div><div id="reportTabel"></div></section>
+<div class="msg" id="msgReport"></div><div id="reportTabel"></div></div></section>
 </main>
+<div id="drawerBackdrop" hidden></div><nav id="drawer" aria-label="Menu SO PDA" hidden><h3>SO PDA</h3>
+<button type="button" data-nav="tanggal">Tanggal Stock Opname</button>
+<button type="button" data-nav="menu">SO - MENU</button>
+<button type="button" data-nav="entry">ENTRY</button>
+<button type="button" data-nav="check">CEK ENTRY</button>
+<button type="button" data-nav="checkdata">CEK DATA ENTRY</button>
+<button type="button" data-nav="edit">EDIT SO</button>
+<button type="button" data-nav="utility">Utilitas</button>
+<button type="button" data-nav="report">Laporan</button>
+<a href="/xinzui-labs/#beranda">Kembali ke Beranda</a></nav>
 <div id="sheetBackdrop" hidden></div>
 <div id="sheet" role="dialog" aria-label="Menu aplikasi" hidden><div class="ps-grid"><a href="/xinzui-labs/app/inventory/">INVENTORY</a><a href="/xinzui-labs/app/planogram/">PLANOGRAM</a><a href="/xinzui-labs/app/jadwal-so/">JADWAL SO</a><a href="/xinzui-labs/app/daily-performance/">DAILY PERFORMANCE</a><a href="/xinzui-labs/app/stock-opname-v2/">STOCK OPNAME V2</a><a href="/xinzui-labs/app/report-23-24/">REPORT 23 &amp; 24</a><a href="/xinzui-labs/app/mutasi-per-plu/">MUTASI PER PLU</a><a href="/xinzui-labs/app/clerk/">CLERK 0 RP</a><a href="/xinzui-labs/app/penjualan-kasir-sementara/">PENJUALAN KASIR SEMENTARA</a><a href="/xinzui-labs/app/lpb-pda/">LPB PDA</a><a href="/xinzui-labs/app/report-39/">REPORT 39</a><a href="/xinzui-labs/app/music-mp3/">MUSIC MP3</a><a href="/xinzui-labs/app/so-pda/">SO PDA</a><a class="kuning" href="#" data-popup-judul="STOCK OPNAME V1" data-popup-teks="maintenance">STOCK OPNAME V1<br><small>maintenance</small></a><a class="kuning" href="#" data-popup-judul="AKSES CCTV" data-popup-teks="COMING SOON">AKSES CCTV<br><small>COMING SOON</small></a><a href="/xinzui-labs/app/forum/">FORUM DISKUSI</a><a class="kuning" href="#" data-popup-judul="COMING SOON" data-popup-teks="COMING SOON">COMING SOON<br><small>COMING SOON</small></a></div></div>
 <nav id="portalBar" aria-label="Navigasi aplikasi">
@@ -116,7 +153,7 @@ async function muatMenu(){pesan('statusMenu','Memuat...');
    return '<button type="button" data-jenis="'+k+'" class="'+(k===jenisAktif?'aktif':'')+'">'+esc(JENIS[k])+(sub?'<small>'+esc(sub)+'</small>':'')+'</button>'}).join('');
   document.querySelectorAll('[data-jenis]').forEach(b=>b.onclick=()=>pilihJenis(b.dataset.jenis));
  }catch(e){pesan('statusMenu',e.message,'err')}}
-async function pilihJenis(k){jenisAktif=k;$('entryCard').hidden=false;
+async function pilihJenis(k){jenisAktif=k;
  $('entryJudul').textContent='Entry '+JENIS[k];
  document.querySelectorAll('[data-jenis]').forEach(b=>b.classList.toggle('aktif',b.dataset.jenis===k));
  if(jadwalData){const rak=k==='PARTIAL'?jadwalData.partial:k==='CUSTOMIZE'?jadwalData.customize:[];
@@ -124,7 +161,7 @@ async function pilihJenis(k){jenisAktif=k;$('entryCard').hidden=false;
  try{const d=await api('/app/so-pda/api/cek-jenis?tanggal='+$('tanggal').value+'&jenis='+k);
   pesan('msgEntry',d.lanjut?JENIS[k]+' siap':(d.pesan||'Belum bisa entry'),d.lanjut?'ok':'err');
  }catch(e){pesan('msgEntry',e.message,'err')}
- $('entryCard').scrollIntoView({behavior:'smooth',block:'start'})}
+ navKe('menu')}
 async function cariItem(){if(!jenisAktif){pesan('msgEntry','Pilih jenis SO dulu','err');return}
  pesan('msgEntry','Memuat item...');
  try{const d=await api('/app/so-pda/api/item?tanggal='+$('tanggal').value+'&jenis='+jenisAktif+
@@ -218,6 +255,45 @@ window.addEventListener('beforeinstallprompt',e=>e.preventDefault());
 const sheet=$('sheet'),backdrop=$('sheetBackdrop');
 $('menuBtn').onclick=()=>{const buka=sheet.hidden;sheet.hidden=!buka;backdrop.hidden=!buka};
 backdrop.onclick=()=>{sheet.hidden=true;backdrop.hidden=true};
+
+// Sistem menu bar + back persis alur APK: Tanggal -> SO-MENU -> Entry/Check/Edit/Utility/Report
+const JUDUL={tanggal:'Tanggal Stock Opname',menu:'SO - MENU',entry:'SO - ENTRY',check:'CEK ENTRY',checkdata:'CEK DATA ENTRY',edit:'EDIT SO',utility:'Utilitas',report:'Laporan'};
+let tumpukan=['tanggal'];
+function tampilLayar(nama){
+ const target=(nama==='checkdata'||nama==='edit')?'check':nama;
+ document.querySelectorAll('.screen').forEach(el=>el.classList.toggle('aktif',el.dataset.layar===target));
+ $('judulLayar').textContent=JUDUL[nama]||'SO PDA';
+ if(nama==='check')$('checkJudul').textContent='CEK ENTRY';
+ if(nama==='checkdata')$('checkJudul').textContent='CEK DATA ENTRY';
+ if(nama==='edit')$('checkJudul').textContent='EDIT SO';
+ $('btnBack').style.visibility=tumpukan.length>1?'visible':'hidden';
+ document.querySelectorAll('#drawer [data-nav]').forEach(b=>b.classList.toggle('aktif',b.dataset.nav===nama));
+ window.scrollTo(0,0);
+}
+function navKe(nama){
+ if(tumpukan[tumpukan.length-1]!==nama){tumpukan.push(nama);history.pushState({layar:nama},'',location.pathname+'#'+nama)}
+ tampilLayar(nama);tutupDrawer();
+}
+function navBack(){
+ if(tumpukan.length>1){tumpukan.pop();tampilLayar(tumpukan[tumpukan.length-1]);
+  history.replaceState({layar:tumpukan[tumpukan.length-1]},'',location.pathname+'#'+tumpukan[tumpukan.length-1]);}
+ else location.href='/xinzui-labs/#beranda';
+}
+$('btnBack').onclick=navBack;
+window.addEventListener('popstate',e=>{
+ const nama=(e.state&&e.state.layar)||'tanggal';
+ const i=tumpukan.lastIndexOf(nama);
+ if(i>=0)tumpukan=tumpukan.slice(0,i+1);else tumpukan.push(nama);
+ tampilLayar(nama);
+});
+function tutupDrawer(){$('drawer').hidden=true;$('drawerBackdrop').hidden=true}
+$('btnDrawer').onclick=()=>{const b=$('drawer').hidden;$('drawer').hidden=!b;$('drawerBackdrop').hidden=!b};
+$('drawerBackdrop').onclick=tutupDrawer;
+document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>navKe(b.dataset.nav));
+$('tanggal').addEventListener('change',()=>{$('tglLbl').textContent=$('tanggal').value});
+history.replaceState({layar:'tanggal'},'',location.pathname+'#tanggal');
+tampilLayar('tanggal');
+$('tglLbl').textContent=$('tanggal').value;
 muatMenu();
 </script>
 <script src="/xinzui-labs/assets/process.js?v=84"></script></body></html>
