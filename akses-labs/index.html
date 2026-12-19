@@ -715,7 +715,17 @@ function renderDeviceRequests(){
   if(d)loadOverview();});
 }
 async function api(p,o={}){let r;try{r=await fetch(p,{headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(20000),...o})}catch(e){throw new Error(e&&e.name==='TimeoutError'?'Server lambat, coba lagi':'Koneksi gagal, coba lagi')}const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.pesan||'Gagal');return d}
-let ordersCache=[],ordersFilter='semua';
+let ordersCache=[],ordersFilter='semua',ordersJalan=false;
+window.loadOrdersAdmin=async function(){
+ if(ordersJalan)return;ordersJalan=true;
+ if(!ordersCache.length)$('orders').innerHTML='<div class="muted">Memuat…</div>';
+ try{const d=await api('/api/portal/admin/orders');
+  ordersCache=d.orders||[];renderOrders();}
+ catch(e){$('orders').innerHTML='<div class="muted">'+esc(e.message)+
+  '</div><div class="actions"><button class="ghost" id="btnOrdersRetry">COBA LAGI</button></div>';
+  const b=$('btnOrdersRetry');if(b)b.onclick=()=>loadOrdersAdmin();}
+ finally{ordersJalan=false}
+};
 async function load(){
  // UI admin dibuka dari whoami, BUKAN menunggu orders: orders lambat/
  // gagal dulu membuat sidebar + LOGOUT tetap hidden dan tab tidak bisa
@@ -728,10 +738,8 @@ async function load(){
  $('btnRefresh').hidden=false;$('btnLogout').hidden=false;
  if(window.showAdminView)showAdminView(window._adminViewAktif||'overviewCard');
  loadOverview();loadLegacy();loadForum();loadVmBackup();if(window.loadChatThreads)loadChatThreads();
+ loadOrdersAdmin();
  let d={orders:ordersCache};
- try{d=await api('/api/portal/admin/orders');ordersCache=d.orders||[]}
- catch(e){if(window.toastAdmin)toastAdmin(e.message,true)}
- renderOrders();
  if(false)$('orders').innerHTML=d.orders.length?d.orders.map(o=>{
   const jenis=(o.app==='all'?'ALL ACCESS':o.app==='clerk'?'CLERK 0 RP':'OH / STOCK OPNAME')+' · '+esc(o.paket_nama||'');
   const pill=o.status==='disetujui'?'<span class="pill on">DISETUJUI</span>':
@@ -1623,6 +1631,11 @@ if(document.body.classList.contains('authed')||($('loginCard')&&$('loginCard').h
     });
     tutupDrawer();
     if (id === 'logAppCard' && window.loadLogApp) loadLogApp();
+    if (id === 'ordersCard' && window.loadOrdersAdmin &&
+        !ordersCache.length) loadOrdersAdmin();
+    if ((id === 'usageCard' || id === 'waCard') &&
+        typeof legacy !== 'undefined' && !legacy &&
+        typeof loadLegacy === 'function') loadLegacy();
     if (id === 'directClerkCard' && window.loadDirectLog &&
         !$('directLogTab').hidden) loadDirectLog(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1828,7 +1841,7 @@ if(document.body.classList.contains('authed')||($('loginCard')&&$('loginCard').h
         r.deviceRequestPending ? 'hot' : '']
     ];
     $('statGrid').innerHTML = stats.map(function (s) {
-      var katStat=s[2]==='ordersCard'?'order':(s[2]==='chatCard'||s[2]==='forumCard'||s[2]==='waCard')?'komunikasi':/Pendapatan/.test(s[1])?'pendapatan':'user';
+      var katStat=/Pendapatan/.test(s[1])?'pendapatan':s[2]==='ordersCard'?'order':(s[2]==='chatCard'||s[2]==='forumCard'||s[2]==='waCard')?'komunikasi':'user';
       return '<button class="stat ' + s[3] + '" data-kat="'+katStat+'" data-go="' + s[2] + '">' +
         '<div class="n">' + esc(s[0]) + '</div><div class="t">' + esc(s[1]) + '</div></button>';
     }).join('');
@@ -2130,8 +2143,18 @@ if(document.body.classList.contains('authed')||($('loginCard')&&$('loginCard').h
 (function(){
 var logAppAktif='';
 window.loadLogApp=async function(app){
+ if(!app&&logAppAktif)app=logAppAktif;
+ if(!$('logAppCards').children.length)
+  $('logAppList').innerHTML='<div class="muted">Memuat…</div>';
  try{
   var d=await api('/api/portal/admin/log-app'+(app?'?app='+encodeURIComponent(app):''));
+  if(!app&&(d.apps||[]).length){
+   var terbanyak=(d.apps||[]).slice().sort(function(a,b){
+    return (Number(b.jumlah)||0)-(Number(a.jumlah)||0)})[0];
+   if(terbanyak&&Number(terbanyak.jumlah)>0){
+    logAppAktif=terbanyak.id;return loadLogApp(logAppAktif);
+   }
+  }
   $('logAppCards').innerHTML=(d.apps||[]).map(function(a){
    return '<button type="button" class="logapp-card'+(a.id===logAppAktif?' aktif':'')+'" data-logapp="'+esc(a.id)+'"><div class="n">'+esc(a.jumlah)+'</div><div class="t">'+esc(a.nama)+'</div></button>'}).join('');
   document.querySelectorAll('[data-logapp]').forEach(function(b){
@@ -2143,7 +2166,9 @@ window.loadLogApp=async function(app){
      '<div class="dlist"><div class="drow"><span>NIK</span><b>'+esc(r.nik)+'</b></div><div class="drow"><span>Nama</span><b>'+esc(r.nama||'-')+'</b></div><div class="drow"><span>Toko</span><b>'+esc([r.kode_toko,r.nama_toko].filter(Boolean).join(' | ')||'-')+'</b></div><div class="drow"><span>Branch</span><b>'+esc([r.kode_branch,r.nama_branch].filter(Boolean).join(' ')||'-')+'</b></div><div class="drow"><span>Waktu</span><b>'+esc(waktuWib(r.dibuat))+'</b></div><div class="drow"><span>Status</span><b>'+esc(r.status||'dibuka')+(Number(r.test)?' · TEST LOGIN':'')+'</b></div></div>');
    }).join(''):'<div class="muted">Belum ada data.</div>';
   }
- }catch(e){$('logAppList').innerHTML='<div class="muted">'+esc(e.message)+'</div>'}
+ }catch(e){$('logAppList').innerHTML='<div class="muted">'+esc(e.message)+
+  '</div><div class="actions"><button class="ghost" id="btnLogAppRetry">COBA LAGI</button></div>';
+  var rb=$('btnLogAppRetry');if(rb)rb.onclick=function(){loadLogApp(app)}}
 };
 $('btnTestLogin').onclick=async function(){
  var m=$('testMsg');m.className='msg';
