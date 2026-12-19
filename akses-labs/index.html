@@ -741,14 +741,25 @@ function renderDeviceRequests(){
   if(!d&&overview){overview.deviceRequests=lamaReq;renderDeviceRequests()}});
 }
 async function api(p,o={}){const ms=o.timeoutMs||12000;delete o.timeoutMs;let r;try{r=await fetch(p,{cache:'no-store',headers:{'Content-Type':'application/json','Cache-Control':'no-cache'},signal:AbortSignal.timeout(ms),...o})}catch(e){throw new Error(e&&(e.name==='TimeoutError'||e.name==='AbortError')?'Server lambat, coba lagi':'Koneksi gagal, coba lagi')}const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.pesan||'Gagal');return d}
-let ordersCache=[],ordersFilter='semua',ordersJalan=false;
+let ordersCache=[],ordersFilter='semua',ordersJalan=false,ordersStaleCoba=0;
 window.loadOrdersAdmin=async function(fresh){
  if(ordersJalan&&!fresh)return ordersJalan;
  if(ordersJalan)return ordersJalan.then(()=>loadOrdersAdmin(true));
  ordersJalan=(async()=>{
+ // Cache sesi: Transaksi tampil instan (badge/chip tetap dari
+ // data terakhir) sambil sync background, seperti stat dashboard.
+ try{const c=sessionStorage.getItem('xz_orders_admin');
+  if(c&&!ordersCache.length){ordersCache=JSON.parse(c)||[];
+   if(ordersCache.length)renderOrders()}}catch(e){}
  if(!ordersCache.length)$('orders').innerHTML='<div class="muted">Memuat…</div>';
- try{const d=await api('/api/portal/admin/orders'+(fresh?'?fresh='+Date.now():''));
-  ordersCache=d.orders||[];renderOrders();return d}
+ try{const d=await api('/api/portal/admin/orders'+(fresh?'?fresh=1&_='+Date.now():''));
+  ordersCache=d.orders||[];renderOrders();
+  try{sessionStorage.setItem('xz_orders_admin',JSON.stringify(ordersCache))}catch(e){}
+  // Server sajikan stale + hitung ulang background: fetch ulang
+  // diam-diam sampai segar (maks 4x), UI tidak menunggu.
+  if(d.stale&&ordersStaleCoba<4){ordersStaleCoba++;
+   setTimeout(()=>loadOrdersAdmin(),1800)}else ordersStaleCoba=0;
+  return d}
  catch(e){if(!ordersCache.length)$('orders').innerHTML='<div class="muted">'+esc(e.message)+
   '</div><div class="actions"><button class="ghost" id="btnOrdersRetry">COBA LAGI</button></div>';
   const b=$('btnOrdersRetry');if(b)b.onclick=()=>loadOrdersAdmin(true);throw e}
@@ -770,6 +781,7 @@ async function load(){
  $('btnRefresh').hidden=false;$('btnLogout').hidden=false;
  if(window.showAdminView)showAdminView(window._adminViewAktif||'overviewCard');
  loadStatRingkas();loadOverview();
+ setTimeout(function(){if(window.loadOrdersAdmin)loadOrdersAdmin().catch(function(){})},900);
  let d={orders:ordersCache};
  if(false)$('orders').innerHTML=d.orders.length?d.orders.map(o=>{
   const jenis=(o.app==='all'?'ALL ACCESS':o.app==='clerk'?'CLERK 0 RP':'OH / STOCK OPNAME')+' · '+esc(o.paket_nama||'');
@@ -1734,8 +1746,8 @@ if(document.body.classList.contains('authed')&&!$('chatCard').hidden)
     });
     tutupDrawer();
     if (id === 'logAppCard' && window.loadLogApp) loadLogApp();
-    if (id === 'ordersCard' && window.loadOrdersAdmin &&
-        !ordersCache.length) loadOrdersAdmin();
+    if (id === 'ordersCard' && window.loadOrdersAdmin)
+      loadOrdersAdmin();
     if (['usageCard','waCard','auditCard','qrCard'].includes(id) &&
         typeof legacy !== 'undefined' && !legacy &&
         typeof loadLegacy === 'function') loadLegacy();
@@ -1839,7 +1851,7 @@ if(document.body.classList.contains('authed')&&!$('chatCard').hidden)
     try {
       ['clerk_token', 'clerk_user', 'cekexp_user', 'cekexp_store', 'cekexp_dc',
        'cekexp_company', 'portal_exp', 'portal_last_activity', 'portal_logged_in',
-       'portal_identitas', 'portal_sesi_ui', 'portal_admin_portal',
+       'portal_identitas', 'portal_sesi_ui', 'portal_admin_portal', 'xz_orders_admin',
        'portal_test_admin']
         .forEach(function (k) { localStorage.removeItem(k); });
       sessionStorage.removeItem('xinzui_so_sync');
