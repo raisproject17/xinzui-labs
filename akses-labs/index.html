@@ -1280,11 +1280,11 @@ async function loadForum(){try{const d=await api('/api/portal/admin/forum');
  window._forumRows=(d.forum||[]).filter(f=>!Number(f.dihapus)).slice(-80);
  panel.innerHTML=pinned+(window._forumRows.length?window._forumRows.map((f,i)=>{
   const dariAdmin=f.pengirim==='admin';
-  const labelBalas=f.balas_pengirim==='admin'?'Admin':(f.balas_nik&&f.balas_nik===f.nik?'Member':'Member');
+  const labelBalas=f.balas_pengirim==='admin'?'Admin':'Member';
   return '<div class="fbubble bubble'+(dariAdmin?' saya-admin':'')+(Number(f.dihapus)?' dihapus':'')+'" data-ctx-forum="'+i+'">'+
   '<button type="button" class="bubble-menu-btn" data-ctx-forum-btn="'+i+'" aria-label="Menu pesan">⋯</button>'+
-  '<span class="flabel">'+esc(dariAdmin?'Admin':(f.nama||'Member'))+'</span>'+
-  (dariAdmin?'':'<span class="fident">'+esc(identitas(f))+'</span>')+
+  '<span class="flabel">'+esc(dariAdmin?(f.nama||'Admin'):(f.nama||'Member'))+'</span>'+
+  '<span class="fident">'+esc(dariAdmin?((f.jabatan||'ADMIN')+' · '+f.nik):identitas(f))+'</span>'+
   (f.balas_id?'<div class="quote"><b>'+esc(labelBalas)+'</b><span>'+linkify(f.balas_pesan||'')+'</span></div>':'')+
   (f.pesan?linkify(f.pesan):'')+
   (f.nama_file&&!Number(f.ada_file)?'\n📎 '+esc(f.nama_file):'')+
@@ -2408,10 +2408,26 @@ $('btnTestLogin').onclick=async function(){
 $('testNik').addEventListener('keydown',function(e){if(e.key==='Enter')$('btnTestLogin').click()});
 
 // Menu PORTAL: admin masuk portal app ALL ACCESS semua apps.
+// Prefetch saat intent (hover/fokus/sentuh): klik tinggal navigasi,
+// transisi tidak menunggu POST beberapa detik.
+var portalAdminPromise=null,portalAdminPada=0;
+function siapkanPortalAdmin(){
+ if(portalAdminPromise&&Date.now()-portalAdminPada<5*60*1000)
+  return portalAdminPromise;
+ portalAdminPada=Date.now();
+ portalAdminPromise=api('/api/portal/admin/portal',{method:'POST',body:'{}'})
+  .catch(function(e){portalAdminPromise=null;throw e});
+ return portalAdminPromise;
+}
+['pointerenter','focus','touchstart'].forEach(function(ev){
+ $('btnPortalAdmin').addEventListener(ev,function(){
+  siapkanPortalAdmin().catch(function(){})},{passive:true})});
 $('btnPortalAdmin').onclick=async function(){
- $('btnPortalAdmin').disabled=true;
+ var btn=$('btnPortalAdmin');btn.disabled=true;
+ var lbl=btn.querySelector('.lbl');var teksLama=lbl?lbl.textContent:'';
+ if(lbl)lbl.textContent='MEMBUKA PORTAL…';
  try{
-  var d=await api('/api/portal/admin/portal',{method:'POST',body:'{}'});
+  var d=await siapkanPortalAdmin();
   try{
    if(d.clerk&&d.clerk.token){
     localStorage.setItem('clerk_token',d.clerk.token);
@@ -2429,7 +2445,8 @@ $('btnPortalAdmin').onclick=async function(){
    localStorage.removeItem('portal_test_admin');
   }catch(e){}
   location.href='/xinzui-labs/#beranda';
- }catch(e){alert(e.message);$('btnPortalAdmin').disabled=false}
+ }catch(e){alert(e.message);btn.disabled=false;
+  if(lbl)lbl.textContent=teksLama}
 };
 
 // DIRECT CLERK (SEMUA TOKO): admin proses clerk semua toko.

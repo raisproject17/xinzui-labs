@@ -1568,6 +1568,10 @@ function mulaiPollForum(){
  pollForum();
  forumPollTimer=setInterval(pollForum,NOTIF_POLL_MS);
 }
+// Balik dari forum admin/modul: badge sync langsung, tidak nunggu 10 dtk.
+window.addEventListener('focus',()=>{if(me&&me.loggedIn)pollForum()});
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden&&me&&me.loggedIn)pollForum()});
 // Auto refresh non-notif (bukan full page reload): catalog landing
 // 60 detik, data sesi/langganan/order/trial 30 detik. Notif/badge
 // chat+forum tetap poll 10 detik di atas. Render hanya bila sidik

@@ -627,6 +627,10 @@
   if (document.getElementById('forumBadgeBar')) {
     pollBadgeForum();
     setInterval(pollBadgeForum, 10000);
+    window.addEventListener('focus', pollBadgeForum);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) pollBadgeForum();
+    });
   }
 
   // SW baru aktif: reload sekali agar HTML/handler lama tidak nempel.
