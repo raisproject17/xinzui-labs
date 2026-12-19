@@ -3159,7 +3159,7 @@ function renderDetail(){
   ['Status','<span class="status '+(me.aktif?'on':'off')+'">'+me.statusAktif+'</span>']];
  $('detailList').innerHTML=rows.map(r=>'<dt>'+esc(r[0])+'</dt><dd>'+(r[0]==='Status'?r[1]:esc(r[1]||'-'))+'</dd>').join('');
  $('detailCard').hidden=false;
- $('btnShowLogin').hidden=!(me.loginBoleh||me.clerkBoleh||me.crew);
+ $('btnShowLogin').hidden=!(me.loginBoleh||me.clerkBoleh||me.crew||me.admin2);
  if(me.kodeToko)$('payToko').value=me.kodeToko;
 }
 
@@ -3223,7 +3223,7 @@ $('btnSwitchToko').onclick=async()=>{
    body:JSON.stringify({kodeToko:kode})});
   let clerkPesan='';
   if(me.userKhusus){
-   const token=<redacted>('clerk_token')||'';
+   const token=localStorage.getItem('clerk_token')||'';
    if(token){
     try{
      const r=await fetch('/app/clerk/api/switch-toko',{method:'POST',
@@ -3356,17 +3356,27 @@ function tampilLangganan(){if(me&&me.crew)return;renderPaket();$('langganan').hi
  if(me&&me.kodeToko)$('payToko').value=me.kodeToko;
  $('langganan').scrollIntoView({behavior:'smooth'})}
 $('btnCheck').onclick=async()=>{
- const msg=$('checkMsg');msg.className='msg';
+ const msg=$('checkMsg');msg.textContent='';msg.className='msg';
+ const nik=$('nik').value.replace(/\D/g,'');
  const kodeManual=$('checkKodeToko').value.trim().toUpperCase();
- try{me=await api('/api/portal/check',{method:'POST',
-   body:JSON.stringify({nik:$('nik').value,
-    kodeToko:kodeManual})});
+ try{
+  if(!/^\d{8}$/.test(nik))throw new Error('NIK tidak valid, isi 8 digit NIK');
+  me=await api('/api/portal/check',{method:'POST',
+   body:JSON.stringify({nik,kodeToko:kodeManual})});
   if(me.kodeToko){$('checkKodeToko').value=me.kodeToko;
    try{localStorage.setItem('cekexp_store',me.kodeToko)}catch(e){}}
-  if(me.catalog){catalog=me.catalog;apps=catalog.apps||apps}renderCatalog();renderDetail();
+  // Detail + tombol LOGIN tampil dulu: render catalog yang gagal
+  // tidak boleh membuat CHECK DATA diam tanpa hasil/error.
+  renderDetail();
+  try{
+   if(me.catalog){catalog=me.catalog;apps=catalog.apps||apps}
+   renderCatalog();
+  }catch(e){msg.textContent='Data NIK terbaca, katalog gagal dimuat: '+e.message;
+   msg.className='msg err'}
   mulaiPollChat();
  }catch(e){me=null;$('detailCard').hidden=true;
-  msg.textContent=e.message;msg.className='msg err';
+  msg.textContent=(e&&e.message)||'CHECK DATA gagal, coba lagi';
+  msg.className='msg err';
   if(e.data&&e.data.crew){msg.textContent='';
    popupCard({judul:'NIK tidak dapat mengakses menu ini',teks:''})}
   else if(e.data&&e.data.perluKodeToko)$('checkKodeToko').focus()}
