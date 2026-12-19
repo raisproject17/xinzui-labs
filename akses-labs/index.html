@@ -1256,6 +1256,8 @@ best regard
 xinzui.labs - Sumatera`;
 let forumPinnedTutup = false;
 async function loadForum(){try{const d=await api('/api/portal/admin/forum');
+ api('/api/portal/admin/forum-action',{method:'POST',body:JSON.stringify({aksi:'baca'})})
+  .then(()=>{const b=$('badgeForum');if(b)b.textContent=''}).catch(()=>{});
  const identitas=r=>[r.nik,r.jabatan,r.kode_toko,r.nama_toko,
   'Branch '+([r.kode_branch,r.nama_branch].filter(Boolean).join(' ')||'-')]
   .filter(Boolean).join(' · ');
@@ -1319,7 +1321,7 @@ async function loadForum(){try{const d=await api('/api/portal/admin/forum');
   }catch(e){alert(e.message)}});
 }catch(e){}}
 async function pollBadgeForumAdmin(){
- try{const d=await api('/api/portal/forum/unread');
+ try{const d=await api('/api/portal/admin/forum?ringkas=1');
   const b=$('badgeForum');if(b)b.textContent=d.unread?String(d.unread>99?'99+':d.unread):'';
  }catch(e){}
 }
@@ -1332,7 +1334,7 @@ pollBadgeForumAdmin();setInterval(pollBadgeForumAdmin,10000);
   if(document.body.classList.contains('authed')&&window.showAdminView){
    clearInterval(t);showAdminView(h);
    if(h==='forumCard'){loadForum();
-    api('/api/portal/forum/read',{method:'POST',body:'{}'})
+    api('/api/portal/admin/forum-action',{method:'POST',body:JSON.stringify({aksi:'baca'})})
      .then(()=>pollBadgeForumAdmin()).catch(()=>{});}
    if(h==='chatCard'&&window.loadChatThreads)loadChatThreads();}
   else if(n>40)clearInterval(t);},250);})();
