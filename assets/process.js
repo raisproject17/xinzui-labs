@@ -556,6 +556,24 @@
   }, 5000);
   mulaiGuardGps();
 
+  // Badge unread Forum di bottom bar modul (shortcut sebelah Live Chat).
+  function pollBadgeForum() {
+    var b = document.getElementById('forumBadgeBar');
+    if (!b || document.hidden) return;
+    fetch('/api/portal/forum/unread', { credentials: 'include' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d) return;
+        var n = Math.max(0, Number(d.unread) || 0);
+        b.textContent = n > 99 ? '99+' : String(n);
+        b.hidden = n === 0;
+      }).catch(function () {});
+  }
+  if (document.getElementById('forumBadgeBar')) {
+    pollBadgeForum();
+    setInterval(pollBadgeForum, 10000);
+  }
+
   window.XinzuiProses = {
     mulai: function (label) { tampilOverlay(label || 'Memproses...'); },
     selesai: function () {
