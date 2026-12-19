@@ -19,6 +19,11 @@
       var u = new URL(v, location.href);
       var p = u.pathname;
       if (p.indexOf(BASE + '/') === 0) p = p.slice(BASE.length);
+      // Sudah hasil rewrite proxy: jangan rewrite lagi. Dulu img bukti
+      // /api/.../file -> /api/proxy/?__path=... lalu MutationObserver
+      // rewrite /api/proxy/ berulang tanpa henti + img reload terus
+      // = menu Transaksi hang/tab crash.
+      if (p.indexOf('/api/proxy/') === 0) return null;
       if ((u.origin === location.origin ||
            u.origin === 'https://portal.weare.web.id' ||
            u.origin === 'https://api.weare.web.id') && pathApi(p)) {

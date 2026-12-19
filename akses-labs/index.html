@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="id"><head>
-<script src="/xinzui-labs/assets/pages-api.js?v=75"></script>
+<script src="/xinzui-labs/assets/pages-api.js?v=76"></script>
 <meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>XINZUI.LABS ADMIN</title><link rel="icon" type="image/png" href="/xinzui-labs/assets/favicon.png">
@@ -586,10 +586,11 @@ function hitungChip(wadah){
   if(j.textContent!=String(n))j.textContent=n;
  });
 }
+let ordersTampil=30;
 function renderOrders(){
  const f=ordersFilter;
  const rows=ordersCache.filter(o=>f==='semua'||katOrder(o).split(' ').includes(f));
- $('orders').innerHTML=rows.length?rows.slice(0,60).map(o=>{
+ $('orders').innerHTML=rows.length?rows.slice(0,ordersTampil).map(o=>{
   const jenis=(o.app==='all'?'ALL ACCESS':o.app==='clerk'?'CLERK 0 RP':'OH / STOCK OPNAME')+' · '+esc(o.paket_nama||'');
   const pill=o.status==='disetujui'?'<span class="pill on">DISETUJUI</span>':
    o.status==='ditolak'?'<span class="pill off">DITOLAK</span>':'<span class="pill warn">MENUNGGU</span>';
@@ -604,7 +605,7 @@ function renderOrders(){
    '<div class="drow"><span>Scope Toko</span><b>'+esc(o.toko_scope||'1 toko asal')+'</b></div>'+
    '<div class="drow"><span>Diproses</span><b>'+esc(o.diproses?waktuWib(o.diproses):'-')+'</b></div>'+
    '<div class="drow"><span>ID Order</span><b>'+esc(o.id)+'</b></div></div>'+
-   (o.bukti?'<img src="'+esc(o.bukti)+'" alt="Bukti bayar">':
+   (o.bukti?'<div class="actions"><button class="ghost" data-bukti-url="'+esc(o.bukti)+'">LIHAT BUKTI</button></div><div data-bukti-url-box></div>':
     (o.ada_bukti&&String(o.id).startsWith('LAMA-')?'<div class="actions"><button class="ghost" data-bukti-lama="'+esc(o.id)+'">LIHAT BUKTI</button></div><div data-bukti-box="'+esc(o.id)+'"></div>':''))+
    (o.status==='menunggu'?'<div class="actions"><button data-ok="'+esc(o.id)+'">SETUJUI</button><button class="red" data-no="'+esc(o.id)+'">TOLAK</button></div>':'');
   return itemHtml(judul,ringkas,detail,katOrder(o))}).join('')
@@ -616,6 +617,18 @@ function renderOrders(){
   const d=await api('/api/portal/admin/legacy-image?source='+(oh?'oh-order':'clerk-order')+'&id='+encodeURIComponent(id.slice(oh?8:11)));
   document.querySelector('[data-bukti-box="'+id+'"]').innerHTML='<img src="'+esc(d.gambar)+'" alt="Bukti bayar">';
  }catch(e){alert(e.message)}});
+ // Bukti gambar lazy: img hanya dibuat saat tombol diklik, bukan
+ // 60 img di detail hidden yang load/decode semua saat menu dibuka.
+ document.querySelectorAll('[data-bukti-url]').forEach(b=>b.onclick=()=>{
+  const box=b.closest('.item-detail').querySelector('[data-bukti-url-box]');
+  if(box&&!box.innerHTML)box.innerHTML='<img loading="lazy" src="'+esc(b.dataset.buktiUrl)+'" alt="Bukti bayar">';
+  b.hidden=true;});
+ if(rows.length>ordersTampil){
+  const lagi=document.createElement('div');lagi.className='actions';
+  lagi.innerHTML='<button class="ghost" id="btnOrdersLagi">TAMPILKAN LAGI ('+
+   ordersTampil+'/'+rows.length+')</button>';
+  $('orders').appendChild(lagi);
+  lagi.querySelector('button').onclick=()=>{ordersTampil+=30;renderOrders()};}
 }
 function terapkanBlokUser(v){
  document.querySelectorAll('#userCard [data-blok]').forEach(x=>{
@@ -631,7 +644,7 @@ function pasangChip(){
   bar.querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>{
    bar.querySelectorAll('[data-chip]').forEach(x=>x.classList.toggle('aktif',x===b));
    const v=b.dataset.chip;chipAktif[wadah]=v;
-   if(wadah==='orders'){ordersFilter=v;renderOrders();return}
+   if(wadah==='orders'){ordersFilter=v;ordersTampil=30;renderOrders();return}
    if(wadah==='logs'){
      $('logHasil').value=(v==='sukses'||v==='gagal')?v:'';
      $('logMode').value=['free','trial','langganan'].includes(v)?v:'';
@@ -736,7 +749,10 @@ async function load(){
  // UI admin dibuka dari whoami, BUKAN menunggu orders: orders lambat/
  // gagal dulu membuat sidebar + LOGOUT tetap hidden dan tab tidak bisa
  // diakses walau sesi admin (termasuk admin kedua) sah.
- const w=await api('/api/portal/admin/whoami');
+ let w=null,whoErr=null;
+ for(let i=0;i<3&&!w;i++){try{w=await api('/api/portal/admin/whoami')}
+  catch(e){whoErr=e;if(i<2)await new Promise(r=>setTimeout(r,600))}}
+ if(!w)throw whoErr||new Error('Khusus admin');
  if(w.adminLabel){$('adminLabel').textContent=w.adminLabel;
   if($('directAdminInfo'))$('directAdminInfo').textContent='ADMIN | '+w.adminLabel;}
  if(w.adminNik)$('adminSub').textContent=w.adminNik+' · CRM · HRM';
@@ -1252,7 +1268,7 @@ async function loadForum(){try{const d=await api('/api/portal/admin/forum');
 setInterval(()=>{const c=$('forumCard');
  if(c&&!c.hidden&&document.body.classList.contains('authed'))loadForum()},10000);
 load().catch(()=>{var sh=$('adminShell');if(sh)sh.hidden=true;if(!document.body.classList.contains('authed'))$('loginCard').hidden=false;});
-</script><script src="/xinzui-labs/assets/process.js?v=75"></script><script>
+</script><script src="/xinzui-labs/assets/process.js?v=76"></script><script>
 async function loadSupabase(){try{const d=await api('/api/portal/admin/supabase-status');
  const s=d.supabase||{};const total=Object.values(s.tabel||{}).reduce((a,b)=>a+(Number(b)||0),0);
  $('supabaseStatus').textContent=s.aktif?'Primary aktif · '+total+' baris':'Belum aktif';
@@ -1886,11 +1902,16 @@ if(document.body.classList.contains('authed')&&!$('chatCard').hidden)
     if (!overview) return;
     var r = overview.ringkas || {};
     var users = gabungUser();
-    var acos = users.filter(function (u) { return /ACOS/i.test(u.jabatan); }).length;
-    var cos = users.filter(function (u) { return /(^|\s)COS/i.test(u.jabatan) && !/ACOS/i.test(u.jabatan); }).length;
-    var free = users.filter(function (u) { return u.status === 'free'; }).length;
+    // Satu sumber stat server (stat-ringkas = overview), jangan
+    // hitung ulang dari gabungUser (angka berubah antar muat).
+    var acos = r.acos != null ? r.acos
+      : users.filter(function (u) { return /ACOS/i.test(u.jabatan); }).length;
+    var cos = r.cos != null ? r.cos
+      : users.filter(function (u) { return /(^|\s)COS/i.test(u.jabatan) && !/ACOS/i.test(u.jabatan); }).length;
+    var free = r.free != null ? r.free
+      : users.filter(function (u) { return u.status === 'free'; }).length;
     var stats = [
-      [users.length, 'User Terdata', 'userCard', ''],
+      [r.userTerdata != null ? r.userTerdata : users.length, 'User Terdata', 'userCard', ''],
       [acos, 'ACOS', 'hrmCard', ''], [cos, 'COS', 'hrmCard', ''],
       [free, 'Free', 'userCard', ''],
       [r.allAccessAktif || 0, 'ALL ACCESS Aktif', 'userCard', 'good'],
