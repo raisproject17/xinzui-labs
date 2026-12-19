@@ -577,6 +577,9 @@ function hitungChip(wadah){
  bar.querySelectorAll('[data-chip]').forEach(b=>{
   const v=b.dataset.chip;let n=null;
   if(wadah==='users'&&window._hitungUser)n=window._hitungUser(v);
+  else if(wadah==='orders'&&typeof ordersCache!=='undefined')
+   n=(v==='semua'||v==='')?ordersCache.length:
+    ordersCache.filter(o=>katOrder(o).split(' ').includes(v)).length;
   else if(items.length)n=(v==='semua'||v==='')?items.length:
    items.filter(x=>(x.dataset.kat||'').split(/\s+/).includes(v)).length;
   else if(wadah==='hrm')n=null;
@@ -629,6 +632,7 @@ function renderOrders(){
    ordersTampil+'/'+rows.length+')</button>';
   $('orders').appendChild(lagi);
   lagi.querySelector('button').onclick=()=>{ordersTampil+=30;renderOrders()};}
+ hitungChip('orders');
 }
 function terapkanBlokUser(v){
  document.querySelectorAll('#userCard [data-blok]').forEach(x=>{
@@ -828,6 +832,14 @@ function renderStatRingkas(){
    (x[2]==='chatCard'||x[2]==='forumCard'||x[2]==='waCard')?'komunikasi':'user';
   return '<button class="stat '+x[3]+'" data-kat="'+kat+'" data-go="'+x[2]+'">'+
    '<div class="n">'+esc(x[0])+'</div><div class="t">'+esc(x[1])+'</div></button>'}).join('');
+ if(statRingkas.revenue){
+  $('overview').textContent='Database Supabase primary · User aktif '+
+   (r.entitlementAktif||0)+' · CLERK aktif '+(r.clerkAktif||0)+
+   ' · OH aktif '+(r.checkOhAktif||0)+' · Order pending '+
+   (r.orderPending||0)+' · WA pending '+(r.waPending||0);
+  $('revenue').textContent=statRingkas.revenue.length?
+   statRingkas.revenue.map(x=>x.app+' '+x.orders+' order '+rp(x.total)).join(' · '):
+   'Belum ada pendapatan portal.';}
  const badge=function(id,n){const e=$(id);if(e)e.textContent=n?String(n):''};
  badge('badgeOrder',r.orderPending);badge('badgeWa',r.waPending);
  badge('badgeDevice',r.deviceRequestPending);badge('badgeChat',r.chatUnread);
@@ -1691,7 +1703,7 @@ if(document.body.classList.contains('authed')&&!$('chatCard').hidden)
     t.textContent = String(pesan || '');
     t.className = 'show' + (err ? ' err' : '');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.className = ''; }, 3200);
+    toastTimer = setTimeout(function () { t.className = ''; t.textContent = ''; }, 3200);
   }
   window.toastAdmin = toast;
   var alertAsli = window.alert;
@@ -1792,12 +1804,16 @@ if(document.body.classList.contains('authed')&&!$('chatCard').hidden)
     var btn = $('btnRefresh'), teks = btn.textContent, t0 = Date.now();
     btn.disabled = true; btn.textContent = '↻ MEMPERBARUI…';
     try {
-      try { sessionStorage.removeItem('xz_stat_admin'); } catch (e) {}
+      // Cache-bust selektif: stat lama tetap tampil sampai data
+      // segar datang, sessionStorage tidak dibuang (anti blank).
       if (navigator.serviceWorker && navigator.serviceWorker.getRegistration)
         navigator.serviceWorker.getRegistration()
           .then(function (r) { if (r) r.update(); }).catch(function () {});
       var id = window._adminViewAktif || 'overviewCard';
-      var kerja = [loadStatRingkas(true), loadOverview(true)];
+      var perluOverview = ['userCard','hrmCard','priceCard','snkCard',
+        'layoutCard','deviceCard','opsCard'].includes(id);
+      var kerja = [loadStatRingkas(true)];
+      if (perluOverview) kerja.push(loadOverview(true));
       if (id === 'ordersCard' && window.loadOrdersAdmin) kerja.push(loadOrdersAdmin(true));
       if ((id === 'chatCard' || id === 'bcCard') && window.loadChatThreads) kerja.push(loadChatThreads());
       if (id === 'forumCard' && typeof loadForum === 'function') kerja.push(loadForum());
@@ -1808,9 +1824,10 @@ if(document.body.classList.contains('authed')&&!$('chatCard').hidden)
       if (id === 'vmBackupCard' && typeof loadVmBackup === 'function') kerja.push(loadVmBackup());
       if (id === 'directClerkCard' && window.loadDirectLog) kerja.push(loadDirectLog(true));
       var hasil = await Promise.allSettled(kerja);
-      if (window.renderUsers) renderUsers();
-      if (window.renderHrmAdmin) renderHrmAdmin();
-      if (typeof renderDeviceRequests === 'function') renderDeviceRequests();
+      if (id === 'userCard' && window.renderUsers) renderUsers();
+      if (id === 'hrmCard' && window.renderHrmAdmin) renderHrmAdmin();
+      if (id === 'deviceCard' &&
+          typeof renderDeviceRequests === 'function') renderDeviceRequests();
       var gagal = hasil.filter(function (x) { return x.status === 'rejected'; }).length;
       toast(gagal ? 'Sebagian data gagal diperbarui' :
         'Data diperbarui · ' + ((Date.now() - t0) / 1000).toFixed(1) + ' dtk', !!gagal);
