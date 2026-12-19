@@ -854,6 +854,7 @@ async function loadStatRingkas(fresh){
  }catch(e){}
  try{
   statRingkas=await api('/api/portal/admin/stat-ringkas'+(fresh?'?fresh=1&_='+Date.now():''),{timeoutMs:6000});
+  if(statRingkas.stale)setTimeout(()=>loadStatRingkas(),1500);
   try{sessionStorage.setItem('xz_stat_admin',JSON.stringify(statRingkas))}catch(e){}
   renderStatRingkas();
  }catch(e){
