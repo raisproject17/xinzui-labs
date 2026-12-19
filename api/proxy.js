@@ -14,13 +14,22 @@ export default async function handler(req, res) {
   };
   if (!['GET', 'HEAD', 'POST'].includes(req.method))
     return tolak(405, 'Method ditolak');
-  if (req.headers['x-portal-client'] !== 'vercel')
-    return tolak(403, 'Client ditolak');
   const url = new URL(req.url, 'https://xinzui-labs.vercel.app');
   const path = String(url.searchParams.get('__path') || '');
   url.searchParams.delete('__path');
   if (!PATH_API.test(path) || path.includes('..') ||
       /[\\?#\s]/.test(path)) return tolak(404, 'Tidak ditemukan');
+  // <img>/<audio>/download native tidak bisa kirim header
+  // X-Portal-Client: GET file/export/stream boleh tanpa header,
+  // auth cookie sesi/admin tetap wajib dicek Worker upstream
+  // (tanpa sesi 401). Path lain tetap wajib header shim fetch.
+  const pathBersih = path.replace(/\/+$/, '');
+  const nativeGet = ['api/portal/admin/file', 'api/portal/file',
+    'app/stock-opname-v2/api/export', 'app/music-mp3/api/stream']
+    .includes(pathBersih);
+  if (req.headers['x-portal-client'] !== 'vercel' &&
+      !(nativeGet && ['GET', 'HEAD'].includes(req.method)))
+    return tolak(403, 'Client ditolak');
   const originEnv = String(process.env.PORTAL_API_ORIGIN || ORIGIN_BOLEH[0])
     .replace(/\/+$/, '');
   const origin = ORIGIN_BOLEH.includes(originEnv) ? originEnv
@@ -60,9 +69,10 @@ export default async function handler(req, res) {
          'connection', 'set-cookie'].includes(k)) return;
     res.setHeader(k, v);
   });
-  res.setHeader('Cache-Control',
-    req.method === 'GET' && path.replace(/\/+$/, '') === 'api/portal/catalog'
-      ? 'private, max-age=30, stale-while-revalidate=120' : 'no-store');
+  if (!(nativeGet && r.headers.get('cache-control')))
+    res.setHeader('Cache-Control',
+      req.method === 'GET' && pathBersih === 'api/portal/catalog'
+        ? 'private, max-age=30, stale-while-revalidate=120' : 'no-store');
   const cookies = typeof r.headers.getSetCookie === 'function'
     ? r.headers.getSetCookie() : [];
   if (cookies.length) res.setHeader('set-cookie', cookies);

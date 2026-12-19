@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="id"><head>
-<script src="/xinzui-labs/assets/pages-api.js?v=76"></script>
+<script src="/xinzui-labs/assets/pages-api.js?v=77"></script>
 <meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>XINZUI.LABS ADMIN</title><link rel="icon" type="image/png" href="/xinzui-labs/assets/favicon.png">
@@ -615,13 +615,13 @@ function renderOrders(){
  document.querySelectorAll('[data-bukti-lama]').forEach(b=>b.onclick=async()=>{try{
   const id=b.dataset.buktiLama;const oh=id.startsWith('LAMA-OH-');
   const d=await api('/api/portal/admin/legacy-image?source='+(oh?'oh-order':'clerk-order')+'&id='+encodeURIComponent(id.slice(oh?8:11)));
-  document.querySelector('[data-bukti-box="'+id+'"]').innerHTML='<img src="'+esc(d.gambar)+'" alt="Bukti bayar">';
+  document.querySelector('[data-bukti-box="'+id+'"]').innerHTML='<img src="'+esc(d.gambar)+'" alt="Bukti bayar" onerror="this.outerHTML=\'<div class=&quot;muted&quot;>Gambar bukti tidak terbaca</div>\'">';
  }catch(e){alert(e.message)}});
  // Bukti gambar lazy: img hanya dibuat saat tombol diklik, bukan
  // 60 img di detail hidden yang load/decode semua saat menu dibuka.
  document.querySelectorAll('[data-bukti-url]').forEach(b=>b.onclick=()=>{
   const box=b.closest('.item-detail').querySelector('[data-bukti-url-box]');
-  if(box&&!box.innerHTML)box.innerHTML='<img loading="lazy" src="'+esc(b.dataset.buktiUrl)+'" alt="Bukti bayar">';
+  if(box&&!box.innerHTML)box.innerHTML='<img loading="lazy" src="'+esc(b.dataset.buktiUrl)+'" alt="Bukti bayar" onerror="this.outerHTML=\'<div class=&quot;muted&quot;>Gambar bukti tidak terbaca</div>\'">';
   b.hidden=true;});
  if(rows.length>ordersTampil){
   const lagi=document.createElement('div');lagi.className='actions';
@@ -785,7 +785,7 @@ async function load(){
  document.querySelectorAll('[data-bukti-lama]').forEach(b=>b.onclick=async()=>{try{
   const id=b.dataset.buktiLama;const oh=id.startsWith('LAMA-OH-');
   const d=await api('/api/portal/admin/legacy-image?source='+(oh?'oh-order':'clerk-order')+'&id='+encodeURIComponent(id.slice(oh?8:11)));
-  document.querySelector('[data-bukti-box="'+id+'"]').innerHTML='<img src="'+esc(d.gambar)+'" alt="Bukti bayar">';
+  document.querySelector('[data-bukti-box="'+id+'"]').innerHTML='<img src="'+esc(d.gambar)+'" alt="Bukti bayar" onerror="this.outerHTML=\'<div class=&quot;muted&quot;>Gambar bukti tidak terbaca</div>\'">';
  }catch(e){alert(e.message)}});
 }
 async function decide(id,keputusan){try{await api('/api/portal/admin/decide',{method:'POST',body:JSON.stringify({id,keputusan})});load()}catch(e){alert(e.message)}}
@@ -1268,7 +1268,7 @@ async function loadForum(){try{const d=await api('/api/portal/admin/forum');
 setInterval(()=>{const c=$('forumCard');
  if(c&&!c.hidden&&document.body.classList.contains('authed'))loadForum()},10000);
 load().catch(()=>{var sh=$('adminShell');if(sh)sh.hidden=true;if(!document.body.classList.contains('authed'))$('loginCard').hidden=false;});
-</script><script src="/xinzui-labs/assets/process.js?v=76"></script><script>
+</script><script src="/xinzui-labs/assets/process.js?v=77"></script><script>
 async function loadSupabase(){try{const d=await api('/api/portal/admin/supabase-status');
  const s=d.supabase||{};const total=Object.values(s.tabel||{}).reduce((a,b)=>a+(Number(b)||0),0);
  $('supabaseStatus').textContent=s.aktif?'Primary aktif · '+total+' baris':'Belum aktif';
