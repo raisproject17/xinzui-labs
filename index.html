@@ -13,7 +13,7 @@
 // -> Beranda langsung tampil dari paint pertama, landing/login tidak
 // sempat muncul. /me tetap jadi penentu akhir di init.
 try{
- window.__XZ_VERSI_FITUR=133;
+ window.__XZ_VERSI_FITUR=134;
  // Update fitur paksa logout: sesi dari versi lama dibersihkan
  // hint-nya (device/S&K/FCM tidak disentuh), server menolak token
  // lama, user login ulang di tampilan terbaru.
@@ -667,6 +667,12 @@ async function api(path,opts={}){const timeoutMs=opts.timeoutMs||15000;delete op
  d=await r.json().catch(()=>({}));
  // Login/check 500 intermiten cold isolate/proxy: retry sekali otomatis.
  if(r.status>=500&&coba===0&&/^\/api\/portal\/(check|login)$/.test(path)){await new Promise(s=>setTimeout(s,600));continue}break}if(!r.ok){if(d&&d.updatePaksa)await updatePaksaClient(d.versiFitur);const spesifik=d.pesan||d.error||(r.status===429?'Terlalu sering, coba lagi sebentar':r.status===503?'Server sibuk, coba lagi sebentar':r.status>=500?'Server error '+r.status+', coba lagi sebentar':'Permintaan ditolak server ('+r.status+')');const e=new Error(spesifik);e.data=d;e.status=r.status;throw e}return d}
+// Load database toko ditunggu sampai finish (rak+LOV+peta plano
+// persisten) sebelum SUKSES login / switch toko dinyatakan beres.
+async function tungguPreloadDb(kodeToko){
+ return api('/api/portal/preload-db',{method:'POST',timeoutMs:60000,
+  body:JSON.stringify({kodeToko:kodeToko||''})});
+}
 const APP_WARNA={
  'inventory':['#0284c7','#e0f2fe','#bae6fd'],
  'planogram':['#7c3aed','#ede9fe','#ddd6fe'],
@@ -1026,6 +1032,8 @@ $('btnSwitchToko').onclick=async()=>{
     }catch(e){clerkPesan=' · Clerk: '+e.message}
    }
   }
+  msg.textContent='Memuat database toko '+tujuan.kodeToko+'...';
+  await tungguPreloadDb(tujuan.kodeToko);
   localStorage.setItem('cekexp_store',tujuan.kodeToko);
   // Identitas me ikut toko tujuan: Beranda/Profil tidak basi
   // menunggu refresh sesudah switch toko mode admin/User Khusus.
@@ -1090,16 +1098,18 @@ function renderBeranda(pertahankanView=false){
   ?[[me.nik,me.nama],['USER DC','TASKFORCE'],[tokoAktifTf,'']]
   :[[me.nik,me.nama],[me.kodeToko,me.namaToko],[me.kodeBranch,me.namaBranch]])
   .map(r=>'<div>'+esc(r.filter(Boolean).join(' | '))+'</div>').join('');
- // Apps TaskForce terbatas V2/Planogram/Inventory, Crew 7 + Live Chat:
- // Langganan Crew disembunyikan, Live Chat + Forum tampil.
+ // Bottom bar seperti biasa, shortcut sesuai role: TaskForce
+ // Forum tampil, Live Chat sembunyi (tidak ada di list TF).
  $('navChat').hidden=!!me.taskForce;
- $('navForum').hidden=!!me.taskForce;
+ $('navForum').hidden=false;
  $('chatToggle').hidden=!!me.taskForce;
  $('btnPerpanjang').hidden=!!(me.taskForce||me.crew);
  document.querySelector('.saluran-beranda').hidden=false;
  document.querySelector('.feature-beranda').hidden=false;
- document.querySelector('.bottombar').style.gridTemplateColumns='';
- document.querySelector('.nav-indicator').style.width='';
+ document.querySelector('.bottombar').style.gridTemplateColumns=
+  me.taskForce?'repeat(4,1fr)':'';
+ document.querySelector('.nav-indicator').style.width=
+  me.taskForce?'calc((100% - 12px)/4)':'';
  const snkB=snkAktif();
  $('berandaSnkIsi').textContent=snkB
   ?((snkB.judul||'SYARAT DAN KETENTUAN')+(snkB.versi?' · Versi '+snkB.versi:'')+'\n'+(snkB.isi||'')):'';
@@ -1439,6 +1449,7 @@ $('btnLogin').onclick=async()=>{
    namaDevice:navigator.userAgent.slice(0,80)})});
   $('pin').value='';
   await anim.ke('CHECK DB');
+  await tungguPreloadDb(d.kodeToko||me.kodeToko||'');
   simpanSnkSetuju(me.nik);
   if(d.clerk&&d.clerk.token){
    localStorage.setItem('clerk_token',d.clerk.token);

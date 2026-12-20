@@ -750,6 +750,39 @@
         });
     }
   } catch (e) {}
+  (function saringShortcutRole() {
+    var sheet = document.getElementById('sheet');
+    var bar = document.getElementById('portalBar');
+    if (!sheet && !bar) return;
+    try {
+      if (sessionStorage.getItem('xinzui_admin_portal') === '1') return;
+    } catch (e) {}
+    fetch('/api/portal/me', { credentials: 'include' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (me) {
+        if (!me || !me.loggedIn || !me.catalog ||
+            !Array.isArray(me.catalog.apps)) return;
+        var boleh = {};
+        me.catalog.apps.forEach(function (a) { boleh[a.id] = true; });
+        var terbatasRole = !!me.taskForce || !!me.crew;
+        if (!terbatasRole) return;
+        document.querySelectorAll('#sheet a').forEach(function (a) {
+          var h = a.getAttribute('href') || '';
+          var m = h.match(/\/app\/([a-z0-9-]+)\//);
+          if (m) { if (!boleh[m[1]]) a.remove(); return; }
+          var teks = (a.textContent || '').toUpperCase();
+          if (teks.indexOf('SO PDA') >= 0 && !boleh['so-pda']) a.remove();
+          else if (teks.indexOf('STOCK OPNAME V1') >= 0) a.remove();
+          else if (teks.indexOf('AKSES CCTV') >= 0) a.remove();
+          else if (teks.trim() === 'COMING SOON') a.remove();
+        });
+        if (me.taskForce) {
+          document.querySelectorAll('#portalBar a[href$="#chat"]')
+            .forEach(function (a) { a.remove(); });
+        }
+      }).catch(function () {});
+  })();
+
   function pollBadgeForum() {
     var b = document.getElementById('forumBadgeBar');
     if (!b || document.hidden) return;
