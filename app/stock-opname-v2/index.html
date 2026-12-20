@@ -46,13 +46,17 @@ ol.langkah{margin:0;padding-left:22px;font-weight:700;line-height:2}
 @media(max-width:430px){.topbar h1{font-size:16px}}
 .kembali{margin-bottom:12px}.view[hidden]{display:none}
 td.cari,th.cari{background:#fffdf0}
-table.tbl-selisih{table-layout:fixed;width:100%;min-width:714px;font-size:12px}
-table.tbl-selisih th,table.tbl-selisih td{padding:5px 3px}
-table.tbl-selisih th{white-space:normal;text-align:center;vertical-align:middle;line-height:1.2;font-size:11px;padding:5px 2px;overflow-wrap:break-word}
+table.tbl-selisih{table-layout:fixed;width:100%;min-width:714px;font-size:12px;font-family:Calibri,Carlito,sans-serif;color:#000;background:#fff;border-collapse:collapse}
+table.tbl-selisih th,table.tbl-selisih td{padding:5px 3px;color:#000;background:#fff;border:1px solid #000}
+table.tbl-selisih tbody tr,table.tbl-selisih tbody tr:nth-child(even),table.tbl-selisih tbody tr.kuning td,table.tbl-selisih tbody tr.kuning td.num,table.tbl-selisih tfoot td{background:#fff;color:#000}
+table.tbl-selisih th{white-space:normal;text-align:center;vertical-align:middle;line-height:1.2;font-size:11px;padding:5px 2px;overflow-wrap:break-word;background:#fff;color:#000;font-weight:700}
 table.tbl-selisih th.num{text-align:center}
 table.tbl-selisih td.num{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
 table.tbl-selisih td.desk{white-space:normal;overflow-wrap:break-word;min-width:150px}
-table.tbl-selisih td.cari,table.tbl-selisih th.cari{width:76px;background:#fffdf0}
+table.tbl-selisih td.cari,table.tbl-selisih th.cari{width:76px;background:#fff}
+table.tbl-selisih td.neg,table.tbl-selisih td.pos{color:#000;font-weight:400}
+table.tbl-selisih tfoot td{font-weight:700}
+table.tbl-selisih tfoot td.neg,table.tbl-selisih tfoot td.pos{color:#000;font-weight:700}
 .manual{margin-top:12px;border-top:1px dashed #cfdbee;padding-top:12px}
 .rak-list{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
 @media(max-width:560px){.rak-list{grid-template-columns:1fr}}
@@ -262,27 +266,8 @@ function tabelRak(items){
   +items.map(x=>'<tr'+(x.kuning?' class="kuning"':'')+'><td class="num">'+esc(x.ketOh??x.oh??'-')+'</td><td>'+esc(x.plu)+'</td><td>'+esc(x.barcode||'-')+'</td><td>'+esc(x.deskripsi||'')+'</td></tr>').join('')
   +'</tbody></table></div>':'';
 }
-async function bagikanFile(url,nama,retry){
- const r=await fetch(url,{credentials:'include'});
- const ct=(r.headers.get('content-type')||'').toLowerCase();
- if(r.status===401&&!retry&&await segarkanSesi())return bagikanFile(url,nama,true);
- if(!r.ok){
-  let pesan='';
-  if(ct.includes('application/json')){
-   const d=await r.json().catch(()=>({}));
-   pesan=d.pesan||d.error||'';
-  }else{
-   const txt=(await r.text().catch(()=>'')).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
-   pesan=txt.slice(0,180);
-  }
-  throw new Error(pesan||('Gagal mengambil file (HTTP '+r.status+')'));
- }
- if(ct.includes('application/json')){
-  const d=await r.json().catch(()=>({}));
-  throw new Error(d.pesan||d.error||'Server mengirim respons JSON bukan file');
- }
- const rawBlob=await r.blob();
- if(!rawBlob||!rawBlob.size)throw new Error('File kosong dari server');
+async function bagikanBlob(rawBlob,nama){
+ if(!rawBlob||!rawBlob.size)throw new Error('File kosong');
  const ext=(nama.split('.').pop()||'').toLowerCase();
  const mimeFallback=ext==='pdf'?'application/pdf':ext==='png'?'image/png':ext==='xlsx'?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'application/octet-stream';
  const mime=rawBlob.type||mimeFallback;
@@ -315,6 +300,29 @@ async function bagikanFile(url,nama,retry){
   if(tab)return 'tab';
   throw new Error('Gagal membagikan maupun mengunduh file: '+(err&&err.message?err.message:'browser memblokir'));
  }
+}
+async function bagikanFile(url,nama,retry){
+ const r=await fetch(url,{credentials:'include'});
+ const ct=(r.headers.get('content-type')||'').toLowerCase();
+ if(r.status===401&&!retry&&await segarkanSesi())return bagikanFile(url,nama,true);
+ if(!r.ok){
+  let pesan='';
+  if(ct.includes('application/json')){
+   const d=await r.json().catch(()=>({}));
+   pesan=d.pesan||d.error||'';
+  }else{
+   const txt=(await r.text().catch(()=>'')).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+   pesan=txt.slice(0,180);
+  }
+  throw new Error(pesan||('Gagal mengambil file (HTTP '+r.status+')'));
+ }
+ if(ct.includes('application/json')){
+  const d=await r.json().catch(()=>({}));
+  throw new Error(d.pesan||d.error||'Server mengirim respons JSON bukan file');
+ }
+ const rawBlob=await r.blob();
+ if(!rawBlob||!rawBlob.size)throw new Error('File kosong dari server');
+ return bagikanBlob(rawBlob,nama);
 }
 // Rak Khusus: Syncron Stock wajib sebelum list rak bisa diklik.
 // List rak tersimpan tetap muncul tapi disabled sebelum sync.
@@ -684,14 +692,98 @@ $('btnCetakServer').onclick=async()=>{
  }catch(err){msg.className='msg err';msg.textContent=err.message}
  $('btnCetakServer').disabled=false;
 };
+// Render PNG A4 landscape 1 halaman Calibri hitam/putih untuk Cetak Selisih.
+function renderPngSelisih(d){
+ const S=2.5,PW=842,PH=595,x0=28,tableW=PW-x0*2;
+ const canvas=document.createElement('canvas');
+ canvas.width=Math.round(PW*S);canvas.height=Math.round(PH*S);
+ const ctx=canvas.getContext('2d');
+ ctx.scale(S,S);
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,PW,PH);
+ ctx.fillStyle='#000';ctx.strokeStyle='#000';
+ const FAM='Calibri,Carlito,sans-serif';
+ const kolom=['Subdept','PLU','Barcode','Deskripsi','Kemasan','Rak','Stock\nFisik\nInput','Pencarian','Selisih\nQty SO','Selisih\nRupiah'];
+ const lebar0=[34,40,72,150,38,30,44,52,44,72];
+ const totalL=lebar0.reduce((a,b)=>a+b,0);
+ const lebar=lebar0.map(w=>w*(tableW/totalL));
+ const rows=(d.rows||[]).map(r=>[r.subdept,r.plu,r.barcode,r.deskripsi,r.kemasan,r.rak,r.fisik,'',r.qtySo,r.rp]);
+ const total=['','','','TOTAL','','',d.total?d.total.fisik:'','',d.total?d.total.qtySo:'',d.total?d.total.rp:''];
+ const headerLines=kolom.map(k=>String(k).split('\n'));
+ const headerMaks=Math.max(1,...headerLines.map(l=>l.length));
+ const fit=(s,maxW)=>{
+  s=String(s??'');
+  if(!s||ctx.measureText(s).width<=maxW)return s;
+  let lo=0,hi=s.length;
+  while(lo<hi){const m=(lo+hi+1)>>1;if(ctx.measureText(s.slice(0,m)+'~').width<=maxW)lo=m;else hi=m-1}
+  return lo>0?s.slice(0,lo)+'~':'';
+ };
+ ctx.textAlign='left';ctx.textBaseline='alphabetic';
+ ctx.font='bold 14px '+FAM;
+ ctx.fillText('Selisih Stock Opname',x0,30);
+ ctx.font='9px '+FAM;
+ const sub='Toko '+((d.toko&&d.toko.kodeToko)||'')+' '+((d.toko&&d.toko.namaToko)||'')+' - Tanggal SO '+(d.dateSo||'')+' - DC '+(d.dcId||'-')+' - '+rows.length+' item selisih';
+ ctx.fillText(fit(sub,tableW),x0,45);
+ const yTop=54,yBot=PH-22,availH=yBot-yTop;
+ const totalUnit=headerMaks+rows.length+1;
+ const rowH=Math.max(2,Math.min(14,availH/totalUnit));
+ const headerH=rowH*headerMaks;
+ const fontPx=Math.max(1.6,Math.min(8,rowH*0.64));
+ const pad=Math.max(1,Math.min(3,rowH*0.28));
+ const lw=Math.max(0.35,Math.min(0.65,rowH*0.05));
+ ctx.lineWidth=lw;
+ const yEnd=yTop+headerH+(rows.length+1)*rowH;
+ // Border luar dan header
+ ctx.strokeRect(x0,yTop,tableW,yEnd-yTop);
+ ctx.beginPath();
+ ctx.moveTo(x0,yTop+headerH);ctx.lineTo(x0+tableW,yTop+headerH);
+ const yTotal=yEnd-rowH;
+ ctx.moveTo(x0,yTotal);ctx.lineTo(x0+tableW,yTotal);
+ // Garis vertikal antar kolom
+ let vx=x0;
+ for(let c=0;c<lebar.length-1;c++){vx+=lebar[c];ctx.moveTo(vx,yTop);ctx.lineTo(vx,yEnd)}
+ // Garis horizontal antar baris data
+ if(rowH>=3.2){
+  for(let i=1;i<rows.length;i++){const hy=yTop+headerH+i*rowH;ctx.moveTo(x0,hy);ctx.lineTo(x0+tableW,hy)}
+ }
+ ctx.stroke();
+ // Header multi-baris bold
+ ctx.font='bold '+fontPx+'px '+FAM;
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ let hx=x0;
+ kolom.forEach((_,c)=>{
+  const lines=headerLines[c],lineH=headerH/lines.length;
+  lines.forEach((lt,li)=>{
+   ctx.fillText(fit(lt,lebar[c]-pad*2),hx+lebar[c]/2,yTop+lineH*(li+0.5));
+  });
+  hx+=lebar[c];
+ });
+ // Baris data + baris total
+ const gambarBaris=(r,y,bold)=>{
+  ctx.font=(bold?'bold ':'')+fontPx+'px '+FAM;
+  ctx.textBaseline='middle';
+  let cx=x0;
+  r.forEach((v,c)=>{
+   const num=c>=6&&c!==7;
+   const t=c===9?fmtRp(v):String(v??'');
+   const txt=fit(t,lebar[c]-pad*2);
+   if(num){ctx.textAlign='right';ctx.fillText(txt,cx+lebar[c]-pad,y+rowH/2)}
+   else{ctx.textAlign='left';ctx.fillText(txt,cx+pad,y+rowH/2)}
+   cx+=lebar[c];
+  });
+ };
+ rows.forEach((r,i)=>gambarBaris(r,yTop+headerH+i*rowH,false));
+ gambarBaris(total,yTotal,true);
+ return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Gagal membuat gambar PNG')),'image/png'));
+}
 const tombolExport=document.querySelectorAll('[data-export]');
 tombolExport.forEach(b=>{
  b.onclick=async()=>{if(!dataSelisih)return;
   const msg=$('msg');msg.className='msg';msg.textContent='Menyiapkan file A4...';
   tombolExport.forEach(btn=>btn.disabled=true);
   try{const ext=b.dataset.export==='excel'?'xlsx':b.dataset.export;
-   const cara=await bagikanFile('/app/stock-opname-v2/api/export?format='+b.dataset.export+'&'+querySelisih(),
-    'Selisih.'+ext);
+   const cara=b.dataset.export==='png'
+    ?await bagikanBlob(await renderPngSelisih(dataSelisih),'Selisih.png')
+    :await bagikanFile('/app/stock-opname-v2/api/export?format='+b.dataset.export+'&'+querySelisih(),'Selisih.'+ext);
    msg.className='msg ok';
    msg.textContent=cara==='share'?'File A4 1 page dibagikan':cara==='tab'?'File A4 1 page dibuka di tab baru':'File A4 1 page diunduh';
   }catch(err){if(err.name!=='AbortError'){msg.className='msg err';msg.textContent=err.message||'Gagal menyiapkan file'}}
