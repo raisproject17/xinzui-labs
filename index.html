@@ -177,6 +177,17 @@ body.logged-in .chat-panel{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .modal[hidden]{display:none}.modal .box{background:#fff;border-radius:20px;padding:24px;width:min(420px,100%);max-height:calc(100dvh - 36px);overflow-y:auto;text-align:center}
 .modal img{width:96px;height:96px;border-radius:22px;object-fit:cover}
 .loginbox{display:grid;gap:10px;max-width:420px;margin:16px auto 0;text-align:left}
+.login-tahap{text-align:center;padding:14px 0 4px}
+.login-tahap[hidden]{display:none}
+.login-tahap .lt-spin{width:54px;height:54px;margin:0 auto 12px;border-radius:50%;border:6px solid #e1e7f0;border-top-color:#1565c0;animation:ltPutar .8s linear infinite;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;color:#159947}
+@keyframes ltPutar{to{transform:rotate(360deg)}}
+.login-tahap.sukses .lt-spin{animation:none;border-color:#159947}
+.login-tahap .lt-label{font-weight:900;font-size:16px;letter-spacing:1px;color:#141a2e;margin-bottom:12px}
+.login-tahap.sukses .lt-label{color:#159947}
+.login-tahap .lt-rel{height:8px;border-radius:99px;background:#eef2f7;overflow:hidden}
+.login-tahap .lt-bar{height:100%;width:25%;border-radius:99px;background:#1565c0;transition:width .35s ease}
+.login-tahap.sukses .lt-bar{background:#159947}
+@media (prefers-reduced-motion: reduce){.login-tahap .lt-spin{animation:none;border-top-color:#e1e7f0}.login-tahap .lt-bar{transition:none}}
 label.snk{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#5a6478}
 .snk-check{display:flex;align-items:center;gap:10px;margin-top:16px;text-align:left;font-weight:700}
 .snk-check input{width:22px;height:22px;flex:0 0 22px;accent-color:#1565c0}
@@ -490,6 +501,11 @@ GIVE AWAY Free Akses All Apps</p>
 <input id="loginKodeToko" maxlength="4" placeholder="Kode Toko" aria-label="Kode Toko" hidden style="text-transform:uppercase">
 <input id="pin" type="password" inputmode="text" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="64" placeholder="PASSWORD SIS/POS" aria-label="Password SIS/POS">
 <div class="msg" id="loginMsg"></div>
+<div class="login-tahap" id="loginTahap" hidden role="status" aria-live="polite">
+<div class="lt-spin" id="ltSpin" aria-hidden="true"></div>
+<div class="lt-label" id="ltLabel">CHECK DATA</div>
+<div class="lt-rel"><div class="lt-bar" id="ltBar"></div></div>
+</div>
 <button id="btnLogin">LOGIN</button>
 <button class="ghost" id="btnLoginBatal">BATAL</button>
 </div>
@@ -1160,7 +1176,8 @@ function tampilLogin(){
  $('loginKodeToko').hidden=!(me&&me.taskForce);
  if(me&&me.taskForce&&!$('loginKodeToko').value)
   $('loginKodeToko').value=localStorage.getItem('cekexp_store')||me.kodeToko||'';
- $('loginMsg').className='msg';$('pin').value='';
+ $('loginMsg').className='msg';$('loginMsg').textContent='';$('pin').value='';
+ $('loginTahap').hidden=true;$('loginTahap').classList.remove('sukses');
  renderSnkUI();
  $('loginModal').hidden=false;$('pin').focus();
 }
@@ -1254,13 +1271,57 @@ async function popupDevicePenuh(data,pin){
   await popupCard({judul:'REQUEST RESET DEVICE',teks:e.message});
  }
 }
+// Animasi login bertahap: CHECK DATA (S&K/GPS/device lokal) ->
+// CHECK TOKO (server verifikasi PIN + toko/branch) -> CHECK DB
+// (sesi/entitlement/katalog) -> SUKSES -> Beranda. SUKSES hanya
+// tampil sesudah respons login sukses diterima. Tiap tahap tampil
+// minimal singkat agar urutan terbaca, total tunggu tambahan
+// dibatasi dan dilewati bila proses sudah lama.
+let loginBerjalan=false;
+function animLoginMulai(){
+ const tahap=$('loginTahap'),label=$('ltLabel'),bar=$('ltBar'),spin=$('ltSpin');
+ const mulai=Date.now();let tahapSejak=mulai,aktif=true;
+ const persen={'CHECK DATA':25,'CHECK TOKO':50,'CHECK DB':75,'SUKSES':100};
+ const minTampil={'CHECK DATA':350,'CHECK TOKO':450,'CHECK DB':350};
+ function tampil(nama){
+  tahap.classList.toggle('sukses',nama==='SUKSES');
+  label.textContent=nama;bar.style.width=(persen[nama]||25)+'%';
+  spin.textContent=nama==='SUKSES'?'✓':'';
+  tahap.hidden=false;tahapSejak=Date.now();
+ }
+ async function tungguMin(nama){
+  const sisa=(minTampil[nama]||0)-(Date.now()-tahapSejak);
+  if(sisa>0&&Date.now()-mulai<4200)
+   await new Promise(r=>setTimeout(r,sisa));
+ }
+ tampil('CHECK DATA');
+ return {
+  async ke(nama){if(!aktif)return;await tungguMin(label.textContent);tampil(nama)},
+  async sukses(){
+   if(!aktif)return;await tungguMin(label.textContent);
+   tampil('SUKSES');
+   if(Date.now()-mulai<4600)
+    await new Promise(r=>setTimeout(r,450));
+   aktif=false;tahap.hidden=true;
+  },
+  gagal(){aktif=false;tahap.hidden=true;
+   tahap.classList.remove('sukses');spin.textContent=''}
+ };
+}
 $('btnLogin').onclick=async()=>{
- const msg=$('loginMsg');msg.className='msg';$('btnLogin').disabled=true;
+ if(loginBerjalan)return;loginBerjalan=true;
+ const msg=$('loginMsg');msg.className='msg';msg.textContent='';
+ $('btnLogin').disabled=true;$('btnLoginBatal').disabled=true;
+ $('pin').disabled=true;$('loginKodeToko').disabled=true;
+ const anim=animLoginMulai();
  try{
   if(me&&me.admin2){
+   await anim.ke('CHECK TOKO');
    const d=await api('/api/portal/login',{method:'POST',body:JSON.stringify({
     nik:me.nik,pin:$('pin').value})});
-   $('pin').value='';location.href=window.__XZ_BASE+(d.redirect||'/xinzui-labs/akses-labs/');return;
+   await anim.ke('CHECK DB');
+   $('pin').value='';await anim.sukses();
+   location.href=window.__XZ_BASE+(d.redirect||'/xinzui-labs/akses-labs/');return;
   }
   const snk=snkAktif();
   const snkSetuju=!snk||snkSudahSetuju(me.nik);
@@ -1268,6 +1329,7 @@ $('btnLogin').onclick=async()=>{
   const lokasi=await lokasiWajib();
   const kp=await kunciDevice();
   const pub=await crypto.subtle.exportKey('jwk',kp.publicKey);
+  await anim.ke('CHECK TOKO');
   const d=await api('/api/portal/login',{method:'POST',timeoutMs:30000,body:JSON.stringify({
    nik:me.nik,pin:$('pin').value,
    kodeToko:me.taskForce?$('loginKodeToko').value.trim().toUpperCase():(me.kodeToko||''),
@@ -1278,6 +1340,7 @@ $('btnLogin').onclick=async()=>{
    checkOhDeviceId:idStabil('cekexp_device'),
    namaDevice:navigator.userAgent.slice(0,80)})});
   $('pin').value='';
+  await anim.ke('CHECK DB');
   simpanSnkSetuju(me.nik);
   if(d.clerk&&d.clerk.token){
    localStorage.setItem('clerk_token',d.clerk.token);
@@ -1304,6 +1367,7 @@ $('btnLogin').onclick=async()=>{
   me.sesiBerakhir=d.sesiBerakhir||me.sesiBerakhir;
   localStorage.setItem('portal_exp',String(d.sesiBerakhir||''));
   localStorage.setItem('portal_last_activity',String(Date.now()));
+  await anim.sukses();
   $('loginModal').hidden=true;try{history.replaceState(null,'',location.pathname)}catch(e){}
   if(pendingClerk&&d.clerk&&d.clerk.token){
    pendingClerk=false;location.href='/xinzui-labs/app/clerk/';return;
@@ -1312,14 +1376,16 @@ $('btnLogin').onclick=async()=>{
   renderCatalog();renderBeranda();setSlug('beranda');
   if(d.clerkPesan)popupCard({judul:'CLERK 0 RP',teks:d.clerkPesan});
   else if(d.checkOhPesan)popupCard({judul:'STOCK OPNAME',teks:d.checkOhPesan});
- }catch(e){const pinGagal=$('pin').value;if(!(e.status>=500||/Server lambat|Koneksi gagal/.test(e.message||'')))$('pin').value='';
+ }catch(e){anim.gagal();const pinGagal=$('pin').value;if(!(e.status>=500||/Server lambat|Koneksi gagal/.test(e.message||'')))$('pin').value='';
   msg.textContent=e.message;msg.className='msg err';
   if(e.data&&e.data.crew){msg.textContent='';$('loginModal').hidden=true;
    popupCard({judul:'NIK tidak dapat mengakses menu ini',teks:''})}
   else if(e.data&&e.data.perluKodeToko){$('loginModal').hidden=true;
    $('checkKodeToko').focus()}
   if(e.data&&e.data.deviceLimit)popupDevicePenuh(e.data,pinGagal);}
- finally{$('btnLogin').disabled=false}
+ finally{loginBerjalan=false;$('btnLogin').disabled=false;
+  $('btnLoginBatal').disabled=false;$('pin').disabled=false;
+  $('loginKodeToko').disabled=false}
 };
 $('btnLogout').onclick=async()=>{
  tutupChat();clearInterval(chatPollTimer);chatPollTimer=null;
