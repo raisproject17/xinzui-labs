@@ -237,6 +237,14 @@ async function bagikanFile(url,nama){
 let syncSudah=false,daftarRakKhusus=[],rakTersimpanList=[],rakKhususAktif='';
 let rakKhususDimuat=false;
 function rakTerdata(kode){return daftarRakKhusus.find(r=>r.kode===kode)}
+// Gabung list server + lokal: sync/muat tidak boleh menghapus
+// tampilan rak yang sudah ada (termasuk yang belum disimpan).
+function gabungTersimpan(server){
+ if(!Array.isArray(server))return;
+ const kodeServer=new Set(server.map(r=>r.kode));
+ rakTersimpanList=[...server,
+  ...rakTersimpanList.filter(r=>!kodeServer.has(r.kode))];
+}
 function renderListRak(){
  const el=$('listRakTersimpan');
  if(!rakTersimpanList.length){
@@ -266,11 +274,12 @@ function renderDaftarAuto(){
   '<option value="'+esc(r.kode)+'">'+esc(r.nama||'')+'</option>').join('');
 }
 async function muatRakKhusus(){
+ renderListRak();
  if(rakKhususDimuat)return;
  try{const t=tokoParam();
   const d=await api('/app/stock-opname-v2/api/rak-khusus'
    +(t?'?toko='+encodeURIComponent(t):''));
-  daftarRakKhusus=d.rak||[];rakTersimpanList=d.tersimpan||[];
+  daftarRakKhusus=d.rak||daftarRakKhusus;gabungTersimpan(d.tersimpan);
   rakKhususDimuat=true;renderDaftarAuto();renderListRak();
  }catch(err){const m=$('msgKhusus');m.className='msg err';m.textContent=err.message;
   renderListRak()}
@@ -294,7 +303,7 @@ async function syncronStock(){
   const d=await apiPost('/app/stock-opname-v2/api/syncron-stock'
    +(t?'?toko='+encodeURIComponent(t):''),{},false,5000);
   daftarRakKhusus=d.rak||daftarRakKhusus;
-  if(d.tersimpan)rakTersimpanList=d.tersimpan;
+  gabungTersimpan(d.tersimpan);
   rakKhususDimuat=true;syncSudah=true;
   renderDaftarAuto();renderListRak();
   const jam=new Date(d.syncedAt||Date.now()).toLocaleTimeString('id-ID');
@@ -326,7 +335,7 @@ $('btnTambahRak').onclick=async()=>{
   try{const t=tokoParam();
    const d=await apiPost('/app/stock-opname-v2/api/rak-simpan'
     +(t?'?toko='+encodeURIComponent(t):''),{kode,nama});
-   rakTersimpanList=d.tersimpan||rakTersimpanList;renderListRak();
+   gabungTersimpan(d.tersimpan);renderListRak();
    m.className='msg ok';
    m.textContent='Rak '+kode+(d.terdata?' terdata plano':' manual')+' tersimpan'
     +(syncSudah?'':' · Syncron Stock dulu untuk buka');
@@ -385,7 +394,7 @@ $('btnManualTambah').onclick=async()=>{
    const simpan=await apiPost('/app/stock-opname-v2/api/rak-simpan'
     +(t?'?toko='+encodeURIComponent(t):''),
     {kode:rakKhususAktif,nama:entri.nama,items:[plu]});
-   rakTersimpanList=simpan.tersimpan||rakTersimpanList;renderListRak();
+   gabungTersimpan(simpan.tersimpan);renderListRak();
   }
   m.className='msg ok';m.textContent=itemsKhusus.length+' item aktif SO';
  }catch(err){m.className='msg err';m.textContent=err.message}
