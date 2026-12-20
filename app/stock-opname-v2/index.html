@@ -510,7 +510,7 @@ $('btnProsesGrand').onclick=async()=>{
  m.className='msg';m.textContent='Memuat rak '+rakGrand+'...';
  $('btnProsesGrand').disabled=true;
  try{const t=tokoParam();
-  const d=await api('/app/stock-opname-v2/api/rak-isi?rak='+encodeURIComponent(rakGrand)
+  const d=await api('/app/stock-opname-v2/api/rak-isi?mode=grand&rak='+encodeURIComponent(rakGrand)
    +(t?'&toko='+encodeURIComponent(t):''));
   itemsGrand=d.items||[];
   $('grandHeader').hidden=false;
@@ -531,7 +531,7 @@ document.querySelectorAll('[data-bagikan-rak]').forEach(b=>{
   const m=$('msgGrand');m.className='msg';m.textContent='Menyiapkan file...';
   try{const t=tokoParam();
    const ext=b.dataset.bagikanRak==='excel'?'xlsx':b.dataset.bagikanRak;
-   await bagikanFile('/app/stock-opname-v2/api/rak-export?format='
+   await bagikanFile('/app/stock-opname-v2/api/rak-export?mode=grand&format='
     +b.dataset.bagikanRak+'&rak='+encodeURIComponent(rakGrand)
     +(t?'&toko='+encodeURIComponent(t):''),
     'Rak-'+rakGrand+'.'+ext);
