@@ -1,5 +1,5 @@
 <!doctype html><html lang="id"><head>
-<script src="/xinzui-labs/assets/pages-api.js?v=98"></script><meta charset="utf-8">
+<script src="/xinzui-labs/assets/pages-api.js?v=101"></script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>STOCK OPNAME V2 | XINZUI.LABS</title><link rel="icon" href="/xinzui-labs/assets/stock-opname.svg"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#eef1f5;color:#14213d;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
@@ -44,6 +44,17 @@ ol.langkah{margin:0;padding-left:22px;font-weight:700;line-height:2}
 .kembali{margin-bottom:12px}.view[hidden]{display:none}
 td.cari,th.cari{min-width:280px;background:#fffdf0}
 .manual{margin-top:12px;border-top:1px dashed #cfdbee;padding-top:12px}
+.rak-list{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+@media(max-width:560px){.rak-list{grid-template-columns:1fr}}
+.rak-item{display:flex;gap:8px}.rak-item .buka{flex:1;justify-content:flex-start;text-align:left;background:#fff;color:#14213d;border:1px solid #cfdbee}
+.rak-item .buka small{display:block;color:#5a6478;font-weight:700}
+.rak-item .hapus{flex:0 0 auto;background:#fff1f0;color:#d92d20;border:1px solid #f3c2bd;padding:0 12px}
+.rak-item button[disabled]{opacity:.45}
+label.cek{display:flex;align-items:center;gap:8px;font-weight:800;min-height:50px}
+label.cek input{width:22px;min-height:22px;flex:0 0 auto}
+.syncbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.syncbar button{flex:1 1 200px}
+.progress{height:8px;background:#e1e7f0;border-radius:99px;overflow:hidden;margin-top:8px}
+.progress i{display:block;height:100%;width:0;background:#1463ff;transition:width .2s linear}
 </style></head><body>
 <header class="topbar"><img src="/xinzui-labs/assets/icon-192.png" alt="Logo XINZUI.LABS"><div><div class="portal-brand">PORTAL XINZUI.LABS 2026 V1.00</div><h1>STOCK OPNAME V2</h1><div class="toko" id="tokoLbl">Cetak Selisih SO</div></div></header>
 <main class="wrap">
@@ -57,9 +68,21 @@ td.cari,th.cari{min-width:280px;background:#fffdf0}
 <section class="card view" id="viewKhusus" hidden>
 <button type="button" class="ghost kembali" data-kembali>← Kembali</button>
 <h2>Rak Khusus</h2>
-<div class="row"><input id="khususRak" placeholder="Input RAK" autocomplete="off" style="text-transform:uppercase">
-<button type="button" id="btnKhususTampil">Tampilkan</button></div>
-<div class="msg" id="msgKhusus"></div><div id="khususTabel"></div>
+<div class="syncbar"><button type="button" id="btnSyncron">Syncron Stock</button></div>
+<div class="progress" id="syncProgress" hidden><i></i></div>
+<div class="msg" id="msgSync">Belum syncron. Klik Syncron Stock dulu.</div>
+<h2 style="margin-top:16px">List Rak Tersimpan</h2>
+<div class="rak-list" id="listRakTersimpan"></div>
+<div class="manual"><h2>Tambah Rak</h2>
+<div class="row"><input id="khususRak" list="daftarRakAuto" placeholder="Input RAK" autocomplete="off" style="text-transform:uppercase">
+<datalist id="daftarRakAuto"></datalist>
+<input id="khususNama" placeholder="Nama Rak (manual)"></div>
+<div class="row" style="margin-top:8px">
+<label class="cek"><input type="checkbox" id="cekSimpanRak" checked> Simpan Rak</label>
+<button type="button" id="btnTambahRak">Tambah Rak</button></div>
+<div class="msg" id="msgKhusus"></div></div>
+<h2 id="khususHeader" hidden style="margin-top:16px"></h2>
+<div id="khususTabel"></div>
 <div class="manual" id="manualBox" hidden><h2>Input Manual PLU</h2>
 <div class="row"><input id="manualPlu" inputmode="numeric" placeholder="PLU">
 <button type="button" class="ghost" id="btnManualTambah">+ Tambah</button></div></div>
@@ -109,7 +132,9 @@ td.cari,th.cari{min-width:280px;background:#fffdf0}
 <button type="button" class="ghost kembali" data-kembali>← Kembali</button>
 <h2>Cara Penggunaannya</h2>
 <ol class="langkah">
-<li>Rak Khusus: Input RAK, klik Tampilkan</li>
+<li>Rak Khusus: klik Syncron Stock dulu, list rak baru bisa diklik</li>
+<li>Tambah Rak: rak terdata nama auto, tidak terdata isi manual, centang Simpan Rak</li>
+<li>Klik rak tersimpan: auto Syncron Stock, item auto list</li>
 <li>Ada plano: item auto list OH, PLU, Barcode, Deskripsi</li>
 <li>Tidak ada plano: Input Manual PLU item aktif SO</li>
 <li>PRA SO Grand: klik Load Database dulu</li>
@@ -162,7 +187,7 @@ function tampilView(nama){
  else $('viewMenu').hidden=false;
  window.scrollTo({top:0,behavior:'smooth'});
 }
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>tampilView(b.dataset.view));
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{tampilView(b.dataset.view);if(b.dataset.view==='khusus')muatRakKhusus()});
 document.querySelectorAll('[data-kembali]').forEach(b=>b.onclick=()=>tampilView('menu'));
 async function segarkanSesi(){try{const r=await fetch('/api/portal/activity',{method:'POST',credentials:'include'});return r.ok}catch(e){return false}}
 async function api(path,retry){
@@ -172,6 +197,22 @@ async function api(path,retry){
  if(d.toko)$('tokoLbl').textContent=[d.toko.kodeToko,d.toko.namaToko,d.toko.branch?'Branch '+d.toko.branch:''].filter(Boolean).join(' · ');
  if(!r.ok||!d.ok)throw new Error(d.pesan||'Gagal');
  return d;
+}
+async function apiPost(path,body,retry,timeoutMs){
+ const ctl=timeoutMs?new AbortController():null;
+ const timer=ctl?setTimeout(()=>ctl.abort(),timeoutMs):null;
+ try{
+  const r=await fetch(path,{method:'POST',credentials:'include',
+   signal:ctl?ctl.signal:undefined,
+   headers:{Accept:'application/json','Content-Type':'application/json'},
+   body:JSON.stringify(body||{})});
+  const d=await r.json().catch(()=>({}));
+  if(r.status===401&&!retry&&await segarkanSesi())return apiPost(path,body,true,timeoutMs);
+  if(d.toko)$('tokoLbl').textContent=[d.toko.kodeToko,d.toko.namaToko,d.toko.branch?'Branch '+d.toko.branch:''].filter(Boolean).join(' · ');
+  if(!r.ok||!d.ok)throw new Error(d.pesan||'Gagal');
+  return d;
+ }catch(e){if(e.name==='AbortError')throw new Error('Syncron Stock lewat 5 detik, coba lagi');throw e}
+ finally{if(timer)clearTimeout(timer)}
 }
 function tabelRak(items){
  return items.length?'<div class="tblwrap"><table><thead><tr><th class="num">OH</th><th>PLU</th><th>Barcode</th><th>Deskripsi</th></tr></thead><tbody>'
@@ -188,24 +229,144 @@ async function bagikanFile(url,nama){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
  a.download=nama;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
-// Rak Khusus: input RAK, ada plano auto list, tidak ada manual PLU.
-$('btnKhususTampil').onclick=async()=>{
- const rak=$('khususRak').value.trim().toUpperCase();
- const m=$('msgKhusus');m.className='msg';
- if(!rak){m.className='msg err';m.textContent='Input RAK dulu';return}
- m.textContent='Memuat plano rak '+rak+'...';
+// Rak Khusus: Syncron Stock wajib sebelum list rak bisa diklik.
+// List rak tersimpan tetap muncul tapi disabled sebelum sync.
+// Tambah rak auto data bila terdata plano, manual bila tidak ada,
+// opsi Simpan Rak persisten per user/toko. Klik buka rak =
+// auto Syncron Stock (proses maks 5 detik) lalu item auto list.
+let syncSudah=false,daftarRakKhusus=[],rakTersimpanList=[],rakKhususAktif='';
+let rakKhususDimuat=false;
+function rakTerdata(kode){return daftarRakKhusus.find(r=>r.kode===kode)}
+function renderListRak(){
+ const el=$('listRakTersimpan');
+ if(!rakTersimpanList.length){
+  el.innerHTML='<div class="msg">Belum ada rak tersimpan. Tambah Rak di bawah.</div>';return}
+ el.innerHTML=rakTersimpanList.map(r=>
+  '<div class="rak-item"><button type="button" class="buka" data-buka-rak="'+esc(r.kode)+'"'
+  +(syncSudah?'':' disabled')+'><span>'+esc(r.kode)
+  +(r.nama?' · '+esc(r.nama):'')
+  +'<small>'+(r.manual?'Manual':'Terdata plano')
+  +(r.items&&r.items.length?' · '+r.items.length+' PLU manual':'')
+  +(syncSudah?' · Klik buka':' · Syncron Stock dulu')+'</small></span></button>'
+  +'<button type="button" class="hapus" data-hapus-rak="'+esc(r.kode)+'" aria-label="Hapus rak '+esc(r.kode)+'">Hapus</button></div>'
+ ).join('');
+ el.querySelectorAll('[data-buka-rak]').forEach(b=>b.onclick=()=>bukaRakKhusus(b.dataset.bukaRak));
+ el.querySelectorAll('[data-hapus-rak]').forEach(b=>b.onclick=async()=>{
+  const m=$('msgKhusus');m.className='msg';m.textContent='Hapus rak '+b.dataset.hapusRak+'...';
+  try{const t=tokoParam();
+   const d=await apiPost('/app/stock-opname-v2/api/rak-hapus'
+    +(t?'?toko='+encodeURIComponent(t):''),{kode:b.dataset.hapusRak});
+   rakTersimpanList=d.tersimpan||[];renderListRak();
+   m.className='msg ok';m.textContent='Rak '+b.dataset.hapusRak+' dihapus dari list tersimpan';
+  }catch(err){m.className='msg err';m.textContent=err.message}
+ });
+}
+function renderDaftarAuto(){
+ $('daftarRakAuto').innerHTML=daftarRakKhusus.map(r=>
+  '<option value="'+esc(r.kode)+'">'+esc(r.nama||'')+'</option>').join('');
+}
+async function muatRakKhusus(){
+ if(rakKhususDimuat)return;
  try{const t=tokoParam();
-  const d=await api('/app/stock-opname-v2/api/rak-isi?rak='+encodeURIComponent(rak)
-   +(t?'&toko='+encodeURIComponent(t):''));
-  itemsKhusus=d.items||[];
-  $('khususTabel').innerHTML=tabelRak(itemsKhusus);
-  $('manualBox').hidden=!!itemsKhusus.length;
+  const d=await api('/app/stock-opname-v2/api/rak-khusus'
+   +(t?'?toko='+encodeURIComponent(t):''));
+  daftarRakKhusus=d.rak||[];rakTersimpanList=d.tersimpan||[];
+  rakKhususDimuat=true;renderDaftarAuto();renderListRak();
+ }catch(err){const m=$('msgKhusus');m.className='msg err';m.textContent=err.message;
+  renderListRak()}
+}
+function progressSync(mulai){
+ const bar=$('syncProgress');bar.hidden=false;
+ const isi=bar.querySelector('i');isi.style.width='5%';
+ const iv=setInterval(()=>{
+  const pct=Math.min(95,5+((Date.now()-mulai)/5000)*90);
+  isi.style.width=pct+'%';
+ },150);
+ return ()=>{clearInterval(iv);isi.style.width='100%';
+  setTimeout(()=>{bar.hidden=true;isi.style.width='0'},350)};
+}
+async function syncronStock(){
+ const m=$('msgSync');m.className='msg';
+ m.textContent='Syncron Stock...';
+ $('btnSyncron').disabled=true;
+ const selesaiProgress=progressSync(Date.now());
+ try{const t=tokoParam();
+  const d=await apiPost('/app/stock-opname-v2/api/syncron-stock'
+   +(t?'?toko='+encodeURIComponent(t):''),{},false,5000);
+  daftarRakKhusus=d.rak||daftarRakKhusus;
+  if(d.tersimpan)rakTersimpanList=d.tersimpan;
+  rakKhususDimuat=true;syncSudah=true;
+  renderDaftarAuto();renderListRak();
+  const jam=new Date(d.syncedAt||Date.now()).toLocaleTimeString('id-ID');
   m.className='msg ok';
-  m.textContent=itemsKhusus.length?'Rak '+rak+' · '+itemsKhusus.length+' item'
-   :'Tidak ada plano rak '+rak+'. Input Manual PLU.';
- }catch(err){m.className='msg err';m.textContent=err.message;$('manualBox').hidden=false}
+  m.textContent='Stock tersyncron '+jam+' · '+d.totalRak+' rak'
+   +(d.totalItemAktif!=null?' · '+d.totalItemAktif+' item aktif SO':'');
+  return d;
+ }catch(err){m.className='msg err';m.textContent=err.message;throw err}
+ finally{selesaiProgress();$('btnSyncron').disabled=false}
+}
+$('btnSyncron').onclick=()=>syncronStock().catch(()=>{});
+$('khususRak').addEventListener('input',()=>{
+ const kode=$('khususRak').value.trim().toUpperCase();
+ const terdata=rakTerdata(kode);
+ if(terdata){$('khususNama').value=terdata.nama||'';
+  $('khususNama').readOnly=true}
+ else{$('khususNama').readOnly=false}
+});
+$('btnTambahRak').onclick=async()=>{
+ const kode=$('khususRak').value.trim().toUpperCase();
+ const m=$('msgKhusus');m.className='msg';
+ if(!kode){m.className='msg err';m.textContent='Input RAK dulu';return}
+ await muatRakKhusus();
+ const terdata=rakTerdata(kode);
+ const nama=terdata?(terdata.nama||''):$('khususNama').value.trim();
+ const simpan=$('cekSimpanRak').checked;
+ if(simpan){
+  m.textContent='Simpan rak '+kode+'...';
+  try{const t=tokoParam();
+   const d=await apiPost('/app/stock-opname-v2/api/rak-simpan'
+    +(t?'?toko='+encodeURIComponent(t):''),{kode,nama});
+   rakTersimpanList=d.tersimpan||rakTersimpanList;renderListRak();
+   m.className='msg ok';
+   m.textContent='Rak '+kode+(d.terdata?' terdata plano':' manual')+' tersimpan'
+    +(syncSudah?'':' · Syncron Stock dulu untuk buka');
+  }catch(err){m.className='msg err';m.textContent=err.message;return}
+ }else{
+  if(!rakTersimpanList.some(r=>r.kode===kode)){
+   rakTersimpanList=[{kode,nama,manual:!terdata,items:[]},...rakTersimpanList];
+   renderListRak();
+  }
+  m.className='msg ok';
+  m.textContent='Rak '+kode+(terdata?' terdata plano':' manual')+' ditambah (tidak disimpan)'
+   +(syncSudah?'':' · Syncron Stock dulu untuk buka');
+ }
+ if(syncSudah)bukaRakKhusus(kode);
 };
-$('khususRak').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnKhususTampil').click()});
+$('khususRak').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnTambahRak').click()});
+async function bukaRakKhusus(rak){
+ if(!syncSudah){const m=$('msgSync');m.className='msg err';
+  m.textContent='Syncron Stock dulu sebelum buka rak';return}
+ const m=$('msgKhusus');m.className='msg';
+ rakKhususAktif=rak;
+ try{
+  // Klik buka = auto Syncron Stock dulu (maks 5 detik).
+  await syncronStock();
+  m.textContent='Memuat rak '+rak+'...';
+  const t=tokoParam();
+  const d=await api('/app/stock-opname-v2/api/rak-isi?sync=1&rak='
+   +encodeURIComponent(rak)+(t?'&toko='+encodeURIComponent(t):''));
+  itemsKhusus=d.items||[];
+  $('khususHeader').hidden=false;
+  $('khususHeader').textContent='Rak '+rak+(d.namaRak?' · '+d.namaRak:'');
+  $('khususTabel').innerHTML=tabelRak(itemsKhusus);
+  $('manualBox').hidden=!!itemsKhusus.length&&!d.manual;
+  if(d.manual)$('manualBox').hidden=false;
+  m.className='msg ok';
+  m.textContent=itemsKhusus.length?'Rak '+rak+' · '+itemsKhusus.length+' item aktif SO'
+   :'Tidak ada plano rak '+rak+'. Input Manual PLU.';
+  $('khususHeader').scrollIntoView({behavior:'smooth',block:'start'});
+ }catch(err){m.className='msg err';m.textContent=err.message}
+}
 $('btnManualTambah').onclick=async()=>{
  const plu=$('manualPlu').value.trim();
  const m=$('msgKhusus');
@@ -218,6 +379,14 @@ $('btnManualTambah').onclick=async()=>{
   itemsKhusus.push(d.item);
   $('khususTabel').innerHTML=tabelRak(itemsKhusus);
   $('manualPlu').value='';
+  // Rak manual tersimpan: PLU manual ikut tersimpan persisten.
+  const entri=rakTersimpanList.find(r=>r.kode===rakKhususAktif);
+  if(entri&&rakKhususAktif){
+   const simpan=await apiPost('/app/stock-opname-v2/api/rak-simpan'
+    +(t?'?toko='+encodeURIComponent(t):''),
+    {kode:rakKhususAktif,nama:entri.nama,items:[plu]});
+   rakTersimpanList=simpan.tersimpan||rakTersimpanList;renderListRak();
+  }
   m.className='msg ok';m.textContent=itemsKhusus.length+' item aktif SO';
  }catch(err){m.className='msg err';m.textContent=err.message}
 };
@@ -2654,4 +2823,4 @@ var qrcode = function() {
 }));
 
 </script>
-<script src="/xinzui-labs/assets/process.js?v=98"></script></body></html>
+<script src="/xinzui-labs/assets/process.js?v=101"></script></body></html>
