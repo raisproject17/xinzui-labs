@@ -3,13 +3,6 @@
   if (window.__xinzuiProses) return;
   window.__xinzuiProses = true;
 
-  // PWA prompt mati di semua permukaan. Android browser diarahkan ke
-  // APK native; Safari/iOS, desktop, PWA terinstall, APK native, dan
-  // Panel Admin tetap web normal. Download otomatis hanya sekali per
-  // sesi browser agar kembali/reload tidak loop. Gate full screen:
-  // proses 0%-100% di layar dulu, download browser baru dipicu
-  // sesudah 100%. Tombol manual tetap tampil bila download
-  // otomatis diblokir browser.
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
   });
@@ -132,7 +125,6 @@
             setTimeout(langkah, 40);
             return;
           }
-          // Download browser baru dipicu sesudah proses layar 100%.
           var a = document.createElement('a');
           a.href = 'https://drive.usercontent.google.com/download?id=' +
             '13aPWVPTIfE2p0jOmInulu7JUMaERIl9k&export=download&confirm=t';
@@ -166,9 +158,6 @@
     else document.addEventListener('DOMContentLoaded', tampilCard);
   })();
 
-  // Popup card bersama: judul + isi + tombol, tanpa URL mentah.
-  // popupCard({judul, teks, tombol:[{label,nilai,kelas}], input, nilaiAwal})
-  // -> Promise nilai tombol / teks input / null bila batal.
   window.popupCard = function (opsi) {
     opsi = opsi || {};
     return new Promise(function (resolve) {
@@ -224,8 +213,6 @@
       if (area) area.focus();
     });
   };
-  // Drawer Menu modul: V1/CCTV pakai data-popup-* (inline onclick
-  // lama rusak oleh escape \' -> klik hanya # tanpa popup).
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('[data-popup-judul]');
     if (!a) return;
@@ -241,17 +228,12 @@
       tombol: [{ label: 'BATAL', nilai: false, kelas: 'ghost' },
         { label: 'YA', nilai: true }] }).then(function (v) { return !!v; });
   };
-  // Anti copy/long-press: teks portal tidak bisa diselect/copy,
-  // kecuali kolom input/textarea dan bubble chat/forum.
   (function antiCopy() {
     var style = document.createElement('style');
     style.textContent = [
       'body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}',
       'input,textarea,select,[contenteditable="true"],.bubble,.bubble *,#chatLog,#chatLog *,#forumLog,#forumLog *,#chat,#chat *,.forum-panel,.forum-panel *{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}',
       'img{-webkit-user-drag:none;user-drag:none}',
-      // Touch di atas card/menu tetap bisa menggulir halaman:
-      // pan-x/pan-y eksplisit, gambar/icon card tidak menangkap
-      // drag, slider list mengoper gulir ke halaman di ujungnya.
       'html,body{touch-action:pan-x pan-y;overscroll-behavior-y:auto}',
       'button,a,.card,.app,.stat,.order,.nav,.bb-btn,.chip,.pkg,.feat,.direct-head,.wa-thread{touch-action:pan-x pan-y}',
       '.app img,.app svg,.stat img,.card-btn img,.nav img{pointer-events:none}',
@@ -318,8 +300,6 @@
     bannerTeks = banner.querySelector('span');
     bannerBtn = banner.querySelector('button');
     bannerBtn.addEventListener('click', function () {
-      // Cek lagi TIDAK mengirim ulang request. Hanya memeriksa status
-      // proses yang masih berjalan agar tidak dobel data.
       if (bannerUntuk && aktif.has(bannerUntuk)) {
         bannerTeks.textContent = 'Proses belum selesai. Jangan kirim ulang, data tetap tersimpan di layar.';
       } else {
@@ -331,8 +311,6 @@
   function tampilOverlay(label) {
     buatUI();
     clearTimeout(timerSembunyi);
-    // Request cepat (<250ms) tidak perlu overlay: layar tidak flash/
-    // freeze tiap klik. Overlay tetap maks 5 detik sejak tampil.
     if (overlay.hidden && !timerTampil) {
       timerTampil = setTimeout(function () {
         timerTampil = null;
@@ -356,7 +334,6 @@
     labelEl.textContent = label || 'Memproses...';
   }
   function lewatBatas() {
-    // Animasi berhenti maksimal 5 detik, request tetap ditunggu.
     if (overlay) overlay.hidden = true;
     var kunci = aktif.keys().next().value;
     if (!kunci) return;
@@ -373,8 +350,6 @@
     }
     clearTimeout(timerOverlay);
     clearTimeout(timerTampil); timerTampil = null;
-    // Jeda singkat agar proses berurutan (login -> me, switch -> challenge)
-    // tidak membuat animasi berkedip.
     clearTimeout(timerSembunyi);
     timerSembunyi = setTimeout(function () { if (overlay) overlay.hidden = true; }, 150);
     if (banner && !banner.hidden && bannerUntuk === kunci) {
@@ -430,9 +405,6 @@
     return (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16);
   }
   function kunciIdempoten(kunci) {
-    // Kunci yang sama dipakai ulang untuk retry request identik selama
-    // 10 menit, jadi server bisa menolak dobel. Isi body (termasuk PIN)
-    // tidak disimpan, hanya hash-nya.
     var nama = 'xz_idem_' + hash(kunci);
     try {
       var lama = JSON.parse(sessionStorage.getItem(nama) || 'null');
@@ -465,7 +437,6 @@
       var pp = u.searchParams.get('__path');
       if (pp) path = '/' + pp.replace(/\/+$/, '');
     } catch (e) { return false; }
-    // Baca data admin tidak pakai overlay: dashboard/menu tidak freeze.
     if (method === 'GET' && path.indexOf('/api/portal/admin/') === 0) return false;
     if (new URL(url, location.href).origin !== location.origin) return false;
     if (/\/(poll|session-check|session-activity|activity|dibaca|log-lokasi|log-cektoko|config|online|read|unread)$/.test(path)) return false;
@@ -490,8 +461,6 @@
   }
 
 
-  // Sesi idle 10 menit: aktivitas nyata user memperpanjang sesi portal
-  // + CLERK. Polling background tidak memanggil fungsi ini.
   var IDLE_MS = 10 * 60 * 1000;
   var aktivitasTerakhir = Date.now();
   var pingTerakhir = 0;
@@ -574,7 +543,6 @@
   document.addEventListener('click', function (e) {
     var btn = e.target.closest && e.target.closest('button,a');
     if (btn) tombolTerakhir = btn;
-    // Buka aplikasi dari Beranda: animasi + cegah klik dobel navigasi.
     var tujuan = btn && btn.getAttribute && btn.getAttribute('href');
     var beranda = document.getElementById('beranda');
     var cardApp = btn && btn.classList && btn.classList.contains('app') &&
@@ -609,8 +577,6 @@
     var kunci = method + ' ' + url + ' ' + bodyKunci(body);
     var berjalan = aktif.get(kunci);
     if (berjalan) {
-      // Klik dobel / retry saat request identik masih jalan: pakai hasil
-      // request yang sama, tidak ada kiriman kedua ke server.
       tampilOverlay(berjalan.label);
       return berjalan.promise.then(function (r) { return r.clone(); });
     }
@@ -642,24 +608,15 @@
   };
 
 
-  // Guard GPS bersama portal + semua modul: izin lokasi ditrigger saat
-  // sesi berjalan, perubahan izin/GPS mati dipantau terus. Izin
-  // ditolak/dicabut = auto logout + tutup modul. Error transien
-  // (timeout/posisi belum tersedia sesaat) tidak logout palsu:
-  // wajib berulang >=3x selama >=15 detik dan >=20 detik tanpa
-  // posisi sukses, lalu dicek ulang sekali sebelum logout.
   var gpsGuardMulai = false, gpsWatchId = null, gpsIzin = null;
   var gpsSuksesTerakhir = 0, gpsErrorAwal = 0, gpsErrorCount = 0;
   var gpsSedangLogout = false, gpsCekUlangTimer = null;
   function sesiPortalJalan() {
     if (location.pathname.indexOf('/akses-labs') >= 0) return false;
-    // Portal belum selesai /me: jangan logout GPS sebelum tahu
-    // admin/test/member (flash GPS MATI + sesi putus).
     try { if (sessionStorage.getItem('xz_sesi_belum_siap') === '1') return false; } catch (e) {}
     try {
       if (sessionStorage.getItem('xinzui_test_admin') === '1') return false;
       if (localStorage.getItem('portal_test_admin') === '1') return false;
-      // Admin portal ALL ACCESS dikecualikan GPS: tidak loop GPS MATI.
       if (sessionStorage.getItem('xinzui_admin_portal') === '1') return false;
       if (localStorage.getItem('portal_admin_portal') === '1') return false;
     } catch (e) {}
@@ -726,7 +683,6 @@
     if (!navigator.geolocation) { logoutGpsMati(); return; }
     gpsGuardMulai = true;
     gpsSuksesTerakhir = Date.now();
-    // Trigger izin lokasi saat web/modul berjalan.
     cekGpsSekali();
     try {
       gpsWatchId = navigator.geolocation.watchPosition(catatGpsSukses,
@@ -762,8 +718,6 @@
   }, 5000);
   mulaiGuardGps();
 
-  // Mode admin portal: bottom bar Live Chat/Forum modul diarahkan
-  // ke Panel Admin (list thread + forum identitas lengkap).
   try {
     if (sessionStorage.getItem('xinzui_admin_portal') === '1') {
       document.querySelectorAll('#portalBar a[href$="#chat"], #portalBar a[href$="/app/forum/"]')
@@ -774,7 +728,6 @@
         });
     }
   } catch (e) {}
-  // Badge unread Forum di bottom bar modul (shortcut sebelah Live Chat).
   function pollBadgeForum() {
     var b = document.getElementById('forumBadgeBar');
     if (!b || document.hidden) return;
@@ -796,7 +749,6 @@
     });
   }
 
-  // SW baru aktif: reload sekali agar HTML/handler lama tidak nempel.
   try {
     if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
       navigator.serviceWorker.addEventListener('controllerchange', function () {

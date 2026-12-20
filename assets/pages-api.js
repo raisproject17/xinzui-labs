@@ -1,13 +1,9 @@
-// XINZUI.LABS frontend static GitHub Pages + Vercel, API tetap Worker.
-// Vercel: API lewat rewrite same-origin /xinzui-labs/api/* -> Worker,
-// cookie sesi jadi first-party (cross-site cookie diblokir browser HP,
-// login Vercel gagal). Pages: tetap fetch cross-origin ke Worker.
 (function () {
   var BASE = '/xinzui-labs';
   var VERCEL = location.hostname.endsWith('.vercel.app') ||
     location.hostname === 'portal.weare.web.id';
   var API = VERCEL ? '/api' : 'https://api.weare.web.id';
-  window.__XZ_VERSI_FITUR = 130;
+  window.__XZ_VERSI_FITUR = 131;
   window.__XZ_BASE = BASE;
   window.__XZ_API = API;
   window.__XZ_API_URL = function (v) { return urlApi(v) || v; };
@@ -20,17 +16,11 @@
       var u = new URL(v, location.href);
       var p = u.pathname;
       if (p.indexOf(BASE + '/') === 0) p = p.slice(BASE.length);
-      // Sudah hasil rewrite proxy: jangan rewrite lagi. Dulu img bukti
-      // /api/.../file -> /api/proxy/?__path=... lalu MutationObserver
-      // rewrite /api/proxy/ berulang tanpa henti + img reload terus
-      // = menu Transaksi hang/tab crash.
       if (p.indexOf('/api/proxy/') === 0) return null;
       if ((u.origin === location.origin ||
            u.origin === 'https://portal.weare.web.id' ||
            u.origin === 'https://api.weare.web.id') && pathApi(p)) {
-        // Vercel trailingSlash:true me-308 API tanpa slash akhir.
         if (VERCEL && p.slice(-1) !== '/') p += '/';
-        // Function proxy same-origin /api/proxy/?__path=<path API Worker>
         if (VERCEL) return '/api/proxy/?__path=' +
           encodeURIComponent(p.slice(1)) +
           (u.search ? '&' + u.search.slice(1) : '') + u.hash;
@@ -96,9 +86,6 @@
     });
   }
   function betulkan(el) {
-    // Sekali query per subtree yang ditambah; mutasi atribut hanya
-    // elemen itu sendiri (dulu scan ulang semua turunan = hang saat
-    // render chat/katalog besar).
     betulkanSatu(el);
     if (el && el.querySelectorAll) {
       el.querySelectorAll('[src],[href],[poster],[action]')

@@ -1,4 +1,4 @@
-const CACHE = 'xinzui-pages-v130';
+const CACHE = 'xinzui-pages-v131';
 const BASE = '/xinzui-labs';
 const SHELL = ["/xinzui-labs/", "/xinzui-labs/manifest.webmanifest", "/xinzui-labs/assets/pages-api.js", "/xinzui-labs/assets/process.js", "/xinzui-labs/assets/logo-landing.webp", "/xinzui-labs/assets/favicon.png", "/xinzui-labs/assets/icon-192.png"];
 self.addEventListener('install', (e) => {
@@ -34,8 +34,8 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== self.location.origin) return;
   if (!url.pathname.startsWith(BASE + '/')) return;
   if (url.pathname.indexOf('/api/') !== -1) return;
-  // Network-first semua HTML/app/aset handler: deploy baru langsung
-  // tampil, cache lama hanya fallback offline (akar bug v73).
+  if (url.pathname.indexOf(BASE + '/app/') === 0 ||
+      url.pathname.indexOf(BASE + '/akses-labs') === 0) return;
   const jaringan = fetch(req, { cache: 'no-cache' }).then((res) => {
     if (res.ok) {
       const copy = res.clone();
