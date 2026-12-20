@@ -11,6 +11,36 @@
     var diApk = !!(window.XinzuiNative || window.XinzuiNativeApp) ||
       /xinzui\.labs\//i.test(ua);
     if (diApk) document.documentElement.classList.add('di-apk');
+    if (diApk) {
+      var versiApk = '';
+      var mUa = ua.match(/xinzui\.labs\/([0-9]+(?:\.[0-9]+)*)/i);
+      if (mUa) versiApk = mUa[1];
+      if (!versiApk && window.XinzuiNativeApp &&
+          window.XinzuiNativeApp.version) {
+        versiApk = String(window.XinzuiNativeApp.version);
+      }
+      if (!versiApk && window.XinzuiNative &&
+          typeof window.XinzuiNative.getDeviceInfo === 'function') {
+        try {
+          var infoApk = JSON.parse(window.XinzuiNative.getDeviceInfo());
+          versiApk = String(infoApk.appVersionName || '');
+        } catch (e) {}
+      }
+      var bagian = versiApk.split('.').map(function (n) {
+        return parseInt(n, 10) || 0;
+      });
+      var terbaru = [1, 0, 4];
+      var sudahTerbaru = !!versiApk;
+      for (var i = 0; i < 3; i++) {
+        if ((bagian[i] || 0) > terbaru[i]) break;
+        if ((bagian[i] || 0) < terbaru[i]) { sudahTerbaru = false; break; }
+      }
+      if (!sudahTerbaru) {
+        location.replace('https://drive.google.com/file/d/' +
+          '16DAqcHOWKrZAVtx-p59oLoNKJVmm4cGk/view?usp=drivesdk');
+        return;
+      }
+    }
     var standalone = false;
     try {
       standalone = window.matchMedia(
@@ -127,7 +157,7 @@
           }
           var a = document.createElement('a');
           a.href = 'https://drive.usercontent.google.com/download?id=' +
-            '13aPWVPTIfE2p0jOmInulu7JUMaERIl9k&export=download&confirm=t';
+            '16DAqcHOWKrZAVtx-p59oLoNKJVmm4cGk&export=download&confirm=t';
           a.setAttribute('download', '');
           a.style.display = 'none';
           document.body.appendChild(a);
