@@ -42,7 +42,7 @@ ol.langkah{margin:0;padding-left:22px;font-weight:700;line-height:2}
 #sheet a{min-height:52px;display:flex;align-items:center;justify-content:center;text-align:center;background:#eef4ff;color:#14213d;border-radius:14px;text-decoration:none;font-weight:800;font-size:12px;padding:6px}
 @media(max-width:430px){.topbar h1{font-size:16px}}
 .kembali{margin-bottom:12px}.view[hidden]{display:none}
-td.cari{min-width:180px;background:#fffdf0}
+td.cari,th.cari{min-width:280px;background:#fffdf0}
 .manual{margin-top:12px;border-top:1px dashed #cfdbee;padding-top:12px}
 </style></head><body>
 <header class="topbar"><img src="/xinzui-labs/assets/icon-192.png" alt="Logo XINZUI.LABS"><div><div class="portal-brand">PORTAL XINZUI.LABS 2026 V1.00</div><h1>STOCK OPNAME V2</h1><div class="toko" id="tokoLbl">Cetak Selisih SO</div></div></header>
@@ -251,12 +251,12 @@ $('fSelisih').onsubmit=async e=>{
    msg.textContent='Proses SO pada tanggal '+d.dateSo+' belum dilakukan.';return;
   }
   msg.textContent='';
-  const kolom=(d.kolom&&d.kolom.length===10)?d.kolom:['Subdept','PLU','Barcode','Deskripsi','Kemasan','Rak','Stock Fisik Input','Pencarian','Selisih Qty SO','Selisih Rupiah'];
+  const kolom=['Subdept','PLU','Barcode','Deskripsi','Kemasan','Rak','Stock Fisik Input','Pencarian','Selisih Qty SO','Selisih Rupiah'];
   const baris=d.rows.map(r=>[r.subdept,r.plu,r.barcode,r.deskripsi,r.kemasan,r.rak,
    r.fisik,'',r.qtySo,r.rp]);
   const total=['','','','TOTAL','','',d.total.fisik,'',d.total.qtySo,d.total.rp];
   $('hasil').innerHTML='<div class="tblwrap"><table><thead><tr>'+
-   kolom.map((k,i)=>'<th class="'+(i>=6&&i!==7?'num':'')+'">'+esc(k)+'</th>').join('')+
+   kolom.map((k,i)=>'<th class="'+(i>=6&&i!==7?'num ':'')+(i===7?'cari':'')+'">'+esc(k)+'</th>').join('')+
    '</tr></thead><tbody>'+
    baris.map(r=>'<tr>'+r.map(selHtml).join('')+'</tr>').join('')+
    '</tbody><tfoot><tr>'+total.map(selHtml).join('')+'</tr></tfoot></table></div>';
