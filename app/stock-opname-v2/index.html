@@ -27,6 +27,8 @@ table{border-collapse:collapse;width:100%;font-size:13px}
 th,td{padding:7px 9px;border:1px solid #dbe7f5;text-align:left;white-space:nowrap}
 th{background:#dce9f7;position:sticky;top:0;z-index:2;font-weight:800}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.kuning td{background:#fff2b3}
+tr.kuning td.num{background:#ffe45c;font-weight:900}
 tbody tr:nth-child(even){background:#f7faff}
 tfoot td{font-weight:900;background:#eef4ff}
 .neg{color:#d92d20;font-weight:800}.pos{color:#128c4a;font-weight:800}
@@ -231,7 +233,7 @@ async function apiPost(path,body,retry,timeoutMs){
 }
 function tabelRak(items){
  return items.length?'<div class="tblwrap"><table><thead><tr><th class="num">OH</th><th>PLU</th><th>Barcode</th><th>Deskripsi</th></tr></thead><tbody>'
-  +items.map(x=>'<tr><td class="num">'+esc(x.ketOh??x.oh??'-')+'</td><td>'+esc(x.plu)+'</td><td>'+esc(x.barcode||'-')+'</td><td>'+esc(x.deskripsi||'')+'</td></tr>').join('')
+  +items.map(x=>'<tr'+(x.kuning?' class="kuning"':'')+'><td class="num">'+esc(x.ketOh??x.oh??'-')+'</td><td>'+esc(x.plu)+'</td><td>'+esc(x.barcode||'-')+'</td><td>'+esc(x.deskripsi||'')+'</td></tr>').join('')
   +'</tbody></table></div>':'';
 }
 async function bagikanFile(url,nama){
