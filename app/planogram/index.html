@@ -144,7 +144,7 @@ $('fRak').onsubmit=async e=>{e.preventDefault();const msg=$('msg');msg.className
   for(let i=0;i<12&&(dataRak.rhBelumLengkap||0)>0;i++){
    if(dataRak.rhBelumLengkap>=sisaLama){if(++macet>=2)break}else macet=0;
    sisaLama=dataRak.rhBelumLengkap;
-   msg.textContent='Memuat RH... sisa '+dataRak.rhBelumLengkap+' item';
+   msg.textContent='Memuat OH/RH... sisa '+dataRak.rhBelumLengkap+' item';
    await new Promise(r=>setTimeout(r,600));
    dataRak=await api(path);renderRak()}
  }catch(err){msg.className='msg err';msg.textContent=err.message}};
