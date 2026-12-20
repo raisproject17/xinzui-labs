@@ -15,18 +15,19 @@ button.ghost,.btn.ghost{background:#eef4ff;color:#1463ff}
 .msg{min-height:22px;font-weight:700;margin-top:10px}.msg.err{color:#d92d20}.msg.ok{color:#128c4a}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:700px){.grid{grid-template-columns:repeat(3,1fr)}}
 .kv{background:#f7faff;border:1px solid #e1e7f0;border-radius:14px;padding:12px}.kv b{display:block;font-size:12px;color:#5a6478;text-transform:uppercase;letter-spacing:.5px}.kv span{font-size:17px;font-weight:800;word-break:break-word}
-/* Referensi user: Shelving N + produk, No/PLU/Deskripsi/RH/OH,
+/* Referensi user: Shelving N + produk, No/PLU/Barcode/Deskripsi/RH/OH,
    mobile satu ukuran tanpa slider horizontal. */
 .shelving{border:2px solid #14213d;border-radius:10px;overflow:hidden;margin-bottom:12px;background:#fff}
 .shelving-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;color:#fff;font-weight:900;font-size:16px}
 .shelving-head small{font-size:13px;white-space:nowrap}
-table.plano{border-collapse:collapse;width:100%;table-layout:fixed;font-size:13px}
-table.plano th,table.plano td{padding:7px 6px;border-bottom:1px solid #e3e9f2;text-align:left;vertical-align:top;word-break:break-word}
+table.plano{border-collapse:collapse;width:100%;table-layout:fixed;font-size:12px}
+table.plano th,table.plano td{padding:7px 4px;border-bottom:1px solid #e3e9f2;text-align:left;vertical-align:top;word-break:break-word}
 table.plano th{background:#eef4ff;font-size:12px}
-table.plano .c-no{width:30px;text-align:center;color:#5a6478;font-weight:700}
-table.plano .c-plu{width:64px;font-weight:900}
-table.plano .c-rh{width:52px;text-align:right;color:#d92d20;font-weight:800;white-space:nowrap}
-table.plano .c-oh{width:46px;text-align:right;color:#128c4a;font-weight:900}
+table.plano .c-no{width:26px;text-align:center;color:#5a6478;font-weight:700}
+table.plano .c-plu{width:54px;font-weight:900}
+table.plano .c-barcode{width:82px;font-size:11px;word-break:break-all}
+table.plano .c-rh{width:42px;text-align:right;color:#d92d20;font-weight:800;white-space:nowrap}
+table.plano .c-oh{width:38px;text-align:right;color:#128c4a;font-weight:900}
 .export-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .export-row button{min-width:0;padding:0 4px;white-space:nowrap;font-size:13px;min-height:48px}
 .item{width:100%;text-align:left;background:#fff;color:#14213d;border:1px solid #e1e7f0;margin-bottom:8px;justify-content:space-between;gap:10px}
@@ -100,10 +101,10 @@ function renderRak(){if(!dataRak)return;const f=$('filter').value.trim().toLower
   return '<div class="shelving"><div class="shelving-head" style="background:'
    +WARNA_SHELVING[gi%WARNA_SHELVING.length]+'"><span>'+esc(g.nama)+'</span><small>'
    +items.length+' produk</small></div>'
-   +'<table class="plano"><colgroup><col class="c-no"><col class="c-plu"><col><col class="c-rh"><col class="c-oh"></colgroup>'
-   +'<thead><tr><th class="c-no">No</th><th>PLU</th><th>Deskripsi</th><th class="c-rh">RH</th><th class="c-oh">Stock OH</th></tr></thead><tbody>'
+   +'<table class="plano"><colgroup><col class="c-no"><col class="c-plu"><col class="c-barcode"><col><col class="c-rh"><col class="c-oh"></colgroup>'
+   +'<thead><tr><th class="c-no">No</th><th>PLU</th><th>Barcode</th><th>Deskripsi</th><th class="c-rh">RH</th><th class="c-oh">Stock OH</th></tr></thead><tbody>'
    +items.map(x=>'<tr><td class="c-no">'+x.no+'</td><td class="c-plu">'+esc(x.plu)
-     +'</td><td>'+esc(x.deskripsi)+'</td><td class="c-rh">'
+     +'</td><td class="c-barcode">'+esc(x.barcode||'-')+'</td><td>'+esc(x.deskripsi)+'</td><td class="c-rh">'
      +(x.rh===null||x.rh===undefined?'-':esc(x.rh)+' hr')
      +'</td><td class="c-oh">'+esc(x.oh??'-')+'</td></tr>').join('')
    +'</tbody></table></div>'}).join('');
