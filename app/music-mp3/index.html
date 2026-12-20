@@ -83,7 +83,7 @@ body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;bac
 </style></head><body>
 <header class="topbar"><img src="/xinzui-labs/assets/icon-192.png" alt="Logo XINZUI.LABS"><div><div class="portal-brand">PORTAL XINZUI.LABS 2026 V1.00</div><h1>MUSIC MP3</h1><div class="toko" id="tokoLbl">Cari · Putar</div></div></header>
 <main class="wrap">
-<form id="fCari"><div class="cari">
+<form id="fCari" onsubmit="return false"><div class="cari">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
 <input id="q" placeholder="Cari lagu atau artis" autocomplete="off" aria-label="Cari lagu atau artis">
 <button type="submit">Cari</button></div></form>
@@ -223,7 +223,7 @@ async function cari(q){
   '<div class="skeleton"><div class="sk-img"></div><div><div class="sk-line"></div><div class="sk-line pendek"></div></div></div>').join('');
  try{
   const r=await fetch('/app/music-mp3/api/search?q='+encodeURIComponent(q),
-   {headers:{Accept:'application/json'}});
+   {headers:{Accept:'application/json'},credentials:'include'});
   const d=await r.json().catch(()=>({}));
   if(!r.ok||!d.ok)throw new Error(d.pesan||'Gagal');
   if(d.toko)$('tokoLbl').textContent=[d.toko.kodeToko,d.toko.namaToko].filter(Boolean).join(' · ');
@@ -240,11 +240,11 @@ async function cari(q){
    el.onclick=()=>putar(Number(el.dataset.i)));
  }catch(err){$('hasil').innerHTML='';msg.className='msg err';msg.textContent=err.message}
 }
-$('fCari').onsubmit=e=>{
- e.preventDefault();
+$('fCari').addEventListener('submit',e=>{
+ e.preventDefault();e.stopPropagation();
  const q=$('q').value.trim();
  if(!q){const msg=$('msg');msg.className='msg err';msg.textContent='Isi judul lagu atau artis';return}
  cari(q);
-};
+});
 </script>
 <script src="/xinzui-labs/assets/process.js?v=103"></script></body></html>
