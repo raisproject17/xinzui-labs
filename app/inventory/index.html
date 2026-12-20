@@ -1,5 +1,5 @@
 <!doctype html><html lang="id"><head>
-<script src="/xinzui-labs/assets/pages-api.js?v=96"></script><meta charset="utf-8">
+<script src="/xinzui-labs/assets/pages-api.js?v=97"></script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>INVENTORY | XINZUI.LABS</title><link rel="icon" href="/xinzui-labs/assets/inventory.svg"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#eef1f5;color:#14213d;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
@@ -52,8 +52,9 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #1463
 </main>
 <div id="scanBackdrop" hidden><section class="scan-card" role="dialog" aria-modal="true" aria-label="Scan Barcode">
 <div class="scan-head"><h2>Scan Barcode</h2><button type="button" class="ghost" id="btnScanStop" aria-label="Tutup Scan">Tutup</button></div>
-<div class="scan-frame"><video id="scanVideo" playsinline muted></video></div>
+<div class="scan-frame" id="scanFrame"><video id="scanVideo" playsinline muted></video></div>
 <div id="scanStatus">Membuka kamera...</div>
+<form id="fScanManual"><div class="row"><input id="scanManual" placeholder="Barcode manual" autocomplete="off" inputmode="numeric"><button type="submit">Cari</button></div></form>
 </section></div>
 <div id="sheetBackdrop" hidden></div>
 <div id="sheet" role="dialog" aria-label="Menu aplikasi" hidden><div class="ps-grid"><a href="/xinzui-labs/app/inventory/">INVENTORY</a><a href="/xinzui-labs/app/planogram/">PLANOGRAM</a><a href="/xinzui-labs/app/jadwal-so/">JADWAL SO</a><a href="/xinzui-labs/app/daily-performance/">DAILY PERFORMANCE</a><a href="/xinzui-labs/app/stock-opname-v2/">STOCK OPNAME V2</a><a href="/xinzui-labs/app/report-23-24/">REPORT 23 &amp; 24</a><a href="/xinzui-labs/app/mutasi-per-plu/">MUTASI PER PLU</a><a href="/xinzui-labs/app/clerk/">CLERK 0 RP</a><a href="/xinzui-labs/app/penjualan-kasir-sementara/">PENJUALAN KASIR SEMENTARA</a><a href="/xinzui-labs/app/lpb-pda/">LPB PDA</a><a href="/xinzui-labs/app/report-39/">REPORT 39</a><a href="/xinzui-labs/app/music-mp3/">MUSIC MP3</a><a class="kuning" href="#" data-popup-judul="SO PDA" data-popup-teks="COMING SOON">SO PDA<br><small>COMING SOON</small></a><a class="kuning" href="#" data-popup-judul="STOCK OPNAME V1" data-popup-teks="maintenance">STOCK OPNAME V1<br><small>maintenance</small></a><a class="kuning" href="#" data-popup-judul="AKSES CCTV" data-popup-teks="COMING SOON">AKSES CCTV<br><small>COMING SOON</small></a><a href="/xinzui-labs/app/forum/">FORUM DISKUSI</a><a class="kuning" href="#" data-popup-judul="COMING SOON" data-popup-teks="COMING SOON">COMING SOON<br><small>COMING SOON</small></a></div></div>
@@ -107,21 +108,29 @@ async function tampilDetail(x){const msg=$('msg');msg.className='msg';msg.textCo
  $('detail').innerHTML=h;msg.textContent='';$('detailCard').scrollIntoView({behavior:'smooth'});
  }catch(e){msg.className='msg err';msg.textContent=e.message}}
 
-let scanStream=null,scanTimer=null;
-function stopScan(){if(scanTimer)clearInterval(scanTimer);scanTimer=null;
+let scanStream=null,scanTimer=null,scanToken=0;
+function stopScan(){scanToken++;if(scanTimer)clearInterval(scanTimer);scanTimer=null;
  if(scanStream)scanStream.getTracks().forEach(t=>t.stop());scanStream=null;
  $('scanBackdrop').hidden=true;const v=$('scanVideo');if(v)v.srcObject=null}
 $('btnScanStop').onclick=stopScan;$('scanBackdrop').addEventListener('click',e=>{if(e.target.id==='scanBackdrop')stopScan()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('scanBackdrop').hidden)stopScan()});
+$('fScanManual').onsubmit=async e=>{e.preventDefault();const nilai=$('scanManual').value.trim();
+ if(!nilai){$('scanStatus').textContent='Isi barcode manual';$('scanManual').focus();return}
+ stopScan();$('q').value=nilai;await detailQ(nilai)};
 $('btnScan').onclick=async()=>{
- const msg=$('msg');
+ const msg=$('msg');const token=++scanToken;
+ $('scanBackdrop').hidden=false;$('scanManual').value='';
  if(!('BarcodeDetector' in window)||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-  msg.className='msg err';msg.textContent='Scan barcode tidak didukung browser ini, ketik barcode manual';return}
- $('scanBackdrop').hidden=false;$('scanStatus').textContent='Membuka kamera...';
+  $('scanFrame').hidden=true;
+  $('scanStatus').textContent='Scan barcode tidak didukung browser ini. Ketik barcode manual di bawah.';
+  $('scanManual').focus();return}
+ $('scanFrame').hidden=false;$('scanStatus').textContent='Membuka kamera...';
  try{
-  scanStream=await navigator.mediaDevices.getUserMedia(
+  const stream=await navigator.mediaDevices.getUserMedia(
    {video:{facingMode:{ideal:'environment'}},audio:false});
-  $('scanBackdrop').hidden=false;$('scanStatus').textContent='Membuka kamera...';
+  if(token!==scanToken||$('scanBackdrop').hidden){stream.getTracks().forEach(t=>t.stop());return}
+  scanStream=stream;
   const video=$('scanVideo');video.srcObject=scanStream;await video.play();
+  if(token!==scanToken)return;
   const detector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf']});
   $('scanStatus').textContent='Arahkan kamera ke barcode';
   scanTimer=setInterval(async()=>{
@@ -133,8 +142,10 @@ $('btnScan').onclick=async()=>{
      await detailQ(nilai);
     }}catch(e){}
   },350);
- }catch(e){if(scanStream)scanStream.getTracks().forEach(t=>t.stop());scanStream=null;
-  $('scanStatus').textContent='Kamera tidak bisa dibuka. Izinkan kamera, lalu Tutup dan coba lagi.'}
+ }catch(e){if(token!==scanToken)return;
+  if(scanStream)scanStream.getTracks().forEach(t=>t.stop());scanStream=null;
+  $('scanFrame').hidden=true;
+  $('scanStatus').textContent='Kamera tidak bisa dibuka. Izinkan kamera, atau ketik barcode manual di bawah.'}
 };
 $('fCari').onsubmit=async e=>{e.preventDefault();const q=$('q').value.trim();const msg=$('msg');
  if(!q){msg.className='msg err';msg.textContent='Isi PLU, barcode, atau nama';return}
@@ -150,4 +161,4 @@ async function detailQ(q){const msg=$('msg');msg.className='msg';msg.textContent
    document.querySelectorAll('[data-plu]').forEach(b=>b.onclick=()=>detail(b.dataset.plu));return}
   msg.className='msg err';msg.textContent=err.message}}
 </script>
-<script src="/xinzui-labs/assets/process.js?v=96"></script></body></html>
+<script src="/xinzui-labs/assets/process.js?v=97"></script></body></html>
