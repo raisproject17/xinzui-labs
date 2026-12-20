@@ -506,7 +506,8 @@ $('btnProsesGrand').onclick=async()=>{
   $('grandBagikan').hidden=!itemsGrand.length;
   m.className='msg ok';
   m.textContent=itemsGrand.length?'Rak '+rakGrand+' · '+itemsGrand.length+' item'
-   :'Tidak ada plano rak '+rakGrand;
+   +(d.toko?' · Toko '+d.toko.kodeToko:'')
+   :'Tidak ada plano rak '+rakGrand+(d.toko?' · Toko '+d.toko.kodeToko:'');
   $('grandHeader').scrollIntoView({behavior:'smooth',block:'start'});
  }catch(err){m.className='msg err';m.textContent=err.message}
  $('btnProsesGrand').disabled=false;

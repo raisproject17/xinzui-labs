@@ -1199,6 +1199,29 @@ async function sidikDevice(){const bahan=[navigator.userAgent,screen.width+'x'+s
 function idStabil(key){let id=localStorage.getItem(key);
  if(!id){id=[...crypto.getRandomValues(new Uint8Array(16))]
   .map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem(key,id)}return id}
+// Identitas device APK: bridge native memberi HASH Android ID +
+// merk/model/Android (ID mentah tidak pernah keluar dari shell).
+// Web/PWA dibedakan dari display-mode standalone.
+function infoDeviceLogin(){
+ let native=null;
+ try{
+  if(window.XinzuiNative&&window.XinzuiNative.getDeviceInfo){
+   const d=JSON.parse(window.XinzuiNative.getDeviceInfo()||'{}');
+   if(d&&d.ok&&/^[a-f0-9]{64}$/i.test(String(d.deviceIdHash||''))){
+    native={androidHash:String(d.deviceIdHash).toLowerCase(),
+     merk:String(d.manufacturer||d.brand||'').slice(0,60),
+     model:String(d.model||'').slice(0,80),
+     android:String(d.androidVersion||'').slice(0,30),
+     appVersion:String(d.appVersionName||'').slice(0,30)};
+   }
+  }
+ }catch(e){}
+ const pwa=!!(window.matchMedia&&
+  window.matchMedia('(display-mode: standalone)').matches)||
+  window.navigator.standalone===true;
+ return {sumberDevice:native?'APK':(pwa?'PWA':'Web'),
+  deviceNative:native};
+}
 function lokasiWajib(){return new Promise((res,rej)=>{
  if(!navigator.geolocation)return rej(new Error('Aktifkan GPS untuk login'));
  navigator.geolocation.getCurrentPosition(
@@ -1217,6 +1240,7 @@ async function kirimRequestResetDevice(pinOverride){
   devicePublicKey:{kty:pub.kty,crv:pub.crv,x:pub.x,y:pub.y},
   fingerprint:await sidikDevice(),clientDeviceId:idStabil('clerk_device_id'),
   checkOhDeviceId:idStabil('cekexp_device'),
+  ...infoDeviceLogin(),
   namaDevice:navigator.userAgent.slice(0,80)})});
 }
 async function popupCountdownReset(d){
@@ -1326,6 +1350,7 @@ $('btnLogin').onclick=async()=>{
    devicePublicKey:{kty:pub.kty,crv:pub.crv,x:pub.x,y:pub.y},
    fingerprint:await sidikDevice(),clientDeviceId:idStabil('clerk_device_id'),
    checkOhDeviceId:idStabil('cekexp_device'),
+   ...infoDeviceLogin(),
    namaDevice:navigator.userAgent.slice(0,80)})});
   $('pin').value='';
   await anim.ke('CHECK DB');

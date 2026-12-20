@@ -2191,11 +2191,30 @@ if(document.body.classList.contains('authed')&&!$('chatCard').hidden)
     });
     if (u.clerk) limitDev = Math.max(limitDev,
       Number(u.clerk.maks_device) || 1);
+    var waktuDev = function (v) {
+      return v ? String(v).slice(0, 16).replace('T', ' ') : '-';
+    };
     var daftarDev = dev && dev.devices && dev.devices.length
       ? dev.devices.map(function (d) {
-          return esc(d.nama || 'Device') + ' · terakhir ' +
-            esc(d.terakhir ? String(d.terakhir).slice(0, 16).replace('T', ' ') : '-');
-        }).join('<br>') : '-';
+          var sumber = ['APK', 'PWA', 'Web'].includes(d.sumber)
+            ? d.sumber : 'Web';
+          var model = [d.merk, d.model].filter(Boolean).join(' ');
+          return '<div style="border:1px solid #dbe4f5;border-radius:12px;' +
+            'padding:10px;margin:6px 0">' +
+            '<div><b>ID DEVICE</b> ' + esc(d.idPendek || '-') + '</div>' +
+            '<div><b>SUMBER</b> ' + esc(sumber) +
+            (model ? ' · <b>MODEL</b> ' + esc(model) : '') +
+            (d.android ? ' · <b>ANDROID</b> ' + esc(d.android) : '') +
+            ' · <b>FCM</b> ' + (d.fcm ? 'TERDAFTAR' : '-') + '</div>' +
+            '<div><b>PERTAMA</b> ' + esc(waktuDev(d.pertama)) +
+            ' · <b>TERAKHIR</b> ' + esc(waktuDev(d.terakhir)) + '</div>' +
+            (d.idPendek
+              ? '<div class="actions"><button class="ghost" ' +
+                'data-reset-device-satu="' + esc(u.nik) + '" ' +
+                'data-id-pendek="' + esc(d.idPendek) +
+                '">RESET DEVICE</button></div>' : '') +
+            '</div>';
+        }).join('') : '-';
     var reqDev = dev && dev.requestReset &&
       dev.requestReset.status === 'menunggu'
       ? 'MENUNGGU RESET MANUAL' : '-';
@@ -2233,7 +2252,7 @@ if(document.body.classList.contains('authed')&&!$('chatCard').hidden)
       '<div><b>OH / Stock Opname</b>' + (u.ohAktif ? 'AKTIF' : 'TIDAK AKTIF') + '</div>' +
       '<div><b>Entitlement</b>' + ent + '</div>' +
       '<div><b>Used Device</b>' + (dev ? dev.jumlah : 0) + ' / ' + limitDev + '</div>' +
-      '<div><b>Session Device</b>' + daftarDev + '</div>' +
+      '<div><b>ID DEVICE</b>' + daftarDev + '</div>' +
       '<div><b>Request Reset Device</b>' + reqDev + '</div>' +
       '<div><b>User Khusus</b>' + (u.userKhusus ? 'AKTIF' : 'TIDAK') + '</div>' +
       '<div><b>TaskForce</b>' +
@@ -2268,6 +2287,17 @@ if(document.body.classList.contains('authed')&&!$('chatCard').hidden)
         var d = await adminAction({ aksi: 'taskforce',
           nik: b.dataset.detailTaskforce, aktif: aktif });
         if (d) loadOverview();
+      };
+    });
+    document.querySelectorAll('[data-reset-device-satu]').forEach(function (b) {
+      b.onclick = async function () {
+        if (!await konfirmasiCard('Reset device ' + b.dataset.idPendek +
+          ' user ini?')) return;
+        b.disabled = true;
+        var d = await adminAction({ aksi: 'reset-device-satu',
+          nik: b.dataset.resetDeviceSatu, idPendek: b.dataset.idPendek });
+        if (d) { await loadOverview(); detailUser(u.nik, box); }
+        else b.disabled = false;
       };
     });
   }
