@@ -15,8 +15,20 @@ button.ghost,.btn.ghost{background:#eef4ff;color:#1463ff}
 .msg{min-height:22px;font-weight:700;margin-top:10px}.msg.err{color:#d92d20}.msg.ok{color:#128c4a}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:700px){.grid{grid-template-columns:repeat(3,1fr)}}
 .kv{background:#f7faff;border:1px solid #e1e7f0;border-radius:14px;padding:12px}.kv b{display:block;font-size:12px;color:#5a6478;text-transform:uppercase;letter-spacing:.5px}.kv span{font-size:17px;font-weight:800;word-break:break-word}
-.tblwrap{overflow:auto;border:1px solid #e1e7f0;border-radius:14px;max-height:65dvh}
-table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:8px 10px;border-bottom:1px solid #edf2f9;text-align:left;white-space:nowrap}th{background:#eef4ff;position:sticky;top:0;z-index:2}
+/* Referensi user: Shelving N + produk, No/PLU/Deskripsi/RH/OH,
+   mobile satu ukuran tanpa slider horizontal. */
+.shelving{border:2px solid #14213d;border-radius:10px;overflow:hidden;margin-bottom:12px;background:#fff}
+.shelving-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;color:#fff;font-weight:900;font-size:16px}
+.shelving-head small{font-size:13px;white-space:nowrap}
+table.plano{border-collapse:collapse;width:100%;table-layout:fixed;font-size:13px}
+table.plano th,table.plano td{padding:7px 6px;border-bottom:1px solid #e3e9f2;text-align:left;vertical-align:top;word-break:break-word}
+table.plano th{background:#eef4ff;font-size:12px}
+table.plano .c-no{width:30px;text-align:center;color:#5a6478;font-weight:700}
+table.plano .c-plu{width:64px;font-weight:900}
+table.plano .c-rh{width:52px;text-align:right;color:#d92d20;font-weight:800;white-space:nowrap}
+table.plano .c-oh{width:46px;text-align:right;color:#128c4a;font-weight:900}
+.export-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.export-row button{min-width:0;padding:0 4px;white-space:nowrap;font-size:13px;min-height:48px}
 .item{width:100%;text-align:left;background:#fff;color:#14213d;border:1px solid #e1e7f0;margin-bottom:8px;justify-content:space-between;gap:10px}
 .item small{color:#5a6478;font-weight:700}.oh{font-size:20px;font-weight:900;color:#1463ff}
 .menu-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:700px){.menu-grid{grid-template-columns:repeat(3,1fr)}}
@@ -37,7 +49,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:8px 10px;
 <section class="card"><h2>Planogram per Rak</h2>
 <form id="fRak"><div class="row"><select id="rak" required><option value="">Memuat rak…</option></select><button type="submit">Tampilkan</button></div></form>
 <div class="row" style="margin-top:10px"><input id="filter" placeholder="Filter PLU / nama / barcode"></div>
-<div class="msg" id="msg"></div><div id="hasil"></div></section>
+<div class="msg" id="msg"></div><div class="export-row" id="bagikanRow" hidden><button type="button" class="ghost" data-bagikan="png">Bagikan Gambar</button><button type="button" class="ghost" data-bagikan="pdf">Bagikan PDF</button><button type="button" class="ghost" data-bagikan="excel">Bagikan Excel</button></div><div id="hasil" style="margin-top:12px"></div></section>
 </main>
 <div id="sheetBackdrop" hidden></div>
 <div id="sheet" role="dialog" aria-label="Menu aplikasi" hidden><div class="ps-grid"><a href="/xinzui-labs/app/inventory/">INVENTORY</a><a href="/xinzui-labs/app/planogram/">PLANOGRAM</a><a href="/xinzui-labs/app/jadwal-so/">JADWAL SO</a><a href="/xinzui-labs/app/daily-performance/">DAILY PERFORMANCE</a><a href="/xinzui-labs/app/stock-opname-v2/">STOCK OPNAME V2</a><a href="/xinzui-labs/app/report-23-24/">REPORT 23 &amp; 24</a><a href="/xinzui-labs/app/mutasi-per-plu/">MUTASI PER PLU</a><a href="/xinzui-labs/app/clerk/">CLERK 0 RP</a><a href="/xinzui-labs/app/penjualan-kasir-sementara/">PENJUALAN KASIR SEMENTARA</a><a href="/xinzui-labs/app/lpb-pda/">LPB PDA</a><a href="/xinzui-labs/app/report-39/">REPORT 39</a><a href="/xinzui-labs/app/music-mp3/">MUSIC MP3</a><a class="kuning" href="#" data-popup-judul="SO PDA" data-popup-teks="COMING SOON">SO PDA<br><small>COMING SOON</small></a><a class="kuning" href="#" data-popup-judul="STOCK OPNAME V1" data-popup-teks="maintenance">STOCK OPNAME V1<br><small>maintenance</small></a><a class="kuning" href="#" data-popup-judul="AKSES CCTV" data-popup-teks="COMING SOON">AKSES CCTV<br><small>COMING SOON</small></a><a href="/xinzui-labs/app/forum/">FORUM DISKUSI</a><a class="kuning" href="#" data-popup-judul="COMING SOON" data-popup-teks="COMING SOON">COMING SOON<br><small>COMING SOON</small></a></div></div>
@@ -78,16 +90,62 @@ $('menuBtn').onclick=()=>{const buka=sheet.hidden;sheet.hidden=!buka;backdrop.hi
 backdrop.onclick=()=>{sheet.hidden=true;backdrop.hidden=true};
 
 let dataRak=null;
+const WARNA_SHELVING=['#6d28a8','#0f766e','#b45309','#1d4ed8','#be123c','#15803d','#a21caf','#0369a1'];
 function renderRak(){if(!dataRak)return;const f=$('filter').value.trim().toLowerCase();
- const baris=f?dataRak.baris.filter(r=>r.join(' ').toLowerCase().includes(f)):dataRak.baris;
- $('hasil').innerHTML=tabelHtml(dataRak.kolom,baris);
- $('msg').textContent='Rak '+dataRak.rak+' · '+baris.length+' item'}
+ let total=0;
+ const html=(dataRak.shelving||[]).map((g,gi)=>{
+  const items=f?g.items.filter(x=>(x.plu+' '+x.barcode+' '+x.deskripsi).toLowerCase().includes(f)):g.items;
+  if(!items.length)return '';
+  total+=items.length;
+  return '<div class="shelving"><div class="shelving-head" style="background:'
+   +WARNA_SHELVING[gi%WARNA_SHELVING.length]+'"><span>'+esc(g.nama)+'</span><small>'
+   +items.length+' produk</small></div>'
+   +'<table class="plano"><colgroup><col class="c-no"><col class="c-plu"><col><col class="c-rh"><col class="c-oh"></colgroup>'
+   +'<thead><tr><th class="c-no">No</th><th>PLU</th><th>Deskripsi</th><th class="c-rh">RH</th><th class="c-oh">Stock OH</th></tr></thead><tbody>'
+   +items.map(x=>'<tr><td class="c-no">'+x.no+'</td><td class="c-plu">'+esc(x.plu)
+     +'</td><td>'+esc(x.deskripsi)+'</td><td class="c-rh">'
+     +(x.rh===null||x.rh===undefined?'-':esc(x.rh)+' hr')
+     +'</td><td class="c-oh">'+esc(x.oh??'-')+'</td></tr>').join('')
+   +'</tbody></table></div>'}).join('');
+ $('hasil').innerHTML=html||'<div class="msg">Tidak ada data</div>';
+ $('bagikanRow').hidden=!dataRak.total;
+ $('msg').textContent='Rak '+dataRak.rak+' · '+total+' item'}
 $('filter').oninput=renderRak;
+async function bagikanFile(url,nama){
+ const r=await fetch(url,{credentials:'include'});
+ if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.pesan||'Gagal')}
+ const blob=await r.blob();
+ const file=new File([blob],nama,{type:blob.type});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){
+  await navigator.share({files:[file],title:nama});return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download=nama;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+document.querySelectorAll('[data-bagikan]').forEach(b=>b.onclick=async()=>{
+ if(!dataRak)return;const msg=$('msg');msg.className='msg';
+ msg.textContent='Menyiapkan file...';
+ try{const ext=b.dataset.bagikan==='excel'?'xlsx':b.dataset.bagikan;
+  const t=tokoParam();
+  await bagikanFile('/app/planogram/api/export?format='+b.dataset.bagikan
+   +'&rak='+encodeURIComponent(dataRak.rak)
+   +(t?'&toko='+encodeURIComponent(t):''),
+   'Planogram-'+dataRak.rak+'.'+ext);
+  msg.className='msg ok';msg.textContent='Rak '+dataRak.rak+' siap dibagikan';
+ }catch(err){if(err.name!=='AbortError'){msg.className='msg err';msg.textContent=err.message}}});
 async function muatRak(){$('rak').innerHTML='<option value="">Memuat rak…</option>';$('msg').className='msg';$('msg').textContent='Memuat rak…';try{const d=await api('/app/planogram/api/rak');
  $('rak').innerHTML='<option value="">Pilih rak</option>'+d.rak.map(r=>'<option value="'+esc(r.kode)+'">'+esc(r.kode+(r.nama?' - '+r.nama:''))+'</option>').join('');
  $('msg').textContent=d.rak.length+' rak';}catch(e){$('rak').innerHTML='<option value="">Gagal memuat rak</option>';$('msg').className='msg err';$('msg').innerHTML='';$('msg').append(document.createTextNode(e.message+' '));const b=document.createElement('button');b.type='button';b.textContent='COBA LAGI';b.onclick=muatRak;$('msg').append(b)}}muatRak();
 $('fRak').onsubmit=async e=>{e.preventDefault();const msg=$('msg');msg.className='msg';msg.textContent='Memuat rak...';
- try{dataRak=await api('/app/planogram/api/isi?rak='+encodeURIComponent($('rak').value));renderRak();
+ try{const path='/app/planogram/api/isi?rak='+encodeURIComponent($('rak').value);
+  dataRak=await api(path);renderRak();
+  // RH/shelving diisi server per chunk: retry invocation baru
+  // sampai lengkap, berhenti bila tidak ada kemajuan.
+  let sisaLama=Infinity,macet=0;
+  for(let i=0;i<12&&(dataRak.rhBelumLengkap||0)>0;i++){
+   if(dataRak.rhBelumLengkap>=sisaLama){if(++macet>=2)break}else macet=0;
+   sisaLama=dataRak.rhBelumLengkap;
+   msg.textContent='Memuat RH... sisa '+dataRak.rhBelumLengkap+' item';
+   await new Promise(r=>setTimeout(r,600));
+   dataRak=await api(path);renderRak()}
  }catch(err){msg.className='msg err';msg.textContent=err.message}};
 </script>
 <script src="/xinzui-labs/assets/process.js?v=103"></script></body></html>
