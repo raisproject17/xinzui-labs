@@ -118,6 +118,8 @@ label.check input{width:auto;height:auto}
 .fbubble .flabel{display:block;font-size:12px;font-weight:900;color:#128c4a;margin-bottom:3px}
 .fbubble .fident{display:block;font-size:11px;color:#667781;font-weight:700;margin-bottom:4px;overflow-wrap:anywhere}
 .fbubble img{max-width:300px;width:100%;border-radius:10px;margin-top:6px;display:block}
+.img-preview-btn{display:block;border:0;background:none;padding:0;cursor:pointer;max-width:100%}
+.fbubble img,.wa-bubble img{max-width:300px;width:100%;border-radius:10px;margin-top:6px;display:block}
 .fbubble .filechip{display:flex;gap:8px;align-items:center;background:rgba(20,26,46,.06);border-radius:10px;padding:10px;margin-top:6px;color:#141a2e;text-decoration:none;font-weight:700;overflow-wrap:anywhere}
 .fbubble .fmeta{display:block;text-align:right;font-size:11px;color:#667781;margin-top:4px}
 .fbubble .factions{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
@@ -481,7 +483,30 @@ label.check input{width:auto;height:auto}
 <input id="chatNik" type="hidden" value="">
 <div class="msg" id="chatMsgAdmin"></div></section>
 </main></div><div class="ctx-menu" id="ctxMenu" hidden role="menu"></div><div id="toast" role="status" aria-live="polite"></div><script>
-const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=id=>document.getElementById(id);
+// Image inline: tipe_file data lama bisa kosong, deteksi juga dari
+// ekstensi nama file / key R2 di URL. Klik = viewer overlay,
+// file non-image tetap download.
+function fileAdalahGambar(url,tipe,nama){
+ if(String(tipe||'').startsWith('image/'))return true;
+ if(String(url||'').startsWith('data:image/'))return true;
+ const s=decodeURIComponent(String(nama||'')+' '+String(url||'')).toLowerCase();
+ return /\.(jpe?g|png|webp|gif)(\?|&|"| |$)/.test(s);}
+function htmlFileChat(url,tipe,nama,alt){
+ if(fileAdalahGambar(url,tipe,nama))
+  return '<button type="button" class="img-preview-btn" data-img-viewer="'+esc(url)+'" aria-label="Lihat gambar"><img src="'+esc(url)+'" alt="'+esc(alt||'Gambar')+'" loading="lazy"></button>';
+ return '<a class="filechip" href="'+esc(url)+'" download="'+esc(nama||'file')+'">\u{1F4C4} '+esc(nama||'File')+'</a>';}
+document.addEventListener('click',e=>{
+ const b=e.target.closest&&e.target.closest('[data-img-viewer]');
+ if(!b)return;e.preventDefault();
+ let ov=document.getElementById('imgViewerOverlay');
+ if(!ov){ov=document.createElement('div');ov.id='imgViewerOverlay';
+  ov.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:16px';
+  ov.innerHTML='<img alt="Gambar" style="max-width:100%;max-height:100%;border-radius:12px"><button type="button" aria-label="Tutup" style="position:absolute;top:14px;right:14px;width:48px;height:48px;border-radius:50%;border:0;background:#fff;font-size:24px;cursor:pointer">×</button>';
+  ov.onclick=()=>{ov.hidden=true};document.body.appendChild(ov);}
+ ov.querySelector('img').src=b.dataset.imgViewer;ov.hidden=false;});
+
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const linkify=s=>{const t=String(s??'');const re=/(https?:\/\/[^\s<>"']+)/gi;let out='',last=0,m;
  while((m=re.exec(t))){let url=m[1],tail='';
   while(/[.,;:!?]$/.test(url)){tail=url.slice(-1)+tail;url=url.slice(0,-1)}
@@ -1312,14 +1337,12 @@ async function loadForum(){try{const d=await api('/api/portal/admin/forum');
  document.querySelectorAll('[data-forum-buka]').forEach(b=>b.onclick=async()=>{
   if(!await konfirmasiCard('Buka blokir forum member ini?'))return;
   try{await aksiForum({aksi:'buka-blokir',nik:b.dataset.forumBuka})}catch(e){alert(e.message)}});
- document.querySelectorAll('[data-forum-file]').forEach(b=>b.onclick=async()=>{
+ document.querySelectorAll('[data-forum-file]').forEach(b=>{b.onclick=async()=>{
   try{const d2=await api('/api/portal/admin/legacy-image?source=forum&id='+
     encodeURIComponent(b.dataset.forumFile));
    const box=document.querySelector('[data-forum-filebox="'+b.dataset.forumFile+'"]');
-   if(box)box.innerHTML=String(d2.gambar).startsWith('data:image/')?
-    '<img src="'+esc(d2.gambar)+'" alt="File forum">':
-    '<a class="filechip" href="'+esc(d2.gambar)+'" download="'+esc(d2.namaFile||'file')+'">📄 '+esc(d2.namaFile||'File')+'</a>';
-  }catch(e){alert(e.message)}});
+   if(box)box.innerHTML=htmlFileChat(d2.gambar,d2.tipeFile,d2.namaFile,'File forum');
+  }catch(e){}};b.click()});
 }catch(e){}}
 async function pollBadgeForumAdmin(){
  try{const d=await api('/api/portal/admin/forum?ringkas=1');
@@ -1498,10 +1521,8 @@ function renderChatAdmin(paksaScroll){
    var d=await api('/api/portal/admin/legacy-image?source=portal-chat&id='+
     encodeURIComponent(b.dataset.chatFile));
    var box=log.querySelector('[data-chat-filebox="'+b.dataset.chatFile+'"]');
-   if(box)box.innerHTML=String(d.gambar).startsWith('data:image/')?
-    '<img src="'+esc(d.gambar)+'" alt="File chat">':
-    '<a class="filechip" href="'+esc(d.gambar)+'" download="'+esc(d.namaFile||'file')+'">📄 '+esc(d.namaFile||'File')+'</a>';
-  }catch(e){alert(e.message)}}});
+   if(box)box.innerHTML=htmlFileChat(d.gambar,d.tipeFile,d.namaFile,'File chat');
+  }catch(e){}};b.click()});
  if(paksaScroll||dekat)log.scrollTop=log.scrollHeight;
 }
 async function muatThread(nik,paksaScroll){

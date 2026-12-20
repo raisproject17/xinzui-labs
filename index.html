@@ -14,7 +14,7 @@
 // -> Beranda langsung tampil dari paint pertama, landing/login tidak
 // sempat muncul. /me tetap jadi penentu akhir di init.
 try{
- window.__XZ_VERSI_FITUR=122;
+ window.__XZ_VERSI_FITUR=123;
  // Update fitur paksa logout: sesi dari versi lama dibersihkan
  // hint-nya (device/S&K/FCM tidak disentuh), server menolak token
  // lama, user login ulang di tampilan terbaru.
@@ -151,6 +151,7 @@ body.logged-in .chat-panel{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .bubble{max-width:82%;align-self:flex-start;background:#fff;border-radius:12px;border-top-left-radius:2px;
  padding:9px 11px;white-space:pre-line;overflow-wrap:anywhere;box-shadow:0 1px 2px rgba(20,26,46,.14);font-size:15px}
 .bubble.saya{align-self:flex-end;background:#d9fdd3;border-radius:12px;border-top-right-radius:2px}
+.img-preview-btn{display:block;border:0;background:none;padding:0;cursor:pointer;max-width:100%}
 .bubble img{max-width:260px;width:100%;border-radius:10px;margin-top:6px;display:block}
 .bubble .filechip{display:flex;gap:8px;align-items:center;background:rgba(20,26,46,.06);border-radius:10px;
  padding:10px;margin-top:6px;color:#141a2e;text-decoration:none;font-weight:700;overflow-wrap:anywhere}
@@ -1601,6 +1602,29 @@ function dedupeChatPortal(list){
  }
  return [...rows.values()];
 }
+
+// Image inline: tipe_file data lama bisa kosong, deteksi juga dari
+// ekstensi nama file / key R2 di URL. Klik = viewer overlay,
+// file non-image tetap download.
+function fileAdalahGambar(url,tipe,nama){
+ if(String(tipe||'').startsWith('image/'))return true;
+ if(String(url||'').startsWith('data:image/'))return true;
+ const s=decodeURIComponent(String(nama||'')+' '+String(url||'')).toLowerCase();
+ return /\.(jpe?g|png|webp|gif)(\?|&|"| |$)/.test(s);}
+function htmlFileChat(url,tipe,nama,alt){
+ if(fileAdalahGambar(url,tipe,nama))
+  return '<button type="button" class="img-preview-btn" data-img-viewer="'+esc(url)+'" aria-label="Lihat gambar"><img src="'+esc(url)+'" alt="'+esc(alt||'Gambar')+'" loading="lazy"></button>';
+ return '<a class="filechip" href="'+esc(url)+'" download="'+esc(nama||'file')+'">\u{1F4C4} '+esc(nama||'File')+'</a>';}
+document.addEventListener('click',e=>{
+ const b=e.target.closest&&e.target.closest('[data-img-viewer]');
+ if(!b)return;e.preventDefault();
+ let ov=document.getElementById('imgViewerOverlay');
+ if(!ov){ov=document.createElement('div');ov.id='imgViewerOverlay';
+  ov.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:16px';
+  ov.innerHTML='<img alt="Gambar" style="max-width:100%;max-height:100%;border-radius:12px"><button type="button" aria-label="Tutup" style="position:absolute;top:14px;right:14px;width:48px;height:48px;border-radius:50%;border:0;background:#fff;font-size:24px;cursor:pointer">×</button>';
+  ov.onclick=()=>{ov.hidden=true};document.body.appendChild(ov);}
+ ov.querySelector('img').src=b.dataset.imgViewer;ov.hidden=false;});
+
 function renderChat(list,paksaScroll){
  const log=$('chatLog');
  const dekatBawah=log.scrollHeight-log.scrollTop-log.clientHeight<140;
@@ -1618,12 +1642,7 @@ function renderChat(list,paksaScroll){
   let isi='<button type="button" class="bubble-menu-btn" data-ctx-chat-portal="'+idx+'" aria-label="Menu pesan">⋯</button>';
   if(c.balas_id)isi+='<div class="quote"><b>'+esc(c.balas_pengirim==='admin'?'Admin':'Anda')+'</b><span>'+linkify(c.balas_pesan||'')+'</span></div>';
   if(c.pesan)isi+=linkify(c.pesan);
-  if(c.gambar){
-   const tipe=c.tipe_file||'';
-   if(tipe.startsWith('image/')||String(c.gambar).startsWith('data:image/'))
-    isi+='<a href="'+esc(c.gambar)+'" target="_blank" rel="noopener"><img src="'+esc(c.gambar)+'" alt="Gambar chat"></a>';
-   else isi+='<a class="filechip" href="'+esc(c.gambar)+'" download="'+esc(c.nama_file||'file')+'">\u{1F4C4} '+esc(c.nama_file||'File')+'</a>';
-  }
+  if(c.gambar)isi+=htmlFileChat(c.gambar,c.tipe_file,c.nama_file,'Gambar chat');
   // Ceklis 1 = terkirim (lokal/buffer), 2 = diterima server,
   // 2 biru = sudah dibaca admin.
   const ceklis=saya?(c.buffered||c.lokal
