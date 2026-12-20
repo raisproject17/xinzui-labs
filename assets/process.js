@@ -223,6 +223,28 @@
     window.popupCard({ judul: a.getAttribute('data-popup-judul'),
       teks: a.getAttribute('data-popup-teks') || '' });
   }, true);
+  (function filterDrawerTaskForce() {
+    if (!/^\/app\//.test(location.pathname)) return;
+    var tf = false;
+    try {
+      var idt = JSON.parse(localStorage.getItem('portal_identitas') || 'null');
+      tf = !!(idt && idt.taskForce);
+    } catch (e) {}
+    if (!tf) return;
+    var boleh = ['/app/stock-opname-v2/', '/app/planogram/', '/app/inventory/'];
+    function bersih() {
+      document.querySelectorAll('#sheet a,#menuSheet a').forEach(function (a) {
+        if (!boleh.includes(a.getAttribute('href') || '')) a.remove();
+      });
+      document.querySelectorAll('a[href="/app/forum/"]').forEach(function (a) {
+        if (!a.closest('#sheet,#menuSheet')) a.remove();
+      });
+    }
+    if (document.body) bersih();
+    else document.addEventListener('DOMContentLoaded', bersih);
+    new MutationObserver(bersih).observe(document.documentElement,
+      { childList: true, subtree: true });
+  })();
   window.konfirmasiCard = function (teks, judul) {
     return window.popupCard({ judul: judul || 'KONFIRMASI', teks: teks,
       tombol: [{ label: 'BATAL', nilai: false, kelas: 'ghost' },

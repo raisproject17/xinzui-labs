@@ -13,7 +13,7 @@
 // -> Beranda langsung tampil dari paint pertama, landing/login tidak
 // sempat muncul. /me tetap jadi penentu akhir di init.
 try{
- window.__XZ_VERSI_FITUR=132;
+ window.__XZ_VERSI_FITUR=133;
  // Update fitur paksa logout: sesi dari versi lama dibersihkan
  // hint-nya (device/S&K/FCM tidak disentuh), server menolak token
  // lama, user login ulang di tampilan terbaru.
@@ -396,7 +396,7 @@ if(document.documentElement.classList.contains('sesi-hidup')&&
 <h2>PROFIL</h2>
 <dl id="profilList" style="display:grid;grid-template-columns:140px 1fr;gap:8px 14px;margin:0"></dl>
 <div id="switchBox" hidden style="margin-top:16px">
-<div class="row"><input id="switchKode" maxlength="4" placeholder="Kode Toko" aria-label="Kode Toko" style="text-transform:uppercase">
+<div class="row"><input id="switchKode" maxlength="4" placeholder="KODE TOKO WAJIB" aria-label="Kode Toko Wajib" style="text-transform:uppercase">
 <button id="btnSwitchToko">SWITCH TOKO</button></div>
 </div>
 <div class="msg" id="profilMsg"></div>
@@ -739,15 +739,22 @@ function renderApps(){
  if(masuk)document.querySelectorAll('[data-app]').forEach(el=>el.onclick=()=>klikApp(apps[Number(el.dataset.app)]));
  updateBadgeForum(forumUnread);
 }
-function snkAktif(){const k=catalog&&catalog.snk;return k&&k.aktif?k:null}
+function snkAktif(){
+ if(me&&me.taskForce&&me.snkTaskForce)return me.snkTaskForce;
+ const k=catalog&&catalog.snk;return k&&k.aktif?k:null}
+function tanggalWibClient(){
+ return new Date(Date.now()+7*3600000).toISOString().slice(0,10)}
+// Checklist S&K semua user hanya berlaku hari WIB yang sama;
+// login beda hari tampil + checklist lagi. Server penentu akhir.
 function snkSudahSetuju(nik){const k=snkAktif();if(!k||!nik)return false;
- if(me&&me.nik===nik&&me.snkSudahSetuju===true&&
-  (!me.snkVersi||me.snkVersi===k.versi))return true;
- try{return localStorage.getItem('portal_snk_'+nik+'_'+k.versi)==='1'||
-  localStorage.getItem('clerk_snk_'+nik)===k.versi}catch(e){return false}}
+ if(me&&me.nik===nik)return me.snkSudahSetuju===true&&
+  (!me.snkVersi||me.snkVersi===k.versi);
+ try{return localStorage.getItem(
+  'portal_snk_'+nik+'_'+k.versi+'_'+tanggalWibClient())==='1'}
+ catch(e){return false}}
 function simpanSnkSetuju(nik){const k=snkAktif();if(!k||!nik)return;
- try{localStorage.setItem('portal_snk_'+nik+'_'+k.versi,'1');
-  localStorage.setItem('clerk_snk_'+nik,k.versi)}catch(e){}}
+ try{localStorage.setItem(
+  'portal_snk_'+nik+'_'+k.versi+'_'+tanggalWibClient(),'1')}catch(e){}}
 function renderFeatures(){
  const list=(catalog&&catalog.features)||[];
  const tampil=!(me&&me.loggedIn);
@@ -1068,7 +1075,7 @@ function renderBeranda(pertahankanView=false){
  try{
   localStorage.setItem('portal_logged_in','1');
   localStorage.setItem('portal_identitas',JSON.stringify({
-   nik:me.nik,nama:me.nama,jabatan:me.jabatan,crew:!!me.crew,
+   nik:me.nik,nama:me.nama,jabatan:me.jabatan,crew:!!me.crew,taskForce:!!me.taskForce,
    kodeToko:me.kodeToko,namaToko:me.namaToko,
    kodeBranch:me.kodeBranch,namaBranch:me.namaBranch}));
   if(!sesiSementara)simpanSesiUi();
@@ -1083,7 +1090,7 @@ function renderBeranda(pertahankanView=false){
   ?[[me.nik,me.nama],['USER DC','TASKFORCE'],[tokoAktifTf,'']]
   :[[me.nik,me.nama],[me.kodeToko,me.namaToko],[me.kodeBranch,me.namaBranch]])
   .map(r=>'<div>'+esc(r.filter(Boolean).join(' | '))+'</div>').join('');
- // Menu TaskForce hanya 5 aplikasi, Crew 7 aplikasi + Live Chat:
+ // Apps TaskForce terbatas V2/Planogram/Inventory, Crew 7 + Live Chat:
  // Langganan Crew disembunyikan, Live Chat + Forum tampil.
  $('navChat').hidden=!!me.taskForce;
  $('navForum').hidden=!!me.taskForce;
@@ -1095,7 +1102,7 @@ function renderBeranda(pertahankanView=false){
  document.querySelector('.nav-indicator').style.width='';
  const snkB=snkAktif();
  $('berandaSnkIsi').textContent=snkB
-  ?('SYARAT DAN KETENTUAN'+(snkB.versi?' · Versi '+snkB.versi:'')+'\n'+(snkB.isi||'')):'';
+  ?((snkB.judul||'SYARAT DAN KETENTUAN')+(snkB.versi?' · Versi '+snkB.versi:'')+'\n'+(snkB.isi||'')):'';
  const tgl=new Date().toLocaleDateString('id-ID',
   {day:'numeric',month:'long',year:'numeric'});
  $('berandaSambutan').textContent=
@@ -1195,14 +1202,17 @@ $('btnPerpanjang').onclick=tampilLangganan;
 function tampilLogin(){
  loginTrialMode=false;
  $('loginJudul').textContent='LOGIN';
- // TaskForce user DC tanpa toko: pilih kode toko saat login.
- $('loginKodeToko').hidden=!(me&&me.taskForce);
- if(me&&me.taskForce&&!$('loginKodeToko').value)
-  $('loginKodeToko').value=localStorage.getItem('cekexp_store')||me.kodeToko||'';
+ // TaskForce: wajib input kode toko, tanpa PIN/password.
+ const tf=!!(me&&me.taskForce);
+ $('loginKodeToko').hidden=!tf;
+ $('pin').hidden=tf;
+ if(tf){const awal=$('checkKodeToko').value.trim().toUpperCase();
+  $('loginKodeToko').value=/^[A-Z0-9]{4}$/.test(awal)?awal:''}
  $('loginMsg').className='msg';$('loginMsg').textContent='';$('pin').value='';
  $('loginTahap').hidden=true;$('loginTahap').classList.remove('sukses');
  renderSnkUI();
- $('loginModal').hidden=false;$('pin').focus();
+ $('loginModal').hidden=false;
+ (tf?$('loginKodeToko'):$('pin')).focus();
 }
 function bukaLogin(){
  if(me&&me.admin2){tampilLogin(false);return}
@@ -1410,12 +1420,15 @@ $('btnLogin').onclick=async()=>{
   const snk=snkAktif();
   const snkSetuju=!snk||snkSudahSetuju(me.nik);
   if(snk&&!snkSetuju)throw new Error('Setujui Syarat dan Ketentuan dulu');
+  if(me.taskForce&&!/^[A-Z0-9]{4}$/.test(
+   $('loginKodeToko').value.trim().toUpperCase()))
+   throw new Error('Input kode toko dulu');
   const lokasi=await lokasiWajib();
   const kp=await kunciDevice();
   const pub=await crypto.subtle.exportKey('jwk',kp.publicKey);
   await anim.ke('CHECK TOKO');
   const d=await api('/api/portal/login',{method:'POST',timeoutMs:30000,body:JSON.stringify({
-   nik:me.nik,pin:$('pin').value,versiFitur:window.__XZ_VERSI_FITUR||0,
+   nik:me.nik,pin:me.taskForce?'':$('pin').value,versiFitur:window.__XZ_VERSI_FITUR||0,
    kodeToko:me.taskForce?$('loginKodeToko').value.trim().toUpperCase():(me.kodeToko||''),
    snkSetuju:snkSetuju,snkVersi:snk?snk.versi:'',
    lat:lokasi.lat,lng:lokasi.lng,
