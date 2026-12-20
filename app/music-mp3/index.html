@@ -145,6 +145,8 @@ function putar(i){
  const cover=$('coverPutar');
  if(l.thumbnail){cover.src=l.thumbnail;cover.hidden=false}else cover.hidden=true;
  $('progress').value=0;$('waktuKini').textContent='0:00';$('waktuTotal').textContent=l.durasi||'0:00';
+ audio.dataset.retry='0';
+ $('msg').className='msg';$('msg').textContent='Memuat lagu...';
  audio.src=window.__XZ_API_URL('/app/music-mp3/api/stream?id='+encodeURIComponent(l.id));
  audio.play().catch(()=>{});
  tandaiAktif();
@@ -176,7 +178,7 @@ $('btnPrev').onclick=()=>{
 };
 $('btnShuffle').onclick=e=>{acak=!acak;e.currentTarget.classList.toggle('on',acak)};
 $('btnRepeat').onclick=e=>{ulangi=!ulangi;e.currentTarget.classList.toggle('on',ulangi)};
-audio.onplay=()=>{$('ikonPlay').innerHTML=IKON_JEDA;tandaiAktif()};
+audio.onplay=()=>{$('msg').textContent='';$('ikonPlay').innerHTML=IKON_JEDA;tandaiAktif()};
 audio.onpause=()=>{$('ikonPlay').innerHTML=IKON_PLAY;tandaiAktif()};
 audio.onloadedmetadata=()=>{$('waktuTotal').textContent=fmt(audio.duration)};
 audio.ontimeupdate=()=>{
@@ -185,8 +187,14 @@ audio.ontimeupdate=()=>{
  $('waktuKini').textContent=fmt(audio.currentTime);
 };
 audio.onended=()=>berikut(true);
-audio.onerror=()=>{if(idxAktif>=0){$('msg').className='msg err';
- $('msg').textContent='Lagu gagal diputar, coba lagu lain'}};
+audio.onerror=()=>{if(idxAktif<0)return;
+ if(audio.dataset.retry!=='1'){audio.dataset.retry='1';
+  $('msg').className='msg';$('msg').textContent='Memuat ulang lagu...';
+  const l=antrean[idxAktif];
+  audio.src=window.__XZ_API_URL('/app/music-mp3/api/stream?id='+encodeURIComponent(l.id)+'&retry=1';
+  audio.play().catch(()=>{});return}
+ $('msg').className='msg err';
+ $('msg').textContent='Lagu gagal diputar, coba lagu lain'};
 $('progress').addEventListener('pointerdown',()=>{geser=true});
 $('progress').addEventListener('input',e=>{
  if(audio.duration)$('waktuKini').textContent=fmt(Number(e.target.value)/1000*audio.duration);
