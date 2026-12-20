@@ -231,7 +231,7 @@ async function apiPost(path,body,retry,timeoutMs){
 }
 function tabelRak(items){
  return items.length?'<div class="tblwrap"><table><thead><tr><th class="num">OH</th><th>PLU</th><th>Barcode</th><th>Deskripsi</th></tr></thead><tbody>'
-  +items.map(x=>'<tr><td class="num">'+esc(x.oh??'-')+'</td><td>'+esc(x.plu)+'</td><td>'+esc(x.barcode||'-')+'</td><td>'+esc(x.deskripsi||'')+'</td></tr>').join('')
+  +items.map(x=>'<tr><td class="num">'+esc(x.ketOh??x.oh??'-')+'</td><td>'+esc(x.plu)+'</td><td>'+esc(x.barcode||'-')+'</td><td>'+esc(x.deskripsi||'')+'</td></tr>').join('')
   +'</tbody></table></div>':'';
 }
 async function bagikanFile(url,nama){
