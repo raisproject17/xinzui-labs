@@ -55,6 +55,16 @@ label.cek input{width:22px;min-height:22px;flex:0 0 auto}
 .syncbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.syncbar button{flex:1 1 200px}
 .progress{height:8px;background:#e1e7f0;border-radius:99px;overflow:hidden;margin-top:8px}
 .progress i{display:block;height:100%;width:0;background:#1463ff;transition:width .2s linear}
+.grand-form{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
+.grand-form input,.grand-form select,.grand-form button{width:100%;min-width:0}
+#grandHeader{margin:18px 0 10px;clear:both;position:relative}
+#grandTabel{clear:both}
+.popup-backdrop{position:fixed;inset:0;background:rgba(10,20,40,.45);z-index:10000;display:flex;align-items:center;justify-content:center;padding:18px}
+.popup-backdrop[hidden]{display:none}
+.popup-card{background:#fff;border-radius:14px;padding:20px;width:min(420px,100%);text-align:center}
+.popup-card h2{margin:0 0 16px;font-size:18px}
+.popup-card .row{flex-direction:column}
+button.sorot{outline:4px solid #f2d06b;outline-offset:3px}
 </style></head><body>
 <header class="topbar"><img src="/xinzui-labs/assets/icon-192.png" alt="Logo XINZUI.LABS"><div><div class="portal-brand">PORTAL XINZUI.LABS 2026 V1.00</div><h1>STOCK OPNAME V2</h1><div class="toko" id="tokoLbl">Cetak Selisih SO</div></div></header>
 <main class="wrap">
@@ -93,9 +103,10 @@ label.cek input{width:22px;min-height:22px;flex:0 0 auto}
 <h2>PRA SO Grand</h2>
 <div class="row"><button type="button" id="btnLoadDb">Load Database</button></div>
 <div class="msg" id="msgGrand"></div>
-<div id="grandPilih" hidden>
-<div class="row"><input id="grandCari" placeholder="Search Rak" autocomplete="off">
-<select id="grandRak" aria-label="Pilih Rak"><option value="">Pilih Rak</option></select></div>
+<div class="grand-form" id="grandPilih">
+<input id="grandCari" placeholder="Input Rak" autocomplete="off" style="text-transform:uppercase" aria-label="Input Rak">
+<select id="grandRak" aria-label="Pilih Rak"><option value="">Pilih Rak</option></select>
+<button type="button" id="btnProsesGrand">PROSES</button>
 </div>
 <h2 id="grandHeader" hidden></h2>
 <div id="grandTabel"></div>
@@ -138,13 +149,17 @@ label.cek input{width:22px;min-height:22px;flex:0 0 auto}
 <li>Ada plano: item auto list OH, PLU, Barcode, Deskripsi</li>
 <li>Tidak ada plano: Input Manual PLU item aktif SO</li>
 <li>PRA SO Grand: klik Load Database dulu</li>
-<li>Pilih Rak, item auto list, Bagikan Gambar/PDF/Excel</li>
+<li>Input Rak, Pilih Rak, klik PROSES, item muncul, Bagikan Gambar/PDF/Excel</li>
 <li>Cetak Selisih: Tampilkan Selisih, ukuran A4 1 page</li>
 <li>Bagikan Gambar, PDF, atau Excel</li>
 <li>Print Server: klik Print Server, tunggu QR tampil</li>
 <li>Scan QR di browser komputer server, download PDF, Print</li>
 </ol></section>
 </main>
+<div class="popup-backdrop" id="popupGrand" hidden role="dialog" aria-modal="true" aria-labelledby="popupGrandJudul">
+<div class="popup-card"><h2 id="popupGrandJudul">Load Database dulu</h2>
+<div class="row"><button type="button" id="btnPopupLoadDb">Load Database</button>
+<button type="button" class="ghost" id="btnPopupTutup">Tutup</button></div></div></div>
 <div id="sheetBackdrop" hidden></div>
 <div id="sheet" role="dialog" aria-label="Menu aplikasi" hidden><div class="ps-grid"><a href="/xinzui-labs/app/inventory/">INVENTORY</a><a href="/xinzui-labs/app/jadwal-so/">JADWAL SO</a><a href="/xinzui-labs/app/daily-performance/">DAILY PERFORMANCE</a><a href="/xinzui-labs/app/stock-opname-v2/">STOCK OPNAME V2</a><a href="/xinzui-labs/app/report-23-24/">REPORT 23 &amp; 24</a><a href="/xinzui-labs/app/mutasi-per-plu/">MUTASI PER PLU</a><a href="/xinzui-labs/app/clerk/">CLERK 0 RP</a><a href="/xinzui-labs/app/penjualan-kasir-sementara/">PENJUALAN KASIR SEMENTARA</a><a href="/xinzui-labs/app/lpb-pda/">LPB PDA</a><a href="/xinzui-labs/app/report-39/">REPORT 39</a><a href="/xinzui-labs/app/music-mp3/">MUSIC MP3</a><a class="kuning" href="#" data-popup-judul="SO PDA" data-popup-teks="COMING SOON">SO PDA<br><small>COMING SOON</small></a><a class="kuning" href="#" data-popup-judul="STOCK OPNAME V1" data-popup-teks="maintenance">STOCK OPNAME V1<br><small>maintenance</small></a><a class="kuning" href="#" data-popup-judul="AKSES CCTV" data-popup-teks="COMING SOON">AKSES CCTV<br><small>COMING SOON</small></a><a href="/xinzui-labs/app/forum/">FORUM DISKUSI</a><a class="kuning" href="#" data-popup-judul="COMING SOON" data-popup-teks="COMING SOON">COMING SOON<br><small>COMING SOON</small></a></div></div>
 <nav id="portalBar" aria-label="Navigasi Stock Opname V2">
@@ -408,25 +423,79 @@ function renderRakGrand(){
   +list.map(r=>'<option value="'+esc(r.kode)+'"'+(r.kode===rakGrand?' selected':'')+'>'
    +esc(r.kode)+(r.nama?' · '+esc(r.nama):'')+'</option>').join('');
 }
-$('btnLoadDb').onclick=async()=>{
+function popupLoadDatabase(){
+ $('popupGrand').hidden=false;
+ $('btnLoadDb').classList.add('sorot');
+ $('btnPopupLoadDb').focus();
+}
+function tutupPopupGrand(){
+ $('popupGrand').hidden=true;
+ $('btnLoadDb').classList.remove('sorot');
+}
+$('btnPopupTutup').onclick=tutupPopupGrand;
+$('popupGrand').addEventListener('click',e=>{
+ if(e.target===$('popupGrand'))tutupPopupGrand();
+});
+$('btnPopupLoadDb').onclick=()=>{
+ tutupPopupGrand();
+ $('btnLoadDb').scrollIntoView({behavior:'smooth',block:'center'});
+ $('btnLoadDb').click();
+};
+async function loadDatabaseGrand(){
  const m=$('msgGrand');m.className='msg';m.textContent='Load Database...';
  $('btnLoadDb').disabled=true;
  try{const t=tokoParam();
   const d=await api('/app/stock-opname-v2/api/load-database'
    +(t?'?toko='+encodeURIComponent(t):''));
   daftarRakGrand=d.rak||[];dbLoaded=true;
-  $('grandPilih').hidden=false;renderRakGrand();
+  $('btnLoadDb').classList.remove('sorot');
+  renderRakGrand();
+  const ketik=$('grandCari').value.trim().toUpperCase();
+  const cocok=daftarRakGrand.find(r=>r.kode===ketik);
+  if(cocok){rakGrand=cocok.kode;$('grandRak').value=cocok.kode}
   m.className='msg ok';m.textContent='Database termuat · '+d.totalRak+' rak';
  }catch(err){m.className='msg err';m.textContent=err.message}
  $('btnLoadDb').disabled=false;
-};
-$('grandCari').addEventListener('input',renderRakGrand);
-$('grandRak').onchange=async()=>{
+}
+$('btnLoadDb').onclick=loadDatabaseGrand;
+function resetHasilGrand(){
+ itemsGrand=[];$('grandHeader').hidden=true;
+ $('grandTabel').innerHTML='';$('grandBagikan').hidden=true;
+}
+$('grandCari').addEventListener('input',()=>{
+ resetHasilGrand();
+ if(!dbLoaded)return;
+ renderRakGrand();
+ const ketik=$('grandCari').value.trim().toUpperCase();
+ const cocok=daftarRakGrand.find(r=>r.kode===ketik);
+ rakGrand=cocok?cocok.kode:'';
+ if(cocok)$('grandRak').value=cocok.kode;
+});
+$('grandRak').onchange=()=>{
+ // Pilih rak saja belum memuat item; item baru muncul sesudah PROSES.
  rakGrand=$('grandRak').value;
+ if(rakGrand)$('grandCari').value=rakGrand;
+ resetHasilGrand();
+ if(!dbLoaded){popupLoadDatabase();return}
+ const m=$('msgGrand');m.className='msg ok';
+ m.textContent=rakGrand?'Rak '+rakGrand+' dipilih · klik PROSES':'Pilih Rak';
+};
+// PROSES: tidak bisa sebelum Load Database (popup + trigger Load),
+// item baru dimuat/dimunculkan sesudah tombol ini diklik.
+$('btnProsesGrand').onclick=async()=>{
  const m=$('msgGrand');
- if(!dbLoaded){m.className='msg err';m.textContent='Load Database dulu';return}
- if(!rakGrand)return;
+ if(!dbLoaded){popupLoadDatabase();return}
+ if(!rakGrand){
+  const ketik=$('grandCari').value.trim().toUpperCase();
+  const cocok=daftarRakGrand.find(r=>r.kode===ketik);
+  if(cocok){rakGrand=cocok.kode;$('grandRak').value=cocok.kode}
+ }
+ if(!rakGrand){
+  m.className='msg err';m.textContent='Pilih Rak dulu';
+  $('grandRak').focus();return;
+ }
  m.className='msg';m.textContent='Memuat rak '+rakGrand+'...';
+ $('btnProsesGrand').disabled=true;
  try{const t=tokoParam();
   const d=await api('/app/stock-opname-v2/api/rak-isi?rak='+encodeURIComponent(rakGrand)
    +(t?'&toko='+encodeURIComponent(t):''));
@@ -438,7 +507,9 @@ $('grandRak').onchange=async()=>{
   m.className='msg ok';
   m.textContent=itemsGrand.length?'Rak '+rakGrand+' · '+itemsGrand.length+' item'
    :'Tidak ada plano rak '+rakGrand;
+  $('grandHeader').scrollIntoView({behavior:'smooth',block:'start'});
  }catch(err){m.className='msg err';m.textContent=err.message}
+ $('btnProsesGrand').disabled=false;
 };
 document.querySelectorAll('[data-bagikan-rak]').forEach(b=>{
  b.onclick=async()=>{
