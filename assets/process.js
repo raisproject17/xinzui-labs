@@ -821,6 +821,30 @@
       if (banner) banner.hidden = true;
     }
   };
+  var bagikanWeb = async function (blob, nama, mime) {
+    try {
+      var file = new File([blob], nama, { type: mime });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: nama });
+        return 'share-web';
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return 'batal';
+    }
+    try {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = nama;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+      return 'download-web';
+    } catch (e) {
+      return null;
+    }
+  };
   window.__xzBagikanBlob = async function (blob, nama) {
     var bridge = window.XinzuiNative;
     if (!bridge || typeof bridge.shareFile !== 'function') return null;
@@ -873,9 +897,13 @@
       } catch (e) {
         errSave = (e && e.message) || 'Gagal menyimpan file';
       }
-      throw new Error(errSave || errShare || 'Gagal membagikan maupun menyimpan file');
+      var caraWeb = await bagikanWeb(blob, nama, mime);
+      if (caraWeb) return caraWeb;
+      throw new Error('Gagal membagikan file. Perbarui APK ke versi terbaru lalu coba lagi.');
     }
-    throw new Error(errShare || 'Gagal membagikan file');
+    var caraWeb2 = await bagikanWeb(blob, nama, mime);
+    if (caraWeb2) return caraWeb2;
+    throw new Error('Gagal membagikan file. Perbarui APK ke versi terbaru lalu coba lagi.');
   };
   if (document.body) buatUI();
   else document.addEventListener('DOMContentLoaded', buatUI);
