@@ -1,5 +1,5 @@
 <!doctype html><html lang="id"><head>
-<script src="/xinzui-labs/assets/pages-api.js?v=84"></script><meta charset="utf-8">
+<script src="/xinzui-labs/assets/pages-api.js?v=92"></script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>STOCK OPNAME V2 | XINZUI.LABS</title><link rel="icon" href="/xinzui-labs/assets/stock-opname.svg"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f4f8ff;color:#14213d;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
@@ -251,7 +251,7 @@ $('fSelisih').onsubmit=async e=>{
    msg.textContent='Proses SO pada tanggal '+d.dateSo+' belum dilakukan.';return;
   }
   msg.textContent='';
-  const kolom=d.kolom||[];
+  const kolom=(d.kolom&&d.kolom.length===10)?d.kolom:['Subdept','PLU','Barcode','Deskripsi','Kemasan','Rak','Stock Fisik Input','Pencarian','Selisih Qty SO','Selisih Rupiah'];
   const baris=d.rows.map(r=>[r.subdept,r.plu,r.barcode,r.deskripsi,r.kemasan,r.rak,
    r.fisik,'',r.qtySo,r.rp]);
   const total=['','','','TOTAL','','',d.total.fisik,'',d.total.qtySo,d.total.rp];
@@ -282,7 +282,7 @@ $('btnCetakServer').onclick=async()=>{
 };
 document.querySelectorAll('[data-export]').forEach(b=>{
  b.onclick=()=>{if(!dataSelisih)return;
-  location.href=window.__XZ_API_URL('/app/stock-opname-v2/api/export?format='+b.dataset.export+'&'+querySelisih()};
+  location.href=window.__XZ_API_URL('/app/stock-opname-v2/api/export?format='+b.dataset.export+'&'+querySelisih());};
 });
 function healSesi(d){try{if(d&&d.sesiLegacy&&d.sesiLegacy.nik){
  localStorage.setItem('cekexp_user',JSON.stringify(d.sesiLegacy));
@@ -2592,4 +2592,4 @@ var qrcode = function() {
 }));
 
 </script>
-<script src="/xinzui-labs/assets/process.js?v=84"></script></body></html>
+<script src="/xinzui-labs/assets/process.js?v=92"></script></body></html>
