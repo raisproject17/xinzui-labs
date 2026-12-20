@@ -54,19 +54,36 @@ td.cari,th.cari{min-width:280px;background:#fffdf0}
 <button type="button" class="menu-card ghost" data-view="cara">📖<span>Cara Penggunaannya</span></button>
 </div></section>
 
-<section class="card view" id="viewProses" hidden>
+<section class="card view" id="viewKhusus" hidden>
 <button type="button" class="ghost kembali" data-kembali>← Kembali</button>
-<h2 id="prosesJudul">Rak Khusus</h2>
-<div class="row"><input type="date" id="prosesTanggal" aria-label="Tanggal SO">
-<input id="prosesRak" placeholder="Rak" autocomplete="off">
-<input id="prosesQ" placeholder="PLU / Barcode / Nama" autocomplete="off">
-<button type="button" id="btnProsesCari">Tampilkan</button></div>
-<div class="msg" id="msgProses"></div><div id="prosesTabel"></div>
-<div class="manual" id="manualBox" hidden><h2>Add PLU Manual</h2>
+<h2>Rak Khusus</h2>
+<div class="row"><input id="khususRak" placeholder="Input RAK" autocomplete="off" style="text-transform:uppercase">
+<button type="button" id="btnKhususTampil">Tampilkan</button></div>
+<div class="msg" id="msgKhusus"></div><div id="khususTabel"></div>
+<div class="manual" id="manualBox" hidden><h2>Input Manual PLU</h2>
 <div class="row"><input id="manualPlu" inputmode="numeric" placeholder="PLU">
 <input id="manualQty" type="number" min="0" step="any" placeholder="Qty Fisik">
 <button type="button" class="ghost" id="btnManualTambah">+ Tambah</button></div></div>
-<div class="row" style="margin-top:10px"><button type="button" id="btnProsesSimpan" hidden>SIMPAN</button></div>
+<div class="row" style="margin-top:10px"><button type="button" id="btnKhususSimpan" hidden>SIMPAN</button></div>
+</section>
+
+<section class="card view" id="viewGrand" hidden>
+<button type="button" class="ghost kembali" data-kembali>← Kembali</button>
+<h2>PRA SO Grand</h2>
+<div class="row"><button type="button" id="btnLoadDb">Load Database</button></div>
+<div class="msg" id="msgGrand"></div>
+<div id="grandPilih" hidden>
+<div class="row"><input id="grandCari" placeholder="Search Rak" autocomplete="off">
+<select id="grandRak" aria-label="Pilih Rak"><option value="">Pilih Rak</option></select></div>
+</div>
+<h2 id="grandHeader" hidden></h2>
+<div id="grandTabel"></div>
+<div class="export-row" id="grandBagikan" hidden>
+<button type="button" class="ghost" data-bagikan-rak="png">Bagikan Gambar</button>
+<button type="button" class="ghost" data-bagikan-rak="pdf">Bagikan PDF</button>
+<button type="button" class="ghost" data-bagikan-rak="excel">Bagikan Excel</button>
+</div>
+<div class="row" style="margin-top:10px"><button type="button" id="btnGrandSimpan" hidden>SIMPAN</button></div>
 </section>
 
 <section class="card view" id="viewSelisih" hidden>
@@ -84,24 +101,25 @@ td.cari,th.cari{min-width:280px;background:#fffdf0}
 <button type="submit" id="btnTampil">Tampilkan Selisih</button>
 </div></form>
 <div class="export-row">
-<button type="button" class="ghost" data-export="png" disabled>Export PNG</button>
-<button type="button" class="ghost" data-export="pdf" disabled>Export PDF</button>
-<button type="button" class="ghost" data-export="excel" disabled>Export Excel</button>
+<button type="button" class="ghost" data-export="png" disabled>Bagikan Gambar</button>
+<button type="button" class="ghost" data-export="pdf" disabled>Bagikan PDF</button>
+<button type="button" class="ghost" data-export="excel" disabled>Bagikan Excel</button>
 </div>
-<div class="row" style="margin-top:10px"><button type="button" id="btnCetakServer" disabled>🖨️ Cetak Server</button></div>
+<div class="row" style="margin-top:10px"><button type="button" id="btnCetakServer" disabled>🖨️ Print Server</button></div>
 <div class="msg" id="msg"></div><div id="serverHasil" hidden><div id="qrServer"></div><div id="linkServer"></div></div><div id="hasil"></div></section>
 
 <section class="card view" id="viewCara" hidden>
 <button type="button" class="ghost kembali" data-kembali>← Kembali</button>
 <h2>Cara Penggunaannya</h2>
 <ol class="langkah">
-<li>Rak Khusus: isi tanggal + rak, klik Tampilkan</li>
-<li>Ada plano: semua data muncul, isi qty fisik, klik SIMPAN</li>
-<li>Tidak ada plano: Add PLU Manual + qty, klik SIMPAN</li>
-<li>PRA SO Grand: tampilkan item, isi qty fisik, klik SIMPAN</li>
-<li>Cetak Selisih: pilih tanggal + jenis, Tampilkan Selisih</li>
-<li>Export PNG, Export PDF, atau Export Excel</li>
-<li>Cetak Server: klik Cetak Server, tunggu QR tampil</li>
+<li>Rak Khusus: Input RAK, klik Tampilkan</li>
+<li>Ada plano: item auto list OH, PLU, Barcode, Deskripsi</li>
+<li>Tidak ada plano: Input Manual PLU + qty, klik SIMPAN</li>
+<li>PRA SO Grand: klik Load Database dulu</li>
+<li>Pilih Rak, item auto list, Bagikan Gambar/PDF/Excel</li>
+<li>Cetak Selisih: Tampilkan Selisih, ukuran A4 1 page</li>
+<li>Bagikan Gambar, PDF, atau Excel</li>
+<li>Print Server: klik Print Server, tunggu QR tampil</li>
 <li>Scan QR di browser komputer server, download PDF, Print</li>
 </ol></section>
 </main>
@@ -122,7 +140,7 @@ document.querySelectorAll('#portalBar > *:not(#menuBtn)').forEach(el=>el.addEven
 sheet.querySelectorAll('a').forEach(el=>el.addEventListener('click',tutupSheet));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')tutupSheet()});
 function hariIni(){return new Date(Date.now()+7*3600000).toISOString().slice(0,10)}
-$('tanggal').value=hariIni();$('prosesTanggal').value=hariIni();
+$('tanggal').value=hariIni();
 (function(){try{
  const q=new URLSearchParams(location.search);let s=null;
  if(q.has('tanggal')||q.has('rak')||q.has('mode')){
@@ -130,25 +148,19 @@ $('tanggal').value=hariIni();$('prosesTanggal').value=hariIni();
   sessionStorage.setItem('xinzui_so_sync',JSON.stringify({...s,ts:Date.now()}));
  }else{s=JSON.parse(sessionStorage.getItem('xinzui_so_sync')||'null');
   if(s&&(!s.ts||Date.now()-s.ts>10*60*1000))s=null}
- if(s){if(s.tanggal){$('tanggal').value=s.tanggal;$('prosesTanggal').value=s.tanggal}
+ if(s){if(s.tanggal){$('tanggal').value=s.tanggal}
   const rakSatu=s.rak&&!s.rak.includes(',')?s.rak:'';
-  if(rakSatu){$('jenis').value='rak';$('rak').value=rakSatu;$('rak').hidden=false;$('prosesRak').value=rakSatu}}
+  if(rakSatu){$('jenis').value='rak';$('rak').value=rakSatu;$('rak').hidden=false;$('khususRak').value=rakSatu}}
 }catch(e){}})();
 $('jenis').onchange=()=>{$('rak').hidden=$('jenis').value!=='rak'};
 function tokoParam(){try{return localStorage.getItem('cekexp_store')||''}catch(e){return ''}}
 // Menu awal card -> klik muncul fungsi, Kembali ke menu awal.
-const PROSES={khusus:['Rak Khusus','CUSTOMIZE'],grand:['PRA SO Grand','GRAND']};
-let prosesAktif='',itemsProses=[];
+let itemsKhusus=[],itemsGrand=[],rakGrand='',dbLoaded=false,daftarRakGrand=[];
 function tampilView(nama){
  document.querySelectorAll('.view').forEach(v=>v.hidden=true);
- if(nama==='khusus'||nama==='grand'){
-  prosesAktif=nama;$('prosesJudul').textContent=PROSES[nama][0];
-  $('prosesRak').hidden=nama==='grand';
-  $('manualBox').hidden=true;$('prosesTabel').innerHTML='';
-  $('btnProsesSimpan').hidden=true;itemsProses=[];
-  $('msgProses').textContent='';
-  $('viewProses').hidden=false;
- }else if(nama==='selisih')$('viewSelisih').hidden=false;
+ if(nama==='khusus')$('viewKhusus').hidden=false;
+ else if(nama==='grand')$('viewGrand').hidden=false;
+ else if(nama==='selisih')$('viewSelisih').hidden=false;
  else if(nama==='cara')$('viewCara').hidden=false;
  else $('viewMenu').hidden=false;
  window.scrollTo({top:0,behavior:'smooth'});
@@ -167,58 +179,131 @@ async function apiPost(path,body){
  const d=await r.json().catch(()=>({}));
  if(!r.ok||!d.ok)throw new Error(d.pesan||'Gagal');return d;
 }
-function renderProses(){
- $('prosesTabel').innerHTML=itemsProses.length?'<div class="tblwrap"><table><thead><tr><th>PLU</th><th>Barcode</th><th>Deskripsi</th><th>Rak</th><th>Qty Fisik</th></tr></thead><tbody>'
-  +itemsProses.map((x,i)=>'<tr><td>'+esc(x.plu)+'</td><td>'+esc(x.barcode||'-')+'</td><td>'+esc(x.deskripsi||'')+'</td><td>'+esc(x.rak||'-')+'</td><td><input class="qtyProses" data-i="'+i+'" type="number" min="0" step="any" value="'+esc(x.qty??'')+'" placeholder="Qty" style="min-height:42px;width:92px;text-align:right"></td></tr>').join('')
+function tabelRak(items,cls){
+ return items.length?'<div class="tblwrap"><table><thead><tr><th class="num">OH</th><th>PLU</th><th>Barcode</th><th>Deskripsi</th><th class="num">Qty Fisik</th></tr></thead><tbody>'
+  +items.map((x,i)=>'<tr><td class="num">'+esc(x.oh??'-')+'</td><td>'+esc(x.plu)+'</td><td>'+esc(x.barcode||'-')+'</td><td>'+esc(x.deskripsi||'')+'</td><td><input class="'+cls+'" data-i="'+i+'" type="number" min="0" step="any" value="'+esc(x.qty??'')+'" placeholder="Qty" style="min-height:42px;width:92px;text-align:right"></td></tr>').join('')
   +'</tbody></table></div>':'';
- $('btnProsesSimpan').hidden=!itemsProses.length;
 }
-$('btnProsesCari').onclick=async()=>{
- const m=$('msgProses');m.className='msg';m.textContent='Memuat item...';
+async function bagikanFile(url,nama){
+ const r=await fetch(url);if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.pesan||'Gagal')}
+ const blob=await r.blob();
+ const file=new File([blob],nama,{type:blob.type});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){
+  await navigator.share({files:[file],title:nama});return;
+ }
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download=nama;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+// Rak Khusus: input RAK, ada plano auto list, tidak ada manual PLU.
+$('btnKhususTampil').onclick=async()=>{
+ const rak=$('khususRak').value.trim().toUpperCase();
+ const m=$('msgKhusus');m.className='msg';
+ if(!rak){m.className='msg err';m.textContent='Input RAK dulu';return}
+ m.textContent='Memuat plano rak '+rak+'...';
  try{const t=tokoParam();
-  const d=await api('/app/stock-opname-v2/api/item?tanggal='+$('prosesTanggal').value+'&jenis='+PROSES[prosesAktif][1]
-   +'&rak='+encodeURIComponent(prosesAktif==='grand'?'':$('prosesRak').value.trim())
-   +'&q='+encodeURIComponent($('prosesQ').value.trim())
+  const d=await api('/app/stock-opname-v2/api/rak-isi?rak='+encodeURIComponent(rak)
    +(t?'&toko='+encodeURIComponent(t):''));
-  itemsProses=d.items||[];renderProses();
-  // Rak Khusus tanpa plano: add PLU manual lalu simpan.
-  $('manualBox').hidden=!(prosesAktif==='khusus'&&!itemsProses.length);
+  itemsKhusus=d.items||[];
+  $('khususTabel').innerHTML=tabelRak(itemsKhusus,'qtyKhusus');
+  $('manualBox').hidden=!!itemsKhusus.length;
+  $('btnKhususSimpan').hidden=!itemsKhusus.length;
   m.className='msg ok';
-  m.textContent=itemsProses.length?d.total+' item'+(d.total>itemsProses.length?' · tampil '+itemsProses.length:'')
-   :(prosesAktif==='khusus'?'Tidak ada plano rak ini. Add PLU manual.':'Tidak ada item');
- }catch(err){m.className='msg err';m.textContent=err.message;
-  if(prosesAktif==='khusus')$('manualBox').hidden=false}
+  m.textContent=itemsKhusus.length?'Rak '+rak+' · '+itemsKhusus.length+' item'
+   :'Tidak ada plano rak '+rak+'. Input Manual PLU.';
+ }catch(err){m.className='msg err';m.textContent=err.message;$('manualBox').hidden=false}
 };
+$('khususRak').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnKhususTampil').click()});
 $('btnManualTambah').onclick=async()=>{
  const plu=$('manualPlu').value.trim(),qty=$('manualQty').value;
- const m=$('msgProses');
+ const m=$('msgKhusus');
  if(!plu||qty===''){m.className='msg err';m.textContent='Isi PLU + qty fisik';return}
- let nama='',barcode='';
+ let nama='',barcode='',oh='-';
  try{const t=tokoParam();
   const d=await api('/app/stock-opname-v2/api/oh?plu='+encodeURIComponent(plu)
-   +'&tanggal='+$('prosesTanggal').value+(t?'&toko='+encodeURIComponent(t):''));
-  nama=d.nama||'';barcode=d.barcode||'';
+   +(t?'&toko='+encodeURIComponent(t):''));
+  nama=d.nama||'';barcode=d.barcode||'';oh=d.oh??'-';
  }catch(e){}
- itemsProses.push({plu,barcode,deskripsi:nama,rak:$('prosesRak').value.trim().toUpperCase(),qty:Number(qty)});
- renderProses();$('manualPlu').value='';$('manualQty').value='';
- m.className='msg ok';m.textContent=itemsProses.length+' item manual siap simpan';
+ itemsKhusus.push({oh,plu,barcode,deskripsi:nama,
+  rak:$('khususRak').value.trim().toUpperCase(),qty:Number(qty)});
+ $('khususTabel').innerHTML=tabelRak(itemsKhusus,'qtyKhusus');
+ $('btnKhususSimpan').hidden=false;
+ $('manualPlu').value='';$('manualQty').value='';
+ m.className='msg ok';m.textContent=itemsKhusus.length+' item manual siap simpan';
 };
-$('btnProsesSimpan').onclick=async()=>{
- const items=[];
- document.querySelectorAll('.qtyProses').forEach(inp=>{if(inp.value==='')return;
-  const x=Object.assign({},itemsProses[Number(inp.dataset.i)]);x.qty=Number(inp.value);
-  if(!x.rak)x.rak=$('prosesRak').value.trim().toUpperCase();items.push(x)});
- const m=$('msgProses');
- if(!items.length){m.className='msg err';m.textContent='Isi qty fisik dulu';return}
- if(!confirm('Simpan '+PROSES[prosesAktif][0]+' '+items.length+' item ke server?'))return;
- m.className='msg';m.textContent='Menyimpan...';
+async function simpanRak(items,cls,rak,jenis,label,msgEl){
+ const kirim=[];
+ document.querySelectorAll('.'+cls).forEach(inp=>{if(inp.value==='')return;
+  const x=Object.assign({},items[Number(inp.dataset.i)]);
+  x.qty=Number(inp.value);x.rak=rak;kirim.push(x)});
+ if(!kirim.length){msgEl.className='msg err';msgEl.textContent='Isi qty fisik dulu';return}
+ if(!confirm('Simpan '+label+' rak '+rak+' '+kirim.length+' item ke server?'))return;
+ msgEl.className='msg';msgEl.textContent='Menyimpan...';
  try{const t=tokoParam();
   const d=await apiPost('/app/stock-opname-v2/api/entry'+(t?'?toko='+encodeURIComponent(t):''),
-   {konfirmasi:true,tanggal:$('prosesTanggal').value,jenis:PROSES[prosesAktif][1],
-    rak:prosesAktif==='grand'?'':$('prosesRak').value.trim(),items});
-  m.className='msg ok';m.textContent='Tersimpan server · '+d.jumlah+' item';
+   {konfirmasi:true,tanggal:hariIni(),jenis,rak,items:kirim});
+  msgEl.className='msg ok';msgEl.textContent='Tersimpan server · '+d.jumlah+' item';
+ }catch(err){msgEl.className='msg err';msgEl.textContent=err.message}
+}
+$('btnKhususSimpan').onclick=()=>simpanRak(itemsKhusus,'qtyKhusus',
+ $('khususRak').value.trim().toUpperCase(),'CUSTOMIZE','Rak Khusus',$('msgKhusus'));
+// PRA SO Grand: Load Database wajib sebelum pilih rak.
+function renderRakGrand(){
+ const cari=$('grandCari').value.trim().toUpperCase();
+ const list=daftarRakGrand.filter(r=>!cari||r.kode.includes(cari)||
+  (r.nama||'').toUpperCase().includes(cari));
+ $('grandRak').innerHTML='<option value="">Pilih Rak ('+list.length+')</option>'
+  +list.map(r=>'<option value="'+esc(r.kode)+'"'+(r.kode===rakGrand?' selected':'')+'>'
+   +esc(r.kode)+(r.nama?' · '+esc(r.nama):'')+'</option>').join('');
+}
+$('btnLoadDb').onclick=async()=>{
+ const m=$('msgGrand');m.className='msg';m.textContent='Load Database...';
+ $('btnLoadDb').disabled=true;
+ try{const t=tokoParam();
+  const d=await api('/app/stock-opname-v2/api/load-database'
+   +(t?'?toko='+encodeURIComponent(t):''));
+  daftarRakGrand=d.rak||[];dbLoaded=true;
+  $('grandPilih').hidden=false;renderRakGrand();
+  m.className='msg ok';m.textContent='Database termuat · '+d.totalRak+' rak';
+ }catch(err){m.className='msg err';m.textContent=err.message}
+ $('btnLoadDb').disabled=false;
+};
+$('grandCari').addEventListener('input',renderRakGrand);
+$('grandRak').onchange=async()=>{
+ rakGrand=$('grandRak').value;
+ const m=$('msgGrand');
+ if(!dbLoaded){m.className='msg err';m.textContent='Load Database dulu';return}
+ if(!rakGrand)return;
+ m.className='msg';m.textContent='Memuat rak '+rakGrand+'...';
+ try{const t=tokoParam();
+  const d=await api('/app/stock-opname-v2/api/rak-isi?rak='+encodeURIComponent(rakGrand)
+   +(t?'&toko='+encodeURIComponent(t):''));
+  itemsGrand=d.items||[];
+  $('grandHeader').hidden=false;
+  $('grandHeader').textContent='Rak '+rakGrand;
+  $('grandTabel').innerHTML=tabelRak(itemsGrand,'qtyGrand');
+  $('grandBagikan').hidden=!itemsGrand.length;
+  $('btnGrandSimpan').hidden=!itemsGrand.length;
+  m.className='msg ok';
+  m.textContent=itemsGrand.length?'Rak '+rakGrand+' · '+itemsGrand.length+' item'
+   :'Tidak ada plano rak '+rakGrand;
  }catch(err){m.className='msg err';m.textContent=err.message}
 };
+document.querySelectorAll('[data-bagikan-rak]').forEach(b=>{
+ b.onclick=async()=>{
+  if(!rakGrand)return;
+  const m=$('msgGrand');m.className='msg';m.textContent='Menyiapkan file...';
+  try{const t=tokoParam();
+   const ext=b.dataset.bagikanRak==='excel'?'xlsx':b.dataset.bagikanRak;
+   await bagikanFile('/app/stock-opname-v2/api/rak-export?format='
+    +b.dataset.bagikanRak+'&rak='+encodeURIComponent(rakGrand)
+    +(t?'&toko='+encodeURIComponent(t):''),
+    'Rak-'+rakGrand+'.'+ext);
+   m.className='msg ok';m.textContent='Rak '+rakGrand+' siap dibagikan';
+  }catch(err){if(err.name!=='AbortError'){m.className='msg err';m.textContent=err.message}}
+ };
+});
+$('btnGrandSimpan').onclick=()=>simpanRak(itemsGrand,'qtyGrand',rakGrand,
+ 'GRAND','PRA SO Grand',$('msgGrand'));
 // Cetak Selisih
 function querySelisih(){
  const q=new URLSearchParams({tanggal:$('tanggal').value,jenis:$('jenis').value});
@@ -265,11 +350,11 @@ $('fSelisih').onsubmit=async e=>{
 };
 $('btnCetakServer').onclick=async()=>{
  if(!dataSelisih)return;
- const msg=$('msg');msg.className='msg';msg.textContent='Cetak Server...';
+ const msg=$('msg');msg.className='msg';msg.textContent='Print Server upload GDrive...';
  $('btnCetakServer').disabled=true;
  try{
   const d=await api('/app/stock-opname-v2/api/cetak-server?'+querySelisih());
-  msg.className='msg ok';msg.textContent='PDF siap di Drive. Scan QR di browser komputer server.';
+  msg.className='msg ok';msg.textContent='PDF A4 siap di GDrive. Scan QR di browser komputer server.';
   $('serverHasil').hidden=false;$('qrServer').innerHTML='';
   const qrText=d.qrText||d.webContentLink||d.webViewLink;
   if(window.qrcode&&qrText){const q=qrcode(0,'M');q.addData(qrText);q.make();
@@ -281,15 +366,20 @@ $('btnCetakServer').onclick=async()=>{
  $('btnCetakServer').disabled=false;
 };
 document.querySelectorAll('[data-export]').forEach(b=>{
- b.onclick=()=>{if(!dataSelisih)return;
-  location.href=window.__XZ_API_URL('/app/stock-opname-v2/api/export?format='+b.dataset.export+'&'+querySelisih());};
+ b.onclick=async()=>{if(!dataSelisih)return;
+  const msg=$('msg');msg.className='msg';msg.textContent='Menyiapkan file A4...';
+  try{const ext=b.dataset.export==='excel'?'xlsx':b.dataset.export;
+   await bagikanFile('/app/stock-opname-v2/api/export?format='+b.dataset.export+'&'+querySelisih(),
+    'Selisih.'+ext);
+   msg.className='msg ok';msg.textContent='File A4 1 page siap dibagikan';
+  }catch(err){if(err.name!=='AbortError'){msg.className='msg err';msg.textContent=err.message}}};
 });
 function healSesi(d){try{if(d&&d.sesiLegacy&&d.sesiLegacy.nik){
  localStorage.setItem('cekexp_user',JSON.stringify(d.sesiLegacy));
  if(d.sesiLegacy.tokoScope&&!localStorage.getItem('cekexp_store'))
   localStorage.setItem('cekexp_store',d.sesiLegacy.tokoScope)}}catch(e){}}
 api('/app/stock-opname-v2/api/konteks').then(healSesi).catch(e=>{
- const msg=$('msgProses');msg.className='msg err';msg.textContent=e.message;
+ const msg=$('msgKhusus');msg.className='msg err';msg.textContent=e.message;
 });
 </script>
 <script>/* qrcode-generator MIT Kazuhiko Arase */
