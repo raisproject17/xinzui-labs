@@ -14,7 +14,7 @@
 // -> Beranda langsung tampil dari paint pertama, landing/login tidak
 // sempat muncul. /me tetap jadi penentu akhir di init.
 try{
- window.__XZ_VERSI_FITUR=113;
+ window.__XZ_VERSI_FITUR=114;
  // Update fitur paksa logout: sesi dari versi lama dibersihkan
  // hint-nya (device/S&K/FCM tidak disentuh), server menolak token
  // lama, user login ulang di tampilan terbaru.
@@ -1257,6 +1257,30 @@ function infoDeviceLogin(){
  return {sumberDevice:native?'APK':(pwa?'PWA':'Web'),
   deviceNative:native};
 }
+// Daftar token FCM sesudah sesi login aktif. Shell APK hanya mencoba
+// saat halaman selesai dimuat; login portal berupa modal SPA tanpa
+// reload, jadi tanpa pemicu ini register kena 401 sebelum login dan
+// tidak pernah diulang sesudah login sukses (registry tetap kosong).
+let fcmDaftarJalan=false;
+function daftarFcmNative(){
+ if(fcmDaftarJalan)return;
+ if(!window.XinzuiNative||!window.XinzuiNative.getFcmToken)return;
+ const info=infoDeviceLogin();
+ if(!info.deviceNative||!info.deviceNative.androidHash)return;
+ fcmDaftarJalan=true;
+ window.__xzFcmDaftar=function(r){
+  try{
+   if(!r||!r.ok||!r.token){fcmDaftarJalan=false;return}
+   api('/api/portal/fcm/register',{method:'POST',body:JSON.stringify({
+    token:r.token,deviceHash:info.deviceNative.androidHash,
+    platform:'android',appVersion:info.deviceNative.appVersion})})
+    .catch(()=>{fcmDaftarJalan=false;
+     setTimeout(daftarFcmNative,15000)});
+  }catch(e){fcmDaftarJalan=false}
+ };
+ try{window.XinzuiNative.getFcmToken('__xzFcmDaftar')}
+ catch(e){fcmDaftarJalan=false}
+}
 function lokasiWajib(){return new Promise((res,rej)=>{
  if(!navigator.geolocation)return rej(new Error('Aktifkan GPS untuk login'));
  navigator.geolocation.getCurrentPosition(
@@ -1411,6 +1435,7 @@ $('btnLogin').onclick=async()=>{
      aktif:!!d.aktif,free:!!d.free,clerkAkses:!!d.clerk,
      snkSudahSetuju:true};}}
   me.loggedIn=true;
+  daftarFcmNative();
   if(me.catalog){catalog=me.catalog;apps=catalog.apps||apps}
   me.sesiBerakhir=d.sesiBerakhir||me.sesiBerakhir;
   localStorage.setItem('portal_exp',String(d.sesiBerakhir||''));
@@ -2012,6 +2037,7 @@ function sesiMati(){
   $('nik').value=me.nik||'';
   renderCatalog();
   if(me.loggedIn){
+   daftarFcmNative();
    renderBeranda(true);
    if(slugDariHash()==='chat'||slugDariHash()==='langganan')tanganiHash();
   }else{sesiMati();renderDetail()}
