@@ -79,10 +79,13 @@ $('fPeriode').onsubmit=async e=>{e.preventDefault();const msg=$('msg');msg.class
 let tunda39;$('q').addEventListener('input',()=>{clearTimeout(tunda39);tunda39=setTimeout(()=>$('fPeriode').requestSubmit(),350)});
 $('jenis').addEventListener('change',()=>$('fPeriode').requestSubmit());
 $('btnPrint').onclick=()=>window.print();
-$('btnExcel').onclick=()=>{const d=window._r39;if(!d)return;
+$('btnExcel').onclick=async()=>{const d=window._r39;if(!d)return;
  const csv=[d.kolom,...d.baris,...(d.total?[d.total]:[])].map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(';')).join('\n');
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));
- a.download='Report39-'+$('p1').value+'-'+$('p2').value+'.csv';a.click();URL.revokeObjectURL(a.href)};
+ const blob=new Blob(['\ufeff'+csv],{type:'text/csv'});
+ const nama='Report39-'+$('p1').value+'-'+$('p2').value+'.csv';
+ if(window.__xzBagikanBlob){try{if(await window.__xzBagikanBlob(blob,nama))return}catch(err){const msg=$('msg');msg.className='msg err';msg.textContent=err.message;return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download=nama;a.click();URL.revokeObjectURL(a.href)};
 $('fPeriode').requestSubmit();
 </script>
 <script src="/xinzui-labs/assets/process.js?v=103"></script></body></html>

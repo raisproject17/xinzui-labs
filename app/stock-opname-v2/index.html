@@ -272,6 +272,10 @@ async function bagikanBlob(rawBlob,nama){
  const mimeFallback=ext==='pdf'?'application/pdf':ext==='png'?'image/png':ext==='xlsx'?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'application/octet-stream';
  const mime=rawBlob.type||mimeFallback;
  const blob=rawBlob.type?rawBlob:new Blob([rawBlob],{type:mime});
+ if(window.__xzBagikanBlob){
+  const caraNative=await window.__xzBagikanBlob(blob,nama);
+  if(caraNative)return caraNative==='share-native'?'share':'download';
+ }
  if(typeof navigator!=='undefined'&&navigator.share){
   try{
    const file=new File([blob],nama,{type:mime});

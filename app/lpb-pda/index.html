@@ -88,9 +88,12 @@ $('btnPng').onclick=async()=>{if(!detail||!grupAktif)return;pesan('Membuat PNG..
  try{const r=await fetch(withToko('/app/lpb-pda/api/png?faktur='+encodeURIComponent(detail.faktur)+'&kontainer='+encodeURIComponent(grupAktif.kontainer)));
   if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.pesan||'Export PNG gagal')}
   const blob=await r.blob();if(!blob.size)throw new Error('Export PNG gagal');
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-  a.download='LPB-PDA-'+detail.faktur+'-'+grupAktif.kontainer+'.png';document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(a.href),4000);pesan('PNG '+grupAktif.kontainer+' siap','ok');
+  const nama='LPB-PDA-'+detail.faktur+'-'+grupAktif.kontainer+'.png';
+  const caraNative=window.__xzBagikanBlob?await window.__xzBagikanBlob(blob,nama):null;
+  if(!caraNative){const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+   a.download=nama;document.body.appendChild(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
+  pesan('PNG '+grupAktif.kontainer+' siap','ok');
  }catch(e){pesan(e.message,'err')}};
 $('fCari').onsubmit=e=>{e.preventDefault();const q=$('q').value.trim().toUpperCase();
  if(q&&/^[A-Z0-9-]{6,}$/.test(q))muatDetail(q);else muatFaktur(q)};

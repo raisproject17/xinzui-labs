@@ -821,6 +821,62 @@
       if (banner) banner.hidden = true;
     }
   };
+  window.__xzBagikanBlob = async function (blob, nama) {
+    var bridge = window.XinzuiNative;
+    if (!bridge || typeof bridge.shareFile !== 'function') return null;
+    if (!blob || !blob.size) throw new Error('File kosong');
+    var ext = String(nama || '').split('.').pop().toLowerCase();
+    var mimeMap = {
+      png: 'image/png',
+      jpg: 'image/jpeg',
+      jpeg: 'image/jpeg',
+      webp: 'image/webp',
+      gif: 'image/gif',
+      pdf: 'application/pdf',
+      xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      xls: 'application/vnd.ms-excel',
+      csv: 'text/csv',
+      txt: 'text/plain',
+      json: 'application/json',
+      zip: 'application/zip'
+    };
+    var mime = blob.type || mimeMap[ext] || 'application/octet-stream';
+    var buf = await blob.arrayBuffer();
+    var bytes = new Uint8Array(buf);
+    var parts = [];
+    var chunk = 0x8000;
+    for (var i = 0; i < bytes.length; i += chunk) {
+      parts.push(String.fromCharCode.apply(null, bytes.subarray(i, i + chunk)));
+    }
+    var base64 = btoa(parts.join(''));
+    var parseHasil = function (raw) {
+      if (!raw) return { ok: false, error: 'Respons native kosong' };
+      if (typeof raw === 'object') return raw;
+      try { return JSON.parse(raw); } catch (e) {
+        return { ok: false, error: 'Respons native tidak valid' };
+      }
+    };
+    var errShare = '';
+    try {
+      var resShare = parseHasil(bridge.shareFile(base64, nama, mime));
+      if (resShare && resShare.ok) return 'share-native';
+      errShare = (resShare && resShare.error) || 'Gagal membagikan file';
+    } catch (e) {
+      errShare = (e && e.message) || 'Gagal membagikan file';
+    }
+    if (typeof bridge.saveFile === 'function') {
+      var errSave = '';
+      try {
+        var resSave = parseHasil(bridge.saveFile(base64, nama, mime));
+        if (resSave && resSave.ok) return 'download-native';
+        errSave = (resSave && resSave.error) || 'Gagal menyimpan file';
+      } catch (e) {
+        errSave = (e && e.message) || 'Gagal menyimpan file';
+      }
+      throw new Error(errSave || errShare || 'Gagal membagikan maupun menyimpan file');
+    }
+    throw new Error(errShare || 'Gagal membagikan file');
+  };
   if (document.body) buatUI();
   else document.addEventListener('DOMContentLoaded', buatUI);
 

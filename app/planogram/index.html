@@ -117,6 +117,10 @@ async function bagikanFile(url,nama){
  const r=await fetch(url,{credentials:'include'});
  if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.pesan||'Gagal')}
  const blob=await r.blob();
+ if(window.__xzBagikanBlob){
+  const caraNative=await window.__xzBagikanBlob(blob,nama);
+  if(caraNative)return caraNative;
+ }
  const file=new File([blob],nama,{type:blob.type});
  if(navigator.canShare&&navigator.canShare({files:[file]})){
   await navigator.share({files:[file],title:nama});return}
