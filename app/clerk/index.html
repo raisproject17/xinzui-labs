@@ -3495,7 +3495,6 @@ function tampilApp() { var bf=$('clerkBootFallback'); if(bf)bf.hidden=true;
   if (!masuk || !user || !user.isAdmin) document.body.classList.remove('sidebar-buka');
   $('appView').hidden = !masuk;
   $('bottomNav').hidden = true; // native nav diganti bottom bar tunggal portal
-  perbaruiTombolInstall();
   $('btnChat').hidden = true; // Live Chat terpusat di portal (/#chat)
   clearInterval(timerChat);
   if (!masuk) return;
