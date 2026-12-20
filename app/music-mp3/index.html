@@ -191,7 +191,7 @@ audio.onerror=()=>{if(idxAktif<0)return;
  if(audio.dataset.retry!=='1'){audio.dataset.retry='1';
   $('msg').className='msg';$('msg').textContent='Memuat ulang lagu...';
   const l=antrean[idxAktif];
-  audio.src=window.__XZ_API_URL('/app/music-mp3/api/stream?id='+encodeURIComponent(l.id)+'&retry=1';
+  audio.src=window.__XZ_API_URL('/app/music-mp3/api/stream?id='+encodeURIComponent(l.id)+'&retry=1');
   audio.play().catch(()=>{});return}
  $('msg').className='msg err';
  $('msg').textContent='Lagu gagal diputar, coba lagu lain'};
