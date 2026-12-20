@@ -1342,7 +1342,7 @@ pollBadgeForumAdmin();setInterval(pollBadgeForumAdmin,10000);
 setInterval(()=>{const c=$('forumCard');
  if(c&&!c.hidden&&document.body.classList.contains('authed'))loadForum()},10000);
 load().catch(()=>{var sh=$('adminShell');if(sh)sh.hidden=true;if(!document.body.classList.contains('authed'))$('loginCard').hidden=false;});
-</script><script src="/xinzui-labs/assets/process.js?v=102"></script><script>
+</script><script src="/xinzui-labs/assets/process.js?v=103"></script><script>
 async function loadSupabase(){try{const d=await api('/api/portal/admin/supabase-status');
  const s=d.supabase||{};const total=Object.values(s.tabel||{}).reduce((a,b)=>a+(Number(b)||0),0);
  $('supabaseStatus').textContent=s.aktif?'Primary aktif · '+total+' baris':'Belum aktif';

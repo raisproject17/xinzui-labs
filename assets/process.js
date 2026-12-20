@@ -6,8 +6,10 @@
   // PWA prompt mati di semua permukaan. Android browser diarahkan ke
   // APK native; Safari/iOS, desktop, PWA terinstall, APK native, dan
   // Panel Admin tetap web normal. Download otomatis hanya sekali per
-  // sesi browser agar kembali/reload tidak loop. Tombol manual tetap
-  // tampil bila download otomatis diblokir browser.
+  // sesi browser agar kembali/reload tidak loop. Gate full screen:
+  // proses 0%-100% di layar dulu, download browser baru dipicu
+  // sesudah 100%. Tombol manual tetap tampil bila download
+  // otomatis diblokir browser.
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
   });
@@ -48,48 +50,116 @@
       var style = document.createElement('style');
       style.id = 'xzApkStyle';
       style.textContent = [
-        '#xzApkCard{position:fixed;left:16px;right:16px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:99994;max-width:560px;margin:0 auto;background:#fff;border:1px solid #d7e0ee;border-radius:16px;box-shadow:0 14px 36px rgba(20,26,46,.22);padding:16px;color:#141a2e;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}',
-        '#xzApkCard h2{margin:0 0 12px;font-size:18px;line-height:1.25}',
-        '#xzApkCard .xz-apk-aksi{display:flex;gap:10px}',
-        '#xzApkCard a,#xzApkCard button{flex:1;min-height:50px;border-radius:12px;font:inherit;font-weight:900;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}',
-        '#xzApkCard a{background:#1565c0;color:#fff}',
-        '#xzApkCard button{border:0;background:#eef2f7;color:#141a2e}',
-        '#xzApkCard a:focus-visible,#xzApkCard button:focus-visible{outline:3px solid #90caf9;outline-offset:2px}'
+        '#xzApkCard{position:fixed;inset:0;z-index:99999;background:#0b1b33;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}',
+        '#xzApkCard .xz-apk-isi{width:min(520px,100%);text-align:center}',
+        '#xzApkCard .xz-apk-user{margin:0;font-size:30px;line-height:1.2;font-weight:900}',
+        '#xzApkCard .xz-apk-teks{margin:10px 0 28px;font-size:19px;line-height:1.45;font-weight:700}',
+        '#xzApkCard .xz-apk-baris{display:flex;align-items:stretch;gap:10px;background:#fff;color:#141a2e;border-radius:14px;padding:10px}',
+        '#xzApkCard .xz-apk-nama{flex:1;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;overflow-wrap:anywhere}',
+        '#xzApkCard .xz-apk-unduh{flex:1;min-height:54px;border:0;border-radius:10px;background:#1565c0;color:#fff;font:inherit;font-size:17px;font-weight:900;cursor:pointer}',
+        '#xzApkCard .xz-apk-unduh:disabled{opacity:.65;cursor:wait}',
+        '#xzApkCard .xz-apk-rel{height:14px;margin-top:26px;border-radius:99px;background:#243b5c;overflow:hidden}',
+        '#xzApkCard .xz-apk-bar{height:100%;width:0;background:#42a5f5;border-radius:99px}',
+        '#xzApkCard .xz-apk-persen{margin-top:10px;font-size:28px;font-weight:900}',
+        '#xzApkCard .xz-apk-lanjut{margin-top:22px;border:0;background:transparent;color:#cfe3f7;font:inherit;font-size:15px;font-weight:800;cursor:pointer;padding:10px 16px}',
+        '#xzApkCard button:focus-visible{outline:3px solid #90caf9;outline-offset:2px}'
       ].join('\n');
       document.head.appendChild(style);
       var card = document.createElement('section');
       card.id = 'xzApkCard';
-      card.setAttribute('aria-label', 'APK XINZUI.LABS');
-      var judul = document.createElement('h2');
-      judul.textContent = 'APK XINZUI.LABS';
-      var aksi = document.createElement('div');
-      aksi.className = 'xz-apk-aksi';
-      var download = document.createElement('a');
-      download.id = 'xzDownloadApk';
-      download.href = 'https://drive.usercontent.google.com/download?id=' +
-        '13aPWVPTIfE2p0jOmInulu7JUMaERIl9k&export=download&confirm=t';
-      download.textContent = 'DOWNLOAD APK';
-      download.setAttribute('download', '');
+      card.setAttribute('role', 'dialog');
+      card.setAttribute('aria-modal', 'true');
+      card.setAttribute('aria-label', 'user android');
+      var isi = document.createElement('div');
+      isi.className = 'xz-apk-isi';
+      var user = document.createElement('h2');
+      user.className = 'xz-apk-user';
+      user.textContent = 'user android';
+      var teks = document.createElement('p');
+      teks.className = 'xz-apk-teks';
+      teks.textContent = 'silahkan download dan install apk nya....';
+      var baris = document.createElement('div');
+      baris.className = 'xz-apk-baris';
+      var nama = document.createElement('div');
+      nama.className = 'xz-apk-nama';
+      nama.textContent = 'xinzui.labs.apk';
+      var unduh = document.createElement('button');
+      unduh.type = 'button';
+      unduh.id = 'xzDownloadApk';
+      unduh.className = 'xz-apk-unduh';
+      unduh.textContent = 'KLIK UNDUH';
+      var rel = document.createElement('div');
+      rel.className = 'xz-apk-rel';
+      rel.setAttribute('role', 'progressbar');
+      rel.setAttribute('aria-valuemin', '0');
+      rel.setAttribute('aria-valuemax', '100');
+      rel.setAttribute('aria-valuenow', '0');
+      var bar = document.createElement('div');
+      bar.className = 'xz-apk-bar';
+      rel.appendChild(bar);
+      var persen = document.createElement('div');
+      persen.className = 'xz-apk-persen';
+      persen.id = 'xzApkPersen';
+      persen.textContent = '0%';
       var lanjut = document.createElement('button');
       lanjut.type = 'button';
+      lanjut.className = 'xz-apk-lanjut';
       lanjut.textContent = 'LANJUT WEB';
+      var overflowLama = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
       lanjut.onclick = function () {
         try {
           localStorage.setItem('xz_apk_web_until',
             String(Date.now() + 7 * 24 * 3600 * 1000));
         } catch (e) {}
+        document.body.style.overflow = overflowLama || '';
         card.remove();
       };
-      aksi.appendChild(download);
-      aksi.appendChild(lanjut);
-      card.appendChild(judul);
-      card.appendChild(aksi);
+      var berjalan = false;
+      function mulaiProses() {
+        if (berjalan) return;
+        berjalan = true;
+        unduh.disabled = true;
+        var mulai = Date.now();
+        var durasi = 2800;
+        function langkah() {
+          var nilai = Math.min(100,
+            Math.floor((Date.now() - mulai) / durasi * 100));
+          bar.style.width = nilai + '%';
+          persen.textContent = nilai + '%';
+          rel.setAttribute('aria-valuenow', String(nilai));
+          if (nilai < 100) {
+            setTimeout(langkah, 40);
+            return;
+          }
+          // Download browser baru dipicu sesudah proses layar 100%.
+          var a = document.createElement('a');
+          a.href = 'https://drive.usercontent.google.com/download?id=' +
+            '13aPWVPTIfE2p0jOmInulu7JUMaERIl9k&export=download&confirm=t';
+          a.setAttribute('download', '');
+          a.style.display = 'none';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          berjalan = false;
+          unduh.disabled = false;
+        }
+        langkah();
+      }
+      unduh.onclick = mulaiProses;
+      baris.appendChild(nama);
+      baris.appendChild(unduh);
+      isi.appendChild(user);
+      isi.appendChild(teks);
+      isi.appendChild(baris);
+      isi.appendChild(rel);
+      isi.appendChild(persen);
+      isi.appendChild(lanjut);
+      card.appendChild(isi);
       document.body.appendChild(card);
       if (!sudahAuto) {
         try { sessionStorage.setItem('xz_apk_auto_done', '1'); } catch (e) {}
-        setTimeout(function () {
-          if (document.getElementById('xzApkCard')) download.click();
-        }, 700);
+        setTimeout(mulaiProses, 400);
       }
     }
     if (document.body) tampilCard();
