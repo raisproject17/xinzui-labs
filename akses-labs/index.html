@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="id"><head>
-<script src="/xinzui-labs/assets/pages-api.js?v=92"></script>
+<script src="/xinzui-labs/assets/pages-api.js?v=96"></script>
 <meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>XINZUI.LABS ADMIN</title><link rel="icon" type="image/png" href="/xinzui-labs/assets/favicon.png">
@@ -1342,7 +1342,7 @@ pollBadgeForumAdmin();setInterval(pollBadgeForumAdmin,10000);
 setInterval(()=>{const c=$('forumCard');
  if(c&&!c.hidden&&document.body.classList.contains('authed'))loadForum()},10000);
 load().catch(()=>{var sh=$('adminShell');if(sh)sh.hidden=true;if(!document.body.classList.contains('authed'))$('loginCard').hidden=false;});
-</script><script src="/xinzui-labs/assets/process.js?v=92"></script><script>
+</script><script src="/xinzui-labs/assets/process.js?v=96"></script><script>
 async function loadSupabase(){try{const d=await api('/api/portal/admin/supabase-status');
  const s=d.supabase||{};const total=Object.values(s.tabel||{}).reduce((a,b)=>a+(Number(b)||0),0);
  $('supabaseStatus').textContent=s.aktif?'Primary aktif · '+total+' baris':'Belum aktif';
