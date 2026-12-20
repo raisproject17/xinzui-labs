@@ -682,7 +682,7 @@ function renderApps(){
  const daftar=me&&me.crew?apps.filter(a=>CREW_APPS.includes(a.id)):apps;
  $('appGrid').innerHTML=daftar.map(a=>({a,i:apps.indexOf(a)})).filter(x=>x.a.status!=='nonaktif').map(({a,i})=>{
   const kunci=masuk&&appPremiumWajib(a)&&!aksesApp(a);
-  const kuning=['coming-soon','akses-cctv','stock-opname'].includes(a.id);
+  const kuning=['coming-soon','akses-cctv','stock-opname','so-pda'].includes(a.id)||a.status==='coming-soon';
   const ket=a.id==='stock-opname'?'maintenance':(kuning?'COMING SOON':'');
   const warna=APP_WARNA[a.id]||APP_WARNA.inventory;
   const gaya=' style="--app:'+warna[0]+';--app-soft:'+warna[1]+';--app-border:'+warna[2]+'"';

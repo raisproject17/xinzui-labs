@@ -41,29 +41,37 @@ ol.langkah{margin:0;padding-left:22px;font-weight:700;line-height:2}
 #sheet a.kuning{background:#fff7d6!important;border:1px solid #f2d06b;color:#7a5600}
 #sheet a{min-height:52px;display:flex;align-items:center;justify-content:center;text-align:center;background:#eef4ff;color:#14213d;border-radius:14px;text-decoration:none;font-weight:800;font-size:12px;padding:6px}
 @media(max-width:430px){.topbar h1{font-size:16px}}
+.kembali{margin-bottom:12px}.view[hidden]{display:none}
+td.cari{min-width:180px;background:#fffdf0}
+.manual{margin-top:12px;border-top:1px dashed #cfdbee;padding-top:12px}
 </style></head><body>
 <header class="topbar"><img src="/xinzui-labs/assets/icon-192.png" alt="Logo XINZUI.LABS"><div><div class="portal-brand">PORTAL XINZUI.LABS 2026 V1.00</div><h1>STOCK OPNAME V2</h1><div class="toko" id="tokoLbl">Cetak Selisih SO</div></div></header>
 <main class="wrap">
-<section class="card" id="menuCard"><h2>Stock Opname V2</h2><div class="menu-grid">
-<button type="button" class="menu-card" data-proses="khusus">⭐<span>Rak Khusus</span></button>
-<button type="button" class="menu-card" data-proses="rak">🗂️<span>By Rak</span></button>
-<button type="button" class="menu-card" data-proses="plu">🔢<span>By PLU</span></button>
-<button type="button" class="menu-card" data-proses="grand">📋<span>SO Grand</span></button>
-<button type="button" class="menu-card aktif" id="menuSelisih">🧾<span>Cetak Selisih</span></button>
-<button type="button" class="menu-card" data-proses="so">▶️<span>Proses SO</span></button>
-<button type="button" class="menu-card ghost" id="menuCara">📖<span>Cara Menggunakan</span></button>
-<button type="button" class="menu-card ghost" id="menuCetakServer">🖨️<span>Cetak Server</span></button>
+<section class="card view" id="viewMenu"><h2>Stock Opname V2</h2><div class="menu-grid">
+<button type="button" class="menu-card" data-view="khusus">⭐<span>Rak Khusus</span><small>Custom Rak</small></button>
+<button type="button" class="menu-card" data-view="grand">📋<span>PRA SO Grand</span></button>
+<button type="button" class="menu-card" data-view="selisih">🧾<span>Cetak Selisih</span></button>
+<button type="button" class="menu-card ghost" data-view="cara">📖<span>Cara Penggunaannya</span></button>
 </div></section>
-<section class="card" id="cardProses" hidden><h2 id="prosesJudul">Proses SO</h2>
-<div class="row"><input id="prosesRak" placeholder="Rak" autocomplete="off">
+
+<section class="card view" id="viewProses" hidden>
+<button type="button" class="ghost kembali" data-kembali>← Kembali</button>
+<h2 id="prosesJudul">Rak Khusus</h2>
+<div class="row"><input type="date" id="prosesTanggal" aria-label="Tanggal SO">
+<input id="prosesRak" placeholder="Rak" autocomplete="off">
 <input id="prosesQ" placeholder="PLU / Barcode / Nama" autocomplete="off">
-<button type="button" id="btnProsesCari">Cari Item</button></div>
+<button type="button" id="btnProsesCari">Tampilkan</button></div>
 <div class="msg" id="msgProses"></div><div id="prosesTabel"></div>
-<button type="button" id="btnProsesSimpan" hidden>SIMPAN ENTRY</button></section>
-<section class="card" id="cardSearchPlu"><h2>Search by PLU</h2>
-<form id="fOh"><div class="row"><input id="plu" inputmode="numeric" placeholder="PLU"><button type="submit">Cek</button></div></form>
-<div class="msg" id="msgOh"></div><div id="hasilOh"></div></section>
-<section class="card" id="cardSelisih"><h2>Cetak Selisih SO</h2>
+<div class="manual" id="manualBox" hidden><h2>Add PLU Manual</h2>
+<div class="row"><input id="manualPlu" inputmode="numeric" placeholder="PLU">
+<input id="manualQty" type="number" min="0" step="any" placeholder="Qty Fisik">
+<button type="button" class="ghost" id="btnManualTambah">+ Tambah</button></div></div>
+<div class="row" style="margin-top:10px"><button type="button" id="btnProsesSimpan" hidden>SIMPAN</button></div>
+</section>
+
+<section class="card view" id="viewSelisih" hidden>
+<button type="button" class="ghost kembali" data-kembali>← Kembali</button>
+<h2>Cetak Selisih</h2>
 <form id="fSelisih"><div class="row">
 <input type="date" id="tanggal" aria-label="Tanggal SO">
 <select id="jenis" aria-label="Jenis">
@@ -82,28 +90,25 @@ ol.langkah{margin:0;padding-left:22px;font-weight:700;line-height:2}
 </div>
 <div class="row" style="margin-top:10px"><button type="button" id="btnCetakServer" disabled>🖨️ Cetak Server</button></div>
 <div class="msg" id="msg"></div><div id="serverHasil" hidden><div id="qrServer"></div><div id="linkServer"></div></div><div id="hasil"></div></section>
-<section class="card" id="cardCara" hidden><h2>Cara Menggunakan</h2>
+
+<section class="card view" id="viewCara" hidden>
+<button type="button" class="ghost kembali" data-kembali>← Kembali</button>
+<h2>Cara Penggunaannya</h2>
 <ol class="langkah">
-<li>Pilih tanggal SO</li>
-<li>Pilih jenis: Semua, All by Rak, Per Rak, atau SO Terakhir</li>
-<li>Per Rak: isi No Rak</li>
-<li>Klik Tampilkan Selisih</li>
-<li>Klik Export PNG, Export PDF, atau Export Excel</li>
-<li>Cetak Server: klik Cetak Server</li>
-<li>Tunggu QR tampil</li>
-<li>Buka browser di komputer server</li>
-<li>Scan QR pakai kamera HP / aplikasi scan</li>
-<li>Link PDF Drive terbuka, download PDF</li>
-<li>Buka PDF, klik Print, pilih printer server</li>
+<li>Rak Khusus: isi tanggal + rak, klik Tampilkan</li>
+<li>Ada plano: semua data muncul, isi qty fisik, klik SIMPAN</li>
+<li>Tidak ada plano: Add PLU Manual + qty, klik SIMPAN</li>
+<li>PRA SO Grand: tampilkan item, isi qty fisik, klik SIMPAN</li>
+<li>Cetak Selisih: pilih tanggal + jenis, Tampilkan Selisih</li>
+<li>Export PNG, Export PDF, atau Export Excel</li>
+<li>Cetak Server: klik Cetak Server, tunggu QR tampil</li>
+<li>Scan QR di browser komputer server, download PDF, Print</li>
 </ol></section>
 </main>
 <div id="sheetBackdrop" hidden></div>
-<div id="sheet" role="dialog" aria-label="Menu aplikasi" hidden><div class="ps-grid"><a href="/xinzui-labs/app/inventory/">INVENTORY</a><a href="/xinzui-labs/app/jadwal-so/">JADWAL SO</a><a href="/xinzui-labs/app/daily-performance/">DAILY PERFORMANCE</a><a href="/xinzui-labs/app/stock-opname-v2/">STOCK OPNAME V2</a><a href="/xinzui-labs/app/report-23-24/">REPORT 23 &amp; 24</a><a href="/xinzui-labs/app/mutasi-per-plu/">MUTASI PER PLU</a><a href="/xinzui-labs/app/clerk/">CLERK 0 RP</a><a href="/xinzui-labs/app/penjualan-kasir-sementara/">PENJUALAN KASIR SEMENTARA</a><a href="/xinzui-labs/app/lpb-pda/">LPB PDA</a><a href="/xinzui-labs/app/report-39/">REPORT 39</a><a href="/xinzui-labs/app/music-mp3/">MUSIC MP3</a><a href="/xinzui-labs/app/so-pda/">SO PDA</a><a class="kuning" href="#" data-popup-judul="STOCK OPNAME V1" data-popup-teks="maintenance">STOCK OPNAME V1<br><small>maintenance</small></a><a class="kuning" href="#" data-popup-judul="AKSES CCTV" data-popup-teks="COMING SOON">AKSES CCTV<br><small>COMING SOON</small></a><a href="/xinzui-labs/app/forum/">FORUM DISKUSI</a><a class="kuning" href="#" data-popup-judul="COMING SOON" data-popup-teks="COMING SOON">COMING SOON<br><small>COMING SOON</small></a></div></div>
+<div id="sheet" role="dialog" aria-label="Menu aplikasi" hidden><div class="ps-grid"><a href="/xinzui-labs/app/inventory/">INVENTORY</a><a href="/xinzui-labs/app/jadwal-so/">JADWAL SO</a><a href="/xinzui-labs/app/daily-performance/">DAILY PERFORMANCE</a><a href="/xinzui-labs/app/stock-opname-v2/">STOCK OPNAME V2</a><a href="/xinzui-labs/app/report-23-24/">REPORT 23 &amp; 24</a><a href="/xinzui-labs/app/mutasi-per-plu/">MUTASI PER PLU</a><a href="/xinzui-labs/app/clerk/">CLERK 0 RP</a><a href="/xinzui-labs/app/penjualan-kasir-sementara/">PENJUALAN KASIR SEMENTARA</a><a href="/xinzui-labs/app/lpb-pda/">LPB PDA</a><a href="/xinzui-labs/app/report-39/">REPORT 39</a><a href="/xinzui-labs/app/music-mp3/">MUSIC MP3</a><a class="kuning" href="#" data-popup-judul="SO PDA" data-popup-teks="COMING SOON">SO PDA<br><small>COMING SOON</small></a><a class="kuning" href="#" data-popup-judul="STOCK OPNAME V1" data-popup-teks="maintenance">STOCK OPNAME V1<br><small>maintenance</small></a><a class="kuning" href="#" data-popup-judul="AKSES CCTV" data-popup-teks="COMING SOON">AKSES CCTV<br><small>COMING SOON</small></a><a href="/xinzui-labs/app/forum/">FORUM DISKUSI</a><a class="kuning" href="#" data-popup-judul="COMING SOON" data-popup-teks="COMING SOON">COMING SOON<br><small>COMING SOON</small></a></div></div>
 <nav id="portalBar" aria-label="Navigasi Stock Opname V2">
 <button type="button" id="menuBtn"><span class="pb-ico">&#9776;</span><span class="pb-lbl">Menu</span></button>
-<button type="button" data-proses="khusus"><span class="pb-ico">&#11088;</span><span class="pb-lbl">Rak Khusus</span></button>
-<button type="button" id="barSearchPlu" class="pb-app"><span class="pb-ico">&#128269;</span><span class="pb-lbl">Search by PLU</span></button>
-<button type="button" id="barStockOpname"><span class="pb-ico">&#10003;</span><span class="pb-lbl">Stock Opname</span></button>
 <a href="/xinzui-labs/#beranda"><span class="pb-ico">&#8962;</span><span class="pb-lbl">Beranda</span></a></nav>
 <script>
 const $=id=>document.getElementById(id);
@@ -113,49 +118,43 @@ const sheet=$('sheet'),backdrop=$('sheetBackdrop');
 function tutupSheet(){sheet.hidden=true;backdrop.hidden=true}
 $('menuBtn').onclick=()=>{const buka=sheet.hidden;sheet.hidden=!buka;backdrop.hidden=!buka};
 backdrop.onclick=tutupSheet;
-// Dialog Menu wajib tertutup otomatis saat bottom bar lain diklik
-// (Rak Khusus/Search by PLU/Stock Opname/Beranda).
-document.querySelectorAll('#portalBar > *:not(#menuBtn)')
- .forEach(el=>el.addEventListener('click',tutupSheet));
+document.querySelectorAll('#portalBar > *:not(#menuBtn)').forEach(el=>el.addEventListener('click',tutupSheet));
 sheet.querySelectorAll('a').forEach(el=>el.addEventListener('click',tutupSheet));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')tutupSheet()});
-function tampilMenu(cara){
- $('cardSelisih').hidden=cara;$('cardCara').hidden=!cara;
- $('menuSelisih').classList.toggle('aktif',!cara);
- $('menuSelisih').classList.toggle('ghost',cara);
- $('menuCara').classList.toggle('aktif',cara);
- $('menuCara').classList.toggle('ghost',!cara);
-}
-$('menuSelisih').onclick=()=>{tampilMenu(false);$('cardSelisih').scrollIntoView({behavior:'smooth'})};
-$('menuCara').onclick=()=>tampilMenu(true);
-$('menuCetakServer').onclick=()=>{tampilMenu(false);$('btnCetakServer').scrollIntoView({behavior:'smooth',block:'center'})};
 function hariIni(){return new Date(Date.now()+7*3600000).toISOString().slice(0,10)}
-$('tanggal').value=hariIni();
-// Sync Jadwal SO -> Stock Opname V2: tanggal + rak terisi otomatis.
+$('tanggal').value=hariIni();$('prosesTanggal').value=hariIni();
 (function(){try{
- const q=new URLSearchParams(location.search);
- let s=null;
+ const q=new URLSearchParams(location.search);let s=null;
  if(q.has('tanggal')||q.has('rak')||q.has('mode')){
   s={tanggal:q.get('tanggal')||'',rak:(q.get('rak')||'').toUpperCase(),mode:q.get('mode')||''};
   sessionStorage.setItem('xinzui_so_sync',JSON.stringify({...s,ts:Date.now()}));
- }else{
-  s=JSON.parse(sessionStorage.getItem('xinzui_so_sync')||'null');
-  if(s&&(!s.ts||Date.now()-s.ts>10*60*1000))s=null;
- }
- if(s){
-  if(s.tanggal)$('tanggal').value=s.tanggal;
+ }else{s=JSON.parse(sessionStorage.getItem('xinzui_so_sync')||'null');
+  if(s&&(!s.ts||Date.now()-s.ts>10*60*1000))s=null}
+ if(s){if(s.tanggal){$('tanggal').value=s.tanggal;$('prosesTanggal').value=s.tanggal}
   const rakSatu=s.rak&&!s.rak.includes(',')?s.rak:'';
-  if(rakSatu){$('jenis').value='rak';$('rak').value=rakSatu;$('rak').hidden=false}
- }
+  if(rakSatu){$('jenis').value='rak';$('rak').value=rakSatu;$('rak').hidden=false;$('prosesRak').value=rakSatu}}
 }catch(e){}})();
 $('jenis').onchange=()=>{$('rak').hidden=$('jenis').value!=='rak'};
 function tokoParam(){try{return localStorage.getItem('cekexp_store')||''}catch(e){return ''}}
-function querySelisih(){
- const q=new URLSearchParams({tanggal:$('tanggal').value,jenis:$('jenis').value});
- if($('jenis').value==='rak'&&$('rak').value.trim())q.set('rak',$('rak').value.trim().toUpperCase());
- const t=tokoParam();if(t)q.set('toko',t);
- return q.toString();
+// Menu awal card -> klik muncul fungsi, Kembali ke menu awal.
+const PROSES={khusus:['Rak Khusus','CUSTOMIZE'],grand:['PRA SO Grand','GRAND']};
+let prosesAktif='',itemsProses=[];
+function tampilView(nama){
+ document.querySelectorAll('.view').forEach(v=>v.hidden=true);
+ if(nama==='khusus'||nama==='grand'){
+  prosesAktif=nama;$('prosesJudul').textContent=PROSES[nama][0];
+  $('prosesRak').hidden=nama==='grand';
+  $('manualBox').hidden=true;$('prosesTabel').innerHTML='';
+  $('btnProsesSimpan').hidden=true;itemsProses=[];
+  $('msgProses').textContent='';
+  $('viewProses').hidden=false;
+ }else if(nama==='selisih')$('viewSelisih').hidden=false;
+ else if(nama==='cara')$('viewCara').hidden=false;
+ else $('viewMenu').hidden=false;
+ window.scrollTo({top:0,behavior:'smooth'});
 }
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>tampilView(b.dataset.view));
+document.querySelectorAll('[data-kembali]').forEach(b=>b.onclick=()=>tampilView('menu'));
 async function api(path){
  const r=await fetch(path,{headers:{Accept:'application/json'}});
  const d=await r.json().catch(()=>({}));
@@ -163,17 +162,81 @@ async function api(path){
  if(!r.ok||!d.ok)throw new Error(d.pesan||'Gagal');
  return d;
 }
+async function apiPost(path,body){
+ const r=await fetch(path,{method:'POST',headers:{Accept:'application/json','Content-Type':'application/json'},body:JSON.stringify(body)});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok||!d.ok)throw new Error(d.pesan||'Gagal');return d;
+}
+function renderProses(){
+ $('prosesTabel').innerHTML=itemsProses.length?'<div class="tblwrap"><table><thead><tr><th>PLU</th><th>Barcode</th><th>Deskripsi</th><th>Rak</th><th>Qty Fisik</th></tr></thead><tbody>'
+  +itemsProses.map((x,i)=>'<tr><td>'+esc(x.plu)+'</td><td>'+esc(x.barcode||'-')+'</td><td>'+esc(x.deskripsi||'')+'</td><td>'+esc(x.rak||'-')+'</td><td><input class="qtyProses" data-i="'+i+'" type="number" min="0" step="any" value="'+esc(x.qty??'')+'" placeholder="Qty" style="min-height:42px;width:92px;text-align:right"></td></tr>').join('')
+  +'</tbody></table></div>':'';
+ $('btnProsesSimpan').hidden=!itemsProses.length;
+}
+$('btnProsesCari').onclick=async()=>{
+ const m=$('msgProses');m.className='msg';m.textContent='Memuat item...';
+ try{const t=tokoParam();
+  const d=await api('/app/stock-opname-v2/api/item?tanggal='+$('prosesTanggal').value+'&jenis='+PROSES[prosesAktif][1]
+   +'&rak='+encodeURIComponent(prosesAktif==='grand'?'':$('prosesRak').value.trim())
+   +'&q='+encodeURIComponent($('prosesQ').value.trim())
+   +(t?'&toko='+encodeURIComponent(t):''));
+  itemsProses=d.items||[];renderProses();
+  // Rak Khusus tanpa plano: add PLU manual lalu simpan.
+  $('manualBox').hidden=!(prosesAktif==='khusus'&&!itemsProses.length);
+  m.className='msg ok';
+  m.textContent=itemsProses.length?d.total+' item'+(d.total>itemsProses.length?' · tampil '+itemsProses.length:'')
+   :(prosesAktif==='khusus'?'Tidak ada plano rak ini. Add PLU manual.':'Tidak ada item');
+ }catch(err){m.className='msg err';m.textContent=err.message;
+  if(prosesAktif==='khusus')$('manualBox').hidden=false}
+};
+$('btnManualTambah').onclick=async()=>{
+ const plu=$('manualPlu').value.trim(),qty=$('manualQty').value;
+ const m=$('msgProses');
+ if(!plu||qty===''){m.className='msg err';m.textContent='Isi PLU + qty fisik';return}
+ let nama='',barcode='';
+ try{const t=tokoParam();
+  const d=await api('/app/stock-opname-v2/api/oh?plu='+encodeURIComponent(plu)
+   +'&tanggal='+$('prosesTanggal').value+(t?'&toko='+encodeURIComponent(t):''));
+  nama=d.nama||'';barcode=d.barcode||'';
+ }catch(e){}
+ itemsProses.push({plu,barcode,deskripsi:nama,rak:$('prosesRak').value.trim().toUpperCase(),qty:Number(qty)});
+ renderProses();$('manualPlu').value='';$('manualQty').value='';
+ m.className='msg ok';m.textContent=itemsProses.length+' item manual siap simpan';
+};
+$('btnProsesSimpan').onclick=async()=>{
+ const items=[];
+ document.querySelectorAll('.qtyProses').forEach(inp=>{if(inp.value==='')return;
+  const x=Object.assign({},itemsProses[Number(inp.dataset.i)]);x.qty=Number(inp.value);
+  if(!x.rak)x.rak=$('prosesRak').value.trim().toUpperCase();items.push(x)});
+ const m=$('msgProses');
+ if(!items.length){m.className='msg err';m.textContent='Isi qty fisik dulu';return}
+ if(!confirm('Simpan '+PROSES[prosesAktif][0]+' '+items.length+' item ke server?'))return;
+ m.className='msg';m.textContent='Menyimpan...';
+ try{const t=tokoParam();
+  const d=await apiPost('/app/stock-opname-v2/api/entry'+(t?'?toko='+encodeURIComponent(t):''),
+   {konfirmasi:true,tanggal:$('prosesTanggal').value,jenis:PROSES[prosesAktif][1],
+    rak:prosesAktif==='grand'?'':$('prosesRak').value.trim(),items});
+  m.className='msg ok';m.textContent='Tersimpan server · '+d.jumlah+' item';
+ }catch(err){m.className='msg err';m.textContent=err.message}
+};
+// Cetak Selisih
+function querySelisih(){
+ const q=new URLSearchParams({tanggal:$('tanggal').value,jenis:$('jenis').value});
+ if($('jenis').value==='rak'&&$('rak').value.trim())q.set('rak',$('rak').value.trim().toUpperCase());
+ const t=tokoParam();if(t)q.set('toko',t);
+ return q.toString();
+}
 function fmtRp(v){
  if(v==null||v===''||v==='-')return v==='-'?'-':'';
  const n=Number(String(v).replace(/,/g,''));
  return Number.isFinite(n)?n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):String(v);
 }
 function selHtml(v,idx){
- const num=idx>=6;
- let t=idx===10?fmtRp(v):(v??'');
+ const num=idx>=6&&idx!==7;
+ let t=idx===9?fmtRp(v):(v??'');
  const n=Number(String(v).replace(/,/g,''));
  const cls=(idx>=8&&Number.isFinite(n)&&n!==0)?(n<0?' neg':' pos'):'';
- return '<td class="'+(num?'num':'')+cls+'">'+esc(t)+'</td>';
+ return '<td class="'+(num?'num ':'')+(idx===7?'cari':'')+cls+'">'+esc(t)+'</td>';
 }
 let dataSelisih=null;
 $('fSelisih').onsubmit=async e=>{
@@ -184,19 +247,16 @@ $('fSelisih').onsubmit=async e=>{
   const d=await api('/app/stock-opname-v2/api/selisih?'+querySelisih());
   dataSelisih=d;
   if(d.hasData===false||!d.rows.length){
-   $('hasil').innerHTML='';
-   msg.className='msg err';
-   msg.textContent='Proses SO pada tanggal '+d.dateSo+' belum dilakukan.';
-   return;
+   $('hasil').innerHTML='';msg.className='msg err';
+   msg.textContent='Proses SO pada tanggal '+d.dateSo+' belum dilakukan.';return;
   }
   msg.textContent='';
   const kolom=d.kolom||[];
   const baris=d.rows.map(r=>[r.subdept,r.plu,r.barcode,r.deskripsi,r.kemasan,r.rak,
-   r.fisik,r.oh,r.selisihQty,r.qtySo,r.rp]);
-  const total=['','','','TOTAL','','',d.total.fisik,d.total.oh,
-   d.total.selisihQty,d.total.qtySo,d.total.rp];
+   r.fisik,'',r.qtySo,r.rp]);
+  const total=['','','','TOTAL','','',d.total.fisik,'',d.total.qtySo,d.total.rp];
   $('hasil').innerHTML='<div class="tblwrap"><table><thead><tr>'+
-   kolom.map((k,i)=>'<th class="'+(i>=6?'num':'')+'">'+esc(k)+'</th>').join('')+
+   kolom.map((k,i)=>'<th class="'+(i>=6&&i!==7?'num':'')+'">'+esc(k)+'</th>').join('')+
    '</tr></thead><tbody>'+
    baris.map(r=>'<tr>'+r.map(selHtml).join('')+'</tr>').join('')+
    '</tbody><tfoot><tr>'+total.map(selHtml).join('')+'</tr></tfoot></table></div>';
@@ -210,8 +270,7 @@ $('btnCetakServer').onclick=async()=>{
  try{
   const d=await api('/app/stock-opname-v2/api/cetak-server?'+querySelisih());
   msg.className='msg ok';msg.textContent='PDF siap di Drive. Scan QR di browser komputer server.';
-  $('serverHasil').hidden=false;
-  $('qrServer').innerHTML='';
+  $('serverHasil').hidden=false;$('qrServer').innerHTML='';
   const qrText=d.qrText||d.webContentLink||d.webViewLink;
   if(window.qrcode&&qrText){const q=qrcode(0,'M');q.addData(qrText);q.make();
    $('qrServer').innerHTML=q.createSvgTag({cellSize:6,margin:16,scalable:true});
@@ -222,81 +281,16 @@ $('btnCetakServer').onclick=async()=>{
  $('btnCetakServer').disabled=false;
 };
 document.querySelectorAll('[data-export]').forEach(b=>{
- b.onclick=()=>{
-  if(!dataSelisih)return;
-  location.href=window.__XZ_API_URL('/app/stock-opname-v2/api/export?format='+b.dataset.export+'&'+querySelisih());
- };
+ b.onclick=()=>{if(!dataSelisih)return;
+  location.href=window.__XZ_API_URL('/app/stock-opname-v2/api/export?format='+b.dataset.export+'&'+querySelisih()};
 });
 function healSesi(d){try{if(d&&d.sesiLegacy&&d.sesiLegacy.nik){
  localStorage.setItem('cekexp_user',JSON.stringify(d.sesiLegacy));
  if(d.sesiLegacy.tokoScope&&!localStorage.getItem('cekexp_store'))
   localStorage.setItem('cekexp_store',d.sesiLegacy.tokoScope)}}catch(e){}}
 api('/app/stock-opname-v2/api/konteks').then(healSesi).catch(e=>{
- const msg=$('msg');msg.className='msg err';msg.textContent=e.message;
+ const msg=$('msgProses');msg.className='msg err';msg.textContent=e.message;
 });
-$('barSearchPlu').onclick=()=>{$('cardSearchPlu').scrollIntoView({behavior:'smooth',block:'center'});
- setTimeout(()=>$('plu').focus(),350)};
-$('barStockOpname').onclick=()=>$('menuCard').scrollIntoView({behavior:'smooth',block:'start'});
-$('fOh').onsubmit=async e=>{e.preventDefault();
- const m=$('msgOh');m.className='msg';m.textContent='Memuat...';
- try{const t=tokoParam();
-  const d=await api('/app/stock-opname-v2/api/oh?plu='+encodeURIComponent($('plu').value.trim())
-   +'&tanggal='+$('tanggal').value+(t?'&toko='+encodeURIComponent(t):''));
-  m.textContent='';
-  $('hasilOh').innerHTML='<div class="tblwrap"><table><tbody>'+
-   [['PLU',d.plu],['Nama',d.nama],['Barcode',d.barcode],['OH',d.oh],['Sumber',d.sumber||'-']]
-   .map(([k,v])=>'<tr><th>'+esc(k)+'</th><td>'+esc(v??'-')+'</td></tr>').join('')+
-   '</tbody></table></div>';
- }catch(err){m.className='msg err';m.textContent=err.message}};
-
-// Menu proses V1 di dalam V2 (bukan link check-oh mati)
-const PROSES={khusus:['Rak Khusus','CUSTOMIZE'],rak:['By Rak','PARTIAL'],plu:['By PLU','PARTIAL'],grand:['SO Grand','GRAND'],so:['Proses SO','PARTIAL']};
-let prosesAktif='',itemsProses=[];
-function bukaProses(k){
- prosesAktif=k;$('prosesJudul').textContent=PROSES[k][0];
- $('cardProses').hidden=false;$('cardCara').hidden=true;
- document.querySelectorAll('[data-proses]').forEach(b=>b.classList.toggle('aktif',b.dataset.proses===k));
- try{const sy=JSON.parse(sessionStorage.getItem('xinzui_so_sync')||'null');
-  if(sy&&sy.rak&&!$('prosesRak').value)$('prosesRak').value=String(sy.rak).split(',')[0];
-  if(sy&&sy.tanggal)$('tanggal').value=sy.tanggal}catch(e){}
- $('cardProses').scrollIntoView({behavior:'smooth',block:'start'});
- if(k==='plu')setTimeout(()=>$('prosesQ').focus(),350);
-}
-document.querySelectorAll('[data-proses]').forEach(b=>b.onclick=()=>bukaProses(b.dataset.proses));
-async function apiPost(path,body){
- const r=await fetch(path,{method:'POST',headers:{Accept:'application/json','Content-Type':'application/json'},body:JSON.stringify(body)});
- const d=await r.json().catch(()=>({}));
- if(!r.ok||!d.ok)throw new Error(d.pesan||'Gagal');return d;
-}
-$('btnProsesCari').onclick=async()=>{
- const m=$('msgProses');m.className='msg';m.textContent='Memuat item...';
- try{const t=tokoParam();
-  const d=await api('/app/so-pda/api/item?tanggal='+$('tanggal').value+'&jenis='+PROSES[prosesAktif][1]
-   +'&rak='+encodeURIComponent($('prosesRak').value.trim())+'&q='+encodeURIComponent($('prosesQ').value.trim())
-   +(t?'&toko='+encodeURIComponent(t):''));
-  itemsProses=d.items||[];
-  $('prosesTabel').innerHTML=itemsProses.length?'<div class="tblwrap"><table><thead><tr><th>PLU</th><th>Barcode</th><th>Deskripsi</th><th>Rak</th><th>Qty Fisik</th></tr></thead><tbody>'
-   +itemsProses.map((x,i)=>'<tr><td>'+esc(x.plu)+'</td><td>'+esc(x.barcode||'-')+'</td><td>'+esc(x.deskripsi)+'</td><td>'+esc(x.rak||'-')+'</td><td><input class="qtyProses" data-i="'+i+'" type="number" min="0" step="any" value="'+esc(x.qty??'')+'" placeholder="Qty" style="min-height:42px;width:92px;text-align:right"></td></tr>').join('')
-   +'</tbody></table></div>':'';
-  $('btnProsesSimpan').hidden=!itemsProses.length;
-  m.className='msg ok';m.textContent=d.total+' item'+(d.total>itemsProses.length?' · tampil '+itemsProses.length:'');
- }catch(err){m.className='msg err';m.textContent=err.message}
-};
-$('btnProsesSimpan').onclick=async()=>{
- const items=[];
- document.querySelectorAll('.qtyProses').forEach(inp=>{if(inp.value==='')return;
-  const x=Object.assign({},itemsProses[Number(inp.dataset.i)]);x.qty=Number(inp.value);
-  if(!x.rak)x.rak=$('prosesRak').value.trim().toUpperCase();items.push(x)});
- const m=$('msgProses');
- if(!items.length){m.className='msg err';m.textContent='Isi qty fisik dulu';return}
- if(!confirm('Simpan entry '+PROSES[prosesAktif][0]+' '+items.length+' item ke server?'))return;
- m.className='msg';m.textContent='Menyimpan...';
- try{const t=tokoParam();
-  const d=await apiPost('/app/so-pda/api/entry'+(t?'?toko='+encodeURIComponent(t):''),
-   {konfirmasi:true,tanggal:$('tanggal').value,jenis:PROSES[prosesAktif][1],rak:$('prosesRak').value.trim(),items});
-  m.className='msg ok';m.textContent='Entry tersimpan server · '+d.jumlah+' item';
- }catch(err){m.className='msg err';m.textContent=err.message}
-};
 </script>
 <script>/* qrcode-generator MIT Kazuhiko Arase */
 //---------------------------------------------------------------------
