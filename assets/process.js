@@ -823,4 +823,406 @@
   };
   if (document.body) buatUI();
   else document.addEventListener('DOMContentLoaded', buatUI);
+
+  try {
+    (function xzMusicMiniInit() {
+      if (window.__xzMusicMini) return;
+      var p = location.pathname || '';
+      if (/\/app\/music-mp3(\/|$)/.test(p)) return;
+      if (/(^|\/)akses-labs(\/|$)/.test(p)) return;
+      var STATE_KEY = 'xz_music_state';
+      var raw = null;
+      try { raw = sessionStorage.getItem(STATE_KEY); } catch (e) { return; }
+      if (!raw) return;
+      var state = null;
+      try { state = JSON.parse(raw); } catch (e) { return; }
+      if (!state || !state.playing || !Array.isArray(state.antrean) || !state.antrean.length) return;
+      var antrean = state.antrean.slice(0, 30);
+      var idx = Math.max(0, Math.min(antrean.length - 1, Number(state.idx) || 0));
+      if (!antrean[idx] || !antrean[idx].id) return;
+      window.__xzMusicMini = true;
+
+      var acak = !!state.acak;
+      var ulangi = !!state.ulangi;
+      var pendingSeek = Math.max(0, Number(state.waktu) || 0);
+      var lastSave = 0;
+      var closingPage = false;
+      var destroyed = false;
+      var wantPlay = true;
+
+      var IKON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+      var IKON_JEDA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+      var IKON_NEXT = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg>';
+      var IKON_CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      var IKON_NOTE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>';
+
+      function urlStream(l, retry) {
+        var s = '/app/music-mp3/api/stream?id='+encodeURIComponent(l.id)+(retry ? '&retry=1' : '');
+        return window.__XZ_API_URL ? window.__XZ_API_URL(s) : s;
+      }
+
+      function simpanState(paksaPlaying) {
+        if (destroyed || !antrean.length) return;
+        try {
+          var isPlaying = typeof paksaPlaying === 'boolean' ? paksaPlaying : !audio.paused;
+          var t = (isFinite(audio.currentTime) && audio.currentTime > 0)
+            ? audio.currentTime : (pendingSeek > 0 ? pendingSeek : 0);
+          sessionStorage.setItem(STATE_KEY, JSON.stringify({
+            antrean: antrean,
+            idx: idx,
+            waktu: Math.floor(t * 10) / 10,
+            playing: isPlaying,
+            acak: acak,
+            ulangi: ulangi,
+            ts: Date.now()
+          }));
+        } catch (e) {}
+      }
+
+      function setMediaSession(l) {
+        if (!('mediaSession' in navigator)) return;
+        try {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: l.judul || 'Music',
+            artist: l.artis || 'XINZUI.LABS',
+            artwork: l.thumbnail ? [{ src: l.thumbnail, sizes: '512x512', type: 'image/jpeg' }] : []
+          });
+        } catch (e) {}
+      }
+
+      function setPlaybackState(playing) {
+        if (!('mediaSession' in navigator)) return;
+        try {
+          navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
+        } catch (e) {}
+      }
+
+      function updatePosState() {
+        if (!('mediaSession' in navigator) || !navigator.mediaSession.setPositionState) return;
+        if (!isFinite(audio.duration) || audio.duration <= 0) return;
+        try {
+          navigator.mediaSession.setPositionState({
+            duration: audio.duration,
+            playbackRate: audio.playbackRate || 1,
+            position: Math.min(audio.currentTime || 0, audio.duration)
+          });
+        } catch (e) {}
+      }
+
+      var audio = document.createElement('audio');
+      audio.id = 'xzMusicMiniAudio';
+      audio.preload = 'auto';
+      audio.style.display = 'none';
+
+      var wrap = null, btnPlay = null, progFill = null;
+      var coverImg = null, coverPh = null, judulEl = null, artisEl = null;
+
+      function updateBtn(playing) {
+        if (btnPlay) {
+          btnPlay.innerHTML = playing ? IKON_JEDA : IKON_PLAY;
+          btnPlay.setAttribute('aria-label', playing ? 'Jeda' : 'Putar');
+        }
+        setPlaybackState(playing);
+      }
+
+      function renderTrack(l) {
+        if (!wrap) return;
+        judulEl.textContent = l.judul || '-';
+        artisEl.textContent = l.artis || '';
+        if (l.thumbnail) {
+          coverImg.src = l.thumbnail;
+          coverImg.hidden = false;
+          coverPh.hidden = true;
+        } else {
+          coverImg.hidden = true;
+          coverPh.hidden = false;
+        }
+      }
+
+      function muatLagu(i, autoMain, awalWaktu) {
+        if (i < 0 || i >= antrean.length) return;
+        idx = i;
+        var l = antrean[idx];
+        pendingSeek = awalWaktu > 0 ? awalWaktu : 0;
+        wantPlay = !!autoMain;
+        renderTrack(l);
+        if (progFill) progFill.style.width = '0%';
+        setMediaSession(l);
+        audio.dataset.retry = '0';
+        audio.src = urlStream(l, false);
+        try { audio.load(); } catch (e) {}
+        if (!wantPlay) {
+          updateBtn(false);
+          simpanState(false);
+        }
+      }
+
+      function lanjut(otomatis) {
+        if (!antrean.length) return;
+        if (otomatis && ulangi) {
+          try { audio.currentTime = 0; } catch (e) {}
+          wantPlay = true;
+          audio.play().catch(function () { updateBtn(false); });
+          simpanState(true);
+          return;
+        }
+        var nextIdx;
+        if (acak && antrean.length > 1) {
+          do { nextIdx = Math.floor(Math.random() * antrean.length); } while (nextIdx === idx);
+        } else {
+          nextIdx = idx + 1;
+        }
+        if (nextIdx >= antrean.length) {
+          if (otomatis) {
+            updateBtn(false);
+            simpanState(false);
+            return;
+          }
+          nextIdx = 0;
+        }
+        muatLagu(nextIdx, true, 0);
+        simpanState(true);
+      }
+
+      function sebelumnya() {
+        if (!antrean.length) return;
+        if (audio.currentTime > 3) {
+          try { audio.currentTime = 0; } catch (e) {}
+          simpanState();
+          return;
+        }
+        var prevIdx = idx - 1 < 0 ? antrean.length - 1 : idx - 1;
+        muatLagu(prevIdx, true, 0);
+        simpanState(true);
+      }
+
+      function tutupMini() {
+        destroyed = true;
+        try { audio.pause(); audio.removeAttribute('src'); audio.load(); } catch (e) {}
+        try { sessionStorage.removeItem(STATE_KEY); } catch (e) {}
+        if (wrap) wrap.remove();
+        if (audio.parentNode) audio.parentNode.removeChild(audio);
+        setPlaybackState(false);
+      }
+
+      function pasangUI() {
+        if (document.getElementById('xzMusicMiniWrap')) return;
+        if (!document.getElementById('xzMusicMiniStyle')) {
+          var st = document.createElement('style');
+          st.id = 'xzMusicMiniStyle';
+          st.textContent = [
+            '#xzMusicMiniWrap{position:fixed;left:0;right:0;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:9996;display:flex;justify-content:center;padding:0 12px;pointer-events:none;box-sizing:border-box}',
+            '#xzMusicMini{position:relative;pointer-events:auto;width:100%;max-width:560px;background:rgba(33,33,33,.96);backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);border:1px solid rgba(255,255,255,.12);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.5);overflow:hidden;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 10px;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-sizing:border-box}',
+            '#xzMusicMini .xzm-prog{position:absolute;left:0;right:0;top:0;height:2px;background:rgba(255,255,255,.18);pointer-events:none}',
+            '#xzMusicMini .xzm-prog-fill{height:100%;width:0%;background:#ff0000}',
+            '#xzMusicMini .xzm-link{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;cursor:pointer}',
+            '#xzMusicMini .xzm-cover{width:42px;height:42px;border-radius:6px;object-fit:cover;background:#181818;flex:none;display:block}',
+            '#xzMusicMini .xzm-ph{width:42px;height:42px;border-radius:6px;background:#181818;color:#777;display:flex;align-items:center;justify-content:center;flex:none}',
+            '#xzMusicMini .xzm-ph svg{width:20px;height:20px}',
+            '#xzMusicMini .xzm-meta{flex:1;min-width:0}',
+            '#xzMusicMini .xzm-judul{font-size:13px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}',
+            '#xzMusicMini .xzm-artis{font-size:11px;font-weight:500;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;margin-top:1px}',
+            '#xzMusicMini .xzm-ctrl{display:flex;align-items:center;gap:2px;flex:none}',
+            '#xzMusicMini button{border:0;background:transparent;color:#fff;width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:none;transition:background .15s}',
+            '#xzMusicMini button:hover{background:rgba(255,255,255,.14)}',
+            '#xzMusicMini button:active{transform:scale(.92)}',
+            '#xzMusicMini button svg{width:20px;height:20px;display:block}',
+            '#xzMusicMini .xzm-close{color:#bbb;width:32px;height:32px}',
+            '#xzMusicMini .xzm-close svg{width:17px;height:17px}'
+          ].join('\n');
+          (document.head || document.documentElement).appendChild(st);
+        }
+
+        wrap = document.createElement('div');
+        wrap.id = 'xzMusicMiniWrap';
+        var bar = document.createElement('div');
+        bar.id = 'xzMusicMini';
+        bar.setAttribute('role', 'region');
+        bar.setAttribute('aria-label', 'Mini player');
+
+        var prog = document.createElement('div');
+        prog.className = 'xzm-prog';
+        progFill = document.createElement('div');
+        progFill.className = 'xzm-prog-fill';
+        prog.appendChild(progFill);
+
+        var link = document.createElement('a');
+        link.className = 'xzm-link';
+        link.href = (window.__XZ_BASE || '') + '/app/music-mp3/';
+        link.setAttribute('aria-label', 'Buka Music');
+
+        coverImg = document.createElement('img');
+        coverImg.className = 'xzm-cover';
+        coverImg.alt = '';
+        coverImg.hidden = true;
+        coverImg.onerror = function () { coverImg.hidden = true; coverPh.hidden = false; };
+
+        coverPh = document.createElement('div');
+        coverPh.className = 'xzm-ph';
+        coverPh.innerHTML = IKON_NOTE;
+
+        var meta = document.createElement('div');
+        meta.className = 'xzm-meta';
+        judulEl = document.createElement('div');
+        judulEl.className = 'xzm-judul';
+        artisEl = document.createElement('div');
+        artisEl.className = 'xzm-artis';
+        meta.appendChild(judulEl);
+        meta.appendChild(artisEl);
+
+        link.appendChild(coverImg);
+        link.appendChild(coverPh);
+        link.appendChild(meta);
+
+        var ctrl = document.createElement('div');
+        ctrl.className = 'xzm-ctrl';
+
+        btnPlay = document.createElement('button');
+        btnPlay.type = 'button';
+        btnPlay.id = 'xzMusicMiniPlay';
+        btnPlay.setAttribute('aria-label', 'Putar / jeda');
+        btnPlay.innerHTML = IKON_PLAY;
+        btnPlay.onclick = function () {
+          if (audio.paused) {
+            wantPlay = true;
+            audio.play().then(function () {
+              updateBtn(true);
+              simpanState(true);
+            }).catch(function () {
+              updateBtn(false);
+            });
+          } else {
+            wantPlay = false;
+            audio.pause();
+          }
+        };
+
+        var btnNext = document.createElement('button');
+        btnNext.type = 'button';
+        btnNext.id = 'xzMusicMiniNext';
+        btnNext.setAttribute('aria-label', 'Lagu berikutnya');
+        btnNext.innerHTML = IKON_NEXT;
+        btnNext.onclick = function () { lanjut(false); };
+
+        var btnClose = document.createElement('button');
+        btnClose.type = 'button';
+        btnClose.className = 'xzm-close';
+        btnClose.id = 'xzMusicMiniClose';
+        btnClose.setAttribute('aria-label', 'Tutup pemutar');
+        btnClose.innerHTML = IKON_CLOSE;
+        btnClose.onclick = tutupMini;
+
+        ctrl.appendChild(btnPlay);
+        ctrl.appendChild(btnNext);
+        ctrl.appendChild(btnClose);
+
+        bar.appendChild(prog);
+        bar.appendChild(link);
+        bar.appendChild(ctrl);
+        wrap.appendChild(bar);
+        document.body.appendChild(wrap);
+        document.body.appendChild(audio);
+
+        audio.onloadedmetadata = function () {
+          if (pendingSeek > 0 && isFinite(audio.duration) && audio.duration > 0) {
+            var t = Math.min(pendingSeek, Math.max(0, audio.duration - 0.5));
+            pendingSeek = 0;
+            try { audio.currentTime = t; } catch (e) {}
+            if (progFill) progFill.style.width = (t / audio.duration * 100).toFixed(2) + '%';
+          }
+          updatePosState();
+          if (wantPlay) {
+            audio.play().then(function () {
+              updateBtn(true);
+              simpanState(true);
+            }).catch(function () {
+              updateBtn(false);
+            });
+          }
+        };
+
+        audio.onplay = function () {
+          wantPlay = true;
+          updateBtn(true);
+          updatePosState();
+          simpanState(true);
+        };
+
+        audio.onpause = function () {
+          if (destroyed || closingPage) return;
+          updateBtn(false);
+          if (!audio.ended) simpanState(false);
+        };
+
+        audio.ontimeupdate = function () {
+          if (destroyed || !audio.duration) return;
+          if (progFill) progFill.style.width = (audio.currentTime / audio.duration * 100).toFixed(2) + '%';
+          var kini = Date.now();
+          if (kini - lastSave >= 1000) {
+            lastSave = kini;
+            simpanState();
+            updatePosState();
+          }
+        };
+
+        audio.onended = function () { lanjut(true); };
+
+        audio.onerror = function () {
+          if (destroyed) return;
+          if (audio.dataset.retry !== '1') {
+            audio.dataset.retry = '1';
+            var l = antrean[idx];
+            if (l && l.id) {
+              audio.src = urlStream(l, true);
+              if (wantPlay) audio.play().catch(function () { updateBtn(false); });
+              return;
+            }
+          }
+          updateBtn(false);
+        };
+
+        if ('mediaSession' in navigator) {
+          try {
+            navigator.mediaSession.setActionHandler('play', function () {
+              wantPlay = true;
+              audio.play().catch(function () {});
+            });
+            navigator.mediaSession.setActionHandler('pause', function () {
+              wantPlay = false;
+              audio.pause();
+            });
+            navigator.mediaSession.setActionHandler('nexttrack', function () { lanjut(false); });
+            navigator.mediaSession.setActionHandler('previoustrack', function () { sebelumnya(); });
+            navigator.mediaSession.setActionHandler('seekto', function (d) {
+              if (d && typeof d.seekTime === 'number' && isFinite(audio.duration) && audio.duration > 0) {
+                var t = Math.max(0, Math.min(audio.duration, d.seekTime));
+                try { audio.currentTime = t; } catch (e) {}
+                if (progFill) progFill.style.width = (t / audio.duration * 100).toFixed(2) + '%';
+                updatePosState();
+                simpanState();
+              }
+            });
+          } catch (e) {}
+        }
+
+        function simpanKeluar() {
+          if (destroyed) return;
+          var main = !audio.paused;
+          closingPage = true;
+          simpanState(main);
+        }
+        window.addEventListener('pagehide', simpanKeluar);
+        window.addEventListener('beforeunload', simpanKeluar);
+        window.addEventListener('pageshow', function () { closingPage = false; });
+        document.addEventListener('visibilitychange', function () {
+          if (document.hidden && !destroyed && !audio.paused) simpanState(true);
+        });
+
+        muatLagu(idx, true, pendingSeek);
+      }
+
+      if (document.body) pasangUI();
+      else document.addEventListener('DOMContentLoaded', pasangUI);
+    })();
+  } catch (e) {}
 })();
