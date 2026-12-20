@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="id"><head>
-<script src="/xinzui-labs/assets/pages-api.js?v=97"></script>
+<script src="/xinzui-labs/assets/pages-api.js?v=98"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>XINZUI.LABS</title><meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
@@ -1114,7 +1114,7 @@ function renderPaket(){
      $('qrBox').innerHTML=q.createSvgTag({cellSize:6,margin:12,scalable:true});
     }catch(e){$('payNominal').textContent='QRIS belum tersedia'}};
    if(window.qrcode)gambarQr();
-   else{const sc=document.createElement('script');sc.src='/xinzui-labs/assets/qrcode.js?v=97';
+   else{const sc=document.createElement('script');sc.src='/xinzui-labs/assets/qrcode.js?v=98';
     sc.onload=gambarQr;
     sc.onerror=()=>{$('payNominal').textContent='QRIS belum tersedia'};
     document.head.appendChild(sc)}}
@@ -2004,7 +2004,7 @@ function sesiMati(){
   tampil();
 })();
 </script>
-<script src="/xinzui-labs/assets/process.js?v=97"></script><script>
+<script src="/xinzui-labs/assets/process.js?v=98"></script><script>
 (function(){let dev='';try{dev=localStorage.getItem('portal_device_id')||'';if(!dev){dev='d'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('portal_device_id',dev)}}catch(e){dev='web'}
 async function beat(){if(document.hidden)return;try{const r=await fetch('/api/portal/online',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:dev})});const d=await r.json();const el=document.getElementById('onlinePin');if(el&&d.ok)el.textContent='● '+d.online+' ONLINE'}catch(e){}}
 beat();setInterval(beat,30000);document.addEventListener('visibilitychange',beat)})();

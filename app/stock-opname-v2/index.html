@@ -1,5 +1,5 @@
 <!doctype html><html lang="id"><head>
-<script src="/xinzui-labs/assets/pages-api.js?v=97"></script><meta charset="utf-8">
+<script src="/xinzui-labs/assets/pages-api.js?v=98"></script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>STOCK OPNAME V2 | XINZUI.LABS</title><link rel="icon" href="/xinzui-labs/assets/stock-opname.svg"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#eef1f5;color:#14213d;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
@@ -62,9 +62,7 @@ td.cari,th.cari{min-width:280px;background:#fffdf0}
 <div class="msg" id="msgKhusus"></div><div id="khususTabel"></div>
 <div class="manual" id="manualBox" hidden><h2>Input Manual PLU</h2>
 <div class="row"><input id="manualPlu" inputmode="numeric" placeholder="PLU">
-<input id="manualQty" type="number" min="0" step="any" placeholder="Qty Fisik">
 <button type="button" class="ghost" id="btnManualTambah">+ Tambah</button></div></div>
-<div class="row" style="margin-top:10px"><button type="button" id="btnKhususSimpan" hidden>SIMPAN</button></div>
 </section>
 
 <section class="card view" id="viewGrand" hidden>
@@ -83,7 +81,6 @@ td.cari,th.cari{min-width:280px;background:#fffdf0}
 <button type="button" class="ghost" data-bagikan-rak="pdf">Bagikan PDF</button>
 <button type="button" class="ghost" data-bagikan-rak="excel">Bagikan Excel</button>
 </div>
-<div class="row" style="margin-top:10px"><button type="button" id="btnGrandSimpan" hidden>SIMPAN</button></div>
 </section>
 
 <section class="card view" id="viewSelisih" hidden>
@@ -114,7 +111,7 @@ td.cari,th.cari{min-width:280px;background:#fffdf0}
 <ol class="langkah">
 <li>Rak Khusus: Input RAK, klik Tampilkan</li>
 <li>Ada plano: item auto list OH, PLU, Barcode, Deskripsi</li>
-<li>Tidak ada plano: Input Manual PLU + qty, klik SIMPAN</li>
+<li>Tidak ada plano: Input Manual PLU item aktif SO</li>
 <li>PRA SO Grand: klik Load Database dulu</li>
 <li>Pilih Rak, item auto list, Bagikan Gambar/PDF/Excel</li>
 <li>Cetak Selisih: Tampilkan Selisih, ukuran A4 1 page</li>
@@ -176,15 +173,9 @@ async function api(path,retry){
  if(!r.ok||!d.ok)throw new Error(d.pesan||'Gagal');
  return d;
 }
-async function apiPost(path,body,retry){
- const r=await fetch(path,{method:'POST',credentials:'include',headers:{Accept:'application/json','Content-Type':'application/json'},body:JSON.stringify(body)});
- const d=await r.json().catch(()=>({}));
- if(r.status===401&&!retry&&await segarkanSesi())return apiPost(path,body,true);
- if(!r.ok||!d.ok)throw new Error(d.pesan||'Gagal');return d;
-}
-function tabelRak(items,cls){
- return items.length?'<div class="tblwrap"><table><thead><tr><th class="num">OH</th><th>PLU</th><th>Barcode</th><th>Deskripsi</th><th class="num">Qty Fisik</th></tr></thead><tbody>'
-  +items.map((x,i)=>'<tr><td class="num">'+esc(x.oh??'-')+'</td><td>'+esc(x.plu)+'</td><td>'+esc(x.barcode||'-')+'</td><td>'+esc(x.deskripsi||'')+'</td><td><input class="'+cls+'" data-i="'+i+'" type="number" min="0" step="any" value="'+esc(x.qty??'')+'" placeholder="Qty" style="min-height:42px;width:92px;text-align:right"></td></tr>').join('')
+function tabelRak(items){
+ return items.length?'<div class="tblwrap"><table><thead><tr><th class="num">OH</th><th>PLU</th><th>Barcode</th><th>Deskripsi</th></tr></thead><tbody>'
+  +items.map(x=>'<tr><td class="num">'+esc(x.oh??'-')+'</td><td>'+esc(x.plu)+'</td><td>'+esc(x.barcode||'-')+'</td><td>'+esc(x.deskripsi||'')+'</td></tr>').join('')
   +'</tbody></table></div>':'';
 }
 async function bagikanFile(url,nama){
@@ -207,9 +198,8 @@ $('btnKhususTampil').onclick=async()=>{
   const d=await api('/app/stock-opname-v2/api/rak-isi?rak='+encodeURIComponent(rak)
    +(t?'&toko='+encodeURIComponent(t):''));
   itemsKhusus=d.items||[];
-  $('khususTabel').innerHTML=tabelRak(itemsKhusus,'qtyKhusus');
+  $('khususTabel').innerHTML=tabelRak(itemsKhusus);
   $('manualBox').hidden=!!itemsKhusus.length;
-  $('btnKhususSimpan').hidden=!itemsKhusus.length;
   m.className='msg ok';
   m.textContent=itemsKhusus.length?'Rak '+rak+' · '+itemsKhusus.length+' item'
    :'Tidak ada plano rak '+rak+'. Input Manual PLU.';
@@ -217,38 +207,20 @@ $('btnKhususTampil').onclick=async()=>{
 };
 $('khususRak').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnKhususTampil').click()});
 $('btnManualTambah').onclick=async()=>{
- const plu=$('manualPlu').value.trim(),qty=$('manualQty').value;
+ const plu=$('manualPlu').value.trim();
  const m=$('msgKhusus');
- if(!plu||qty===''){m.className='msg err';m.textContent='Isi PLU + qty fisik';return}
- let nama='',barcode='',oh='-';
+ if(!plu){m.className='msg err';m.textContent='Isi PLU';return}
+ if(itemsKhusus.some(x=>String(x.plu)===plu)){m.className='msg err';m.textContent='PLU sudah ada di list';return}
+ m.className='msg';m.textContent='Cek item aktif SO...';
  try{const t=tokoParam();
-  const d=await api('/app/stock-opname-v2/api/oh?plu='+encodeURIComponent(plu)
+  const d=await api('/app/stock-opname-v2/api/item-aktif?plu='+encodeURIComponent(plu)
    +(t?'&toko='+encodeURIComponent(t):''));
-  nama=d.nama||'';barcode=d.barcode||'';oh=d.oh??'-';
- }catch(e){}
- itemsKhusus.push({oh,plu,barcode,deskripsi:nama,
-  rak:$('khususRak').value.trim().toUpperCase(),qty:Number(qty)});
- $('khususTabel').innerHTML=tabelRak(itemsKhusus,'qtyKhusus');
- $('btnKhususSimpan').hidden=false;
- $('manualPlu').value='';$('manualQty').value='';
- m.className='msg ok';m.textContent=itemsKhusus.length+' item manual siap simpan';
+  itemsKhusus.push(d.item);
+  $('khususTabel').innerHTML=tabelRak(itemsKhusus);
+  $('manualPlu').value='';
+  m.className='msg ok';m.textContent=itemsKhusus.length+' item aktif SO';
+ }catch(err){m.className='msg err';m.textContent=err.message}
 };
-async function simpanRak(items,cls,rak,jenis,label,msgEl){
- const kirim=[];
- document.querySelectorAll('.'+cls).forEach(inp=>{if(inp.value==='')return;
-  const x=Object.assign({},items[Number(inp.dataset.i)]);
-  x.qty=Number(inp.value);x.rak=rak;kirim.push(x)});
- if(!kirim.length){msgEl.className='msg err';msgEl.textContent='Isi qty fisik dulu';return}
- if(!confirm('Simpan '+label+' rak '+rak+' '+kirim.length+' item ke server?'))return;
- msgEl.className='msg';msgEl.textContent='Menyimpan...';
- try{const t=tokoParam();
-  const d=await apiPost('/app/stock-opname-v2/api/entry'+(t?'?toko='+encodeURIComponent(t):''),
-   {konfirmasi:true,tanggal:hariIni(),jenis,rak,items:kirim});
-  msgEl.className='msg ok';msgEl.textContent='Tersimpan server · '+d.jumlah+' item';
- }catch(err){msgEl.className='msg err';msgEl.textContent=err.message}
-}
-$('btnKhususSimpan').onclick=()=>simpanRak(itemsKhusus,'qtyKhusus',
- $('khususRak').value.trim().toUpperCase(),'CUSTOMIZE','Rak Khusus',$('msgKhusus'));
 // PRA SO Grand: Load Database wajib sebelum pilih rak.
 function renderRakGrand(){
  const cari=$('grandCari').value.trim().toUpperCase();
@@ -283,9 +255,8 @@ $('grandRak').onchange=async()=>{
   itemsGrand=d.items||[];
   $('grandHeader').hidden=false;
   $('grandHeader').textContent='Rak '+rakGrand;
-  $('grandTabel').innerHTML=tabelRak(itemsGrand,'qtyGrand');
+  $('grandTabel').innerHTML=tabelRak(itemsGrand);
   $('grandBagikan').hidden=!itemsGrand.length;
-  $('btnGrandSimpan').hidden=!itemsGrand.length;
   m.className='msg ok';
   m.textContent=itemsGrand.length?'Rak '+rakGrand+' · '+itemsGrand.length+' item'
    :'Tidak ada plano rak '+rakGrand;
@@ -305,8 +276,6 @@ document.querySelectorAll('[data-bagikan-rak]').forEach(b=>{
   }catch(err){if(err.name!=='AbortError'){m.className='msg err';m.textContent=err.message}}
  };
 });
-$('btnGrandSimpan').onclick=()=>simpanRak(itemsGrand,'qtyGrand',rakGrand,
- 'GRAND','PRA SO Grand',$('msgGrand'));
 // Cetak Selisih
 function querySelisih(){
  const q=new URLSearchParams({tanggal:$('tanggal').value,jenis:$('jenis').value});
@@ -2685,4 +2654,4 @@ var qrcode = function() {
 }));
 
 </script>
-<script src="/xinzui-labs/assets/process.js?v=97"></script></body></html>
+<script src="/xinzui-labs/assets/process.js?v=98"></script></body></html>
