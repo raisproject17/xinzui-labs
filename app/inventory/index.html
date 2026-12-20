@@ -36,7 +36,9 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:8px 10px;
 <header class="topbar"><img src="/xinzui-labs/assets/icon-192.png" alt="Logo XINZUI.LABS"><div><div class="portal-brand">PORTAL XINZUI.LABS 2026 V1.00</div><h1>INVENTORY</h1><div class="toko" id="tokoLbl">Check by PLU</div></div></header>
 <main class="wrap">
 <section class="card"><h2>Check by PLU / Barcode / Nama</h2>
-<form id="fCari"><div class="row"><input id="q" placeholder="PLU, barcode, atau nama item" autocomplete="off"><button type="submit">Cari</button></div></form>
+<form id="fCari"><div class="row"><input id="q" placeholder="PLU, barcode, atau nama item" autocomplete="off"><button type="button" class="ghost" id="btnScan">📷 Scan Barcode</button><button type="submit">Cari</button></div></form>
+<div id="scanBox" hidden style="margin-top:12px"><video id="scanVideo" playsinline muted style="width:100%;max-height:320px;border-radius:14px;background:#000;object-fit:cover"></video>
+<div class="row" style="margin-top:8px"><button type="button" class="ghost" id="btnScanStop">Tutup Scan</button></div></div>
 <div class="msg" id="msg"></div></section>
 <section class="card" id="detailCard" hidden><h2 id="dNama">Detail</h2><div id="detail"></div></section>
 </main>
@@ -90,12 +92,42 @@ async function tampilDetail(x){const msg=$('msg');msg.className='msg';msg.textCo
    x.kontainer.map(r=>[r.tiba,r.kontainer]));
  $('detail').innerHTML=h;msg.textContent='';$('detailCard').scrollIntoView({behavior:'smooth'});
  }catch(e){msg.className='msg err';msg.textContent=e.message}}
+
+let scanStream=null,scanTimer=null;
+function stopScan(){if(scanTimer)clearInterval(scanTimer);scanTimer=null;
+ if(scanStream)scanStream.getTracks().forEach(t=>t.stop());scanStream=null;
+ $('scanBox').hidden=true}
+$('btnScanStop').onclick=stopScan;
+$('btnScan').onclick=async()=>{
+ const msg=$('msg');
+ if(!('BarcodeDetector' in window)||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+  msg.className='msg err';msg.textContent='Scan barcode tidak didukung browser ini, ketik barcode manual';return}
+ try{
+  scanStream=await navigator.mediaDevices.getUserMedia(
+   {video:{facingMode:{ideal:'environment'}},audio:false});
+  $('scanBox').hidden=false;
+  const video=$('scanVideo');video.srcObject=scanStream;await video.play();
+  const detector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf']});
+  msg.className='msg';msg.textContent='Arahkan kamera ke barcode...';
+  scanTimer=setInterval(async()=>{
+   try{const codes=await detector.detect(video);
+    if(codes&&codes.length&&codes[0].rawValue){
+     const nilai=String(codes[0].rawValue).replace(/\D/g,'')||codes[0].rawValue;
+     stopScan();$('q').value=nilai;
+     msg.className='msg ok';msg.textContent='Barcode terbaca: '+nilai;
+     await detailQ(nilai);
+    }}catch(e){}
+  },350);
+ }catch(e){stopScan();msg.className='msg err';
+  msg.textContent='Kamera tidak bisa dibuka, izinkan kamera lalu coba lagi'}
+};
 $('fCari').onsubmit=async e=>{e.preventDefault();const q=$('q').value.trim();const msg=$('msg');
  if(!q){msg.className='msg err';msg.textContent='Isi PLU, barcode, atau nama';return}
  await detailQ(q)};
 async function detailQ(q){const msg=$('msg');msg.className='msg';msg.textContent='Memuat...';
  try{const d=await api('/app/inventory/api/detail?q='+encodeURIComponent(q));
   await tampilDetail(d.detail);
+  if(d.barcodeScan)$('msg').textContent='Barcode diperbaiki: '+d.barcodeScan.input+' → '+d.barcodeScan.dipakai;
  }catch(err){
   if(err.kandidat&&err.kandidat.length){msg.className='msg';msg.textContent='Pilih item:';
    $('detailCard').hidden=false;$('dNama').textContent='Pilih Item';
