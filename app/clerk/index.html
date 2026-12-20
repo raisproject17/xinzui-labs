@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<script src="/xinzui-labs/assets/pages-api.js?v=101"></script>
+<script src="/xinzui-labs/assets/pages-api.js?v=102"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CLERK 1000%</title>
@@ -716,7 +716,6 @@
   <button data-tab="Clerk">CLERK</button>
   <button data-tab="Profile" id="btnProfile">PROFILE</button>
   <button id="btnSwitchMenu" hidden>SWITCH</button>
-  <button id="btnInstall" hidden>INSTALL</button>
 </nav>
 
 <script>
@@ -3413,49 +3412,9 @@ function pindahTab(nama) {
 document.querySelectorAll('#bottomNav button[data-tab]').forEach((b) =>
   b.onclick = () => pindahTab(b.dataset.tab));
 
-// ---------- Install PWA ----------
-let promptInstall = null;
-let pwaTerinstall = false;
-function modeStandalone() {
-  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-}
-function perbaruiTombolInstall() {
-  const btn = $('btnInstall');
-  if (!btn) return;
-  btn.hidden = pwaTerinstall || modeStandalone() || !!(user && user.isAdmin);
-}
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  promptInstall = e;
-  perbaruiTombolInstall();
-});
-window.addEventListener('appinstalled', () => {
-  pwaTerinstall = true;
-  promptInstall = null;
-  perbaruiTombolInstall();
-});
-if (navigator.getInstalledRelatedApps) {
-  navigator.getInstalledRelatedApps().then((apps) => {
-    if (apps && apps.length) { pwaTerinstall = true; perbaruiTombolInstall(); }
-  }).catch(() => {});
-}
-$('btnInstall').onclick = async () => {
-  if (promptInstall) {
-    const p = promptInstall;
-    promptInstall = null;
-    p.prompt();
-    try {
-      const hasil = await p.userChoice;
-      if (hasil && hasil.outcome === 'accepted') { pwaTerinstall = true; perbaruiTombolInstall(); }
-    } catch (e) {}
-    return;
-  }
-  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  tampilPopup(ios
-    ? 'Tap Bagikan, lalu Tambahkan ke Layar Utama'
-    : 'Tap menu browser, lalu Install aplikasi', null, 'Tutup', 'Oke');
-};
-perbaruiTombolInstall();
+// Prompt/card install PWA mati. Service worker tetap untuk cache dan
+// PWA yang sudah terinstall.
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); });
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/xinzui-labs/sw.js',{scope:'/xinzui-labs/'}).catch(() => {});
@@ -5051,7 +5010,7 @@ html,body{max-width:100%;overflow-x:clip}
 @media(max-width:430px){#portalBar a,#portalBar button,#portalBar .pb-app{font-size:11px}#portalSheet button{font-size:13px}}
 @media(min-width:768px) and (max-width:1023px){#portalBar,#portalSheet{left:18px;right:18px}}
 
-#bottomNav,#loginView,#paketView,#caraLoginView,#adminLoginView,#btnChat,#chatPanel,#btnInstall,#btnProfile,#tabProfile,#btnSwitchMenu,#btnSwitchProfil,#adminSidebar,#sidebarLatar{display:none!important}
+#bottomNav,#loginView,#paketView,#caraLoginView,#adminLoginView,#btnChat,#chatPanel,#btnProfile,#tabProfile,#btnSwitchMenu,#btnSwitchProfil,#adminSidebar,#sidebarLatar{display:none!important}
 body{padding-bottom:0!important}
 body.admin-app main{margin-left:auto!important}
 main{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
@@ -5078,5 +5037,5 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 
 })();
 </script>
-<script src="/xinzui-labs/assets/process.js?v=101"></script></body>
+<script src="/xinzui-labs/assets/process.js?v=102"></script></body>
 </html>

@@ -3,6 +3,99 @@
   if (window.__xinzuiProses) return;
   window.__xinzuiProses = true;
 
+  // PWA prompt mati di semua permukaan. Android browser diarahkan ke
+  // APK native; Safari/iOS, desktop, PWA terinstall, APK native, dan
+  // Panel Admin tetap web normal. Download otomatis hanya sekali per
+  // sesi browser agar kembali/reload tidak loop. Tombol manual tetap
+  // tampil bila download otomatis diblokir browser.
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+  });
+  (function androidApk() {
+    var ua = navigator.userAgent || '';
+    var diApk = !!(window.XinzuiNative || window.XinzuiNativeApp) ||
+      /xinzui\.labs\//i.test(ua);
+    if (diApk) document.documentElement.classList.add('di-apk');
+    var standalone = false;
+    try {
+      standalone = window.matchMedia(
+        '(display-mode: standalone), (display-mode: fullscreen), ' +
+        '(display-mode: minimal-ui)').matches ||
+        window.navigator.standalone === true;
+    } catch (e) {}
+    var adminPath = /(^|\/)akses-labs(\/|$)/.test(location.pathname);
+    var webDipilih = false;
+    var pwaTerinstall = false;
+    var adminSesi = false;
+    try {
+      webDipilih = Number(localStorage.getItem(
+        'xz_apk_web_until') || 0) > Date.now() ||
+        new URLSearchParams(location.search).get('web') === '1';
+      pwaTerinstall = localStorage.getItem('xinzui_installed') === '1';
+      adminSesi = localStorage.getItem('portal_admin_portal') === '1' ||
+        localStorage.getItem('portal_test_admin') === '1';
+    } catch (e) {}
+    if (!/Android/i.test(ua) || diApk || standalone || adminPath ||
+        webDipilih || pwaTerinstall || adminSesi) return;
+
+    var sudahAuto = false;
+    try {
+      sudahAuto = sessionStorage.getItem('xz_apk_auto_done') === '1';
+    } catch (e) {}
+
+    function tampilCard() {
+      if (!document.body || document.getElementById('xzApkCard')) return;
+      var style = document.createElement('style');
+      style.id = 'xzApkStyle';
+      style.textContent = [
+        '#xzApkCard{position:fixed;left:16px;right:16px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:99994;max-width:560px;margin:0 auto;background:#fff;border:1px solid #d7e0ee;border-radius:16px;box-shadow:0 14px 36px rgba(20,26,46,.22);padding:16px;color:#141a2e;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}',
+        '#xzApkCard h2{margin:0 0 12px;font-size:18px;line-height:1.25}',
+        '#xzApkCard .xz-apk-aksi{display:flex;gap:10px}',
+        '#xzApkCard a,#xzApkCard button{flex:1;min-height:50px;border-radius:12px;font:inherit;font-weight:900;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}',
+        '#xzApkCard a{background:#1565c0;color:#fff}',
+        '#xzApkCard button{border:0;background:#eef2f7;color:#141a2e}',
+        '#xzApkCard a:focus-visible,#xzApkCard button:focus-visible{outline:3px solid #90caf9;outline-offset:2px}'
+      ].join('\n');
+      document.head.appendChild(style);
+      var card = document.createElement('section');
+      card.id = 'xzApkCard';
+      card.setAttribute('aria-label', 'APK XINZUI.LABS');
+      var judul = document.createElement('h2');
+      judul.textContent = 'APK XINZUI.LABS';
+      var aksi = document.createElement('div');
+      aksi.className = 'xz-apk-aksi';
+      var download = document.createElement('a');
+      download.id = 'xzDownloadApk';
+      download.href = 'https://drive.usercontent.google.com/download?id=' +
+        '13aPWVPTIfE2p0jOmInulu7JUMaERIl9k&export=download&confirm=t';
+      download.textContent = 'DOWNLOAD APK';
+      download.setAttribute('download', '');
+      var lanjut = document.createElement('button');
+      lanjut.type = 'button';
+      lanjut.textContent = 'LANJUT WEB';
+      lanjut.onclick = function () {
+        try {
+          localStorage.setItem('xz_apk_web_until',
+            String(Date.now() + 7 * 24 * 3600 * 1000));
+        } catch (e) {}
+        card.remove();
+      };
+      aksi.appendChild(download);
+      aksi.appendChild(lanjut);
+      card.appendChild(judul);
+      card.appendChild(aksi);
+      document.body.appendChild(card);
+      if (!sudahAuto) {
+        try { sessionStorage.setItem('xz_apk_auto_done', '1'); } catch (e) {}
+        setTimeout(function () {
+          if (document.getElementById('xzApkCard')) download.click();
+        }, 700);
+      }
+    }
+    if (document.body) tampilCard();
+    else document.addEventListener('DOMContentLoaded', tampilCard);
+  })();
+
   // Popup card bersama: judul + isi + tombol, tanpa URL mentah.
   // popupCard({judul, teks, tombol:[{label,nilai,kelas}], input, nilaiAwal})
   // -> Promise nilai tombol / teks input / null bila batal.
