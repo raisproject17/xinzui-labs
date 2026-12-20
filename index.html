@@ -183,6 +183,7 @@ label.snk{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#5a6
 label.snk input{width:auto;height:auto;margin-top:3px}
 footer{text-align:center;color:#5a6478;font-size:13px;line-height:1.7;margin-top:32px}
 #installCard{max-width:560px;margin:16px auto 0}
+html.di-apk #installCard{display:none!important}
 #installCard .top{display:flex;gap:14px;align-items:center}
 #installCard img{width:56px;height:56px;border-radius:14px}
 .grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
@@ -1944,20 +1945,23 @@ function sesiMati(){
   var promptInstall=null;
   var card=document.getElementById('installCard');
   var msg=document.getElementById('installMsg');
+  function diApk(){return !!(window.XinzuiNative||window.XinzuiNativeApp)||/xinzui\.labs\//i.test(navigator.userAgent||'')}
+  if(diApk())document.documentElement.classList.add('di-apk');
   function standalone(){return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}
-  function terinstall(){try{return standalone()||localStorage.getItem('xinzui_installed')==='1'}catch(e){return standalone()}}
+  function terinstall(){try{return diApk()||standalone()||localStorage.getItem('xinzui_installed')==='1'}catch(e){return diApk()||standalone()}}
   function ditunda(){try{return Number(localStorage.getItem('xinzui_install_dismissed_until')||0)>Date.now()}catch(e){return false}}
   function tampil(){if(card)card.hidden=terinstall()||ditunda()}
   window.__xinzuiInstallTampil=tampil;
   window.addEventListener('beforeinstallprompt',function(e){
-    e.preventDefault();promptInstall=e;tampil();
+    e.preventDefault();if(diApk()){promptInstall=null;tampil();return}
+    promptInstall=e;tampil();
   });
   window.addEventListener('appinstalled',function(){
     promptInstall=null;
     try{localStorage.setItem('xinzui_installed','1')}catch(e){}
     tampil();
   });
-  if(navigator.getInstalledRelatedApps){
+  if(!diApk()&&navigator.getInstalledRelatedApps){
     navigator.getInstalledRelatedApps().then(function(apps){
       try{
         if(apps&&apps.length)localStorage.setItem('xinzui_installed','1');
