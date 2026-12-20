@@ -14,6 +14,16 @@
 // -> Beranda langsung tampil dari paint pertama, landing/login tidak
 // sempat muncul. /me tetap jadi penentu akhir di init.
 try{
+ window.__XZ_VERSI_FITUR=112;
+ // Update fitur paksa logout: sesi dari versi lama dibersihkan
+ // hint-nya (device/S&K/FCM tidak disentuh), server menolak token
+ // lama, user login ulang di tampilan terbaru.
+ if(localStorage.getItem('portal_logged_in')==='1'&&
+    Number(localStorage.getItem('xz_versi_fitur')||0)<window.__XZ_VERSI_FITUR){
+  ['clerk_token','clerk_user','cekexp_user','cekexp_store','portal_exp',
+   'portal_last_activity','portal_logged_in','portal_identitas',
+   'portal_sesi_ui'].forEach(function(k){localStorage.removeItem(k)});
+ }
  // ?gps=mati dibersihkan sejak paint pertama; landing/login
  // disembunyikan provisional sampai /me memastikan sesi (admin
  // portal tidak flash form login, member tetap popup GPS MATI).
@@ -627,11 +637,36 @@ function bacaSesiUi(){
  }catch(e){}
  return null;
 }
+// Update paksa: bersihkan hint sesi + cache portal, reload SEKALI
+// terkendali (guard per versi server+client, anti loop). ID device
+// lokal, S&K, dan token FCM tidak dihapus.
+async function updatePaksaClient(versiServer){
+ const kunci=String(versiServer||'')+':'+String(window.__XZ_VERSI_FITUR||'');
+ ['clerk_token','clerk_user','cekexp_user','cekexp_store','portal_exp',
+  'portal_last_activity','portal_logged_in','portal_identitas',
+  'portal_sesi_ui'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+ try{
+  if(sessionStorage.getItem('xz_update_paksa')===kunci)return;
+  sessionStorage.setItem('xz_update_paksa',kunci);
+ }catch(e){}
+ try{
+  if(window.caches){
+   const ks=await caches.keys();
+   await Promise.all(ks.filter(k=>k.indexOf('xinzui-pages-')===0)
+     .map(k=>caches.delete(k)));
+  }
+  if(navigator.serviceWorker){
+   const reg=await navigator.serviceWorker.getRegistration();
+   if(reg)await reg.update().catch(()=>null);
+  }
+ }catch(e){}
+ location.reload();
+}
 async function api(path,opts={}){const timeoutMs=opts.timeoutMs||15000;delete opts.timeoutMs;let r,d;
  for(let coba=0;;coba++){try{r=await fetch(path,{headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(timeoutMs),...opts})}catch(e){throw new Error(e&&e.name==='TimeoutError'?'Server lambat, coba lagi':'Koneksi gagal, coba lagi')}
  d=await r.json().catch(()=>({}));
  // Login/check 500 intermiten cold isolate/proxy: retry sekali otomatis.
- if(r.status>=500&&coba===0&&/^\/api\/portal\/(check|login)$/.test(path)){await new Promise(s=>setTimeout(s,600));continue}break}if(!r.ok){const spesifik=d.pesan||d.error||(r.status===429?'Terlalu sering, coba lagi sebentar':r.status===503?'Server sibuk, coba lagi sebentar':r.status>=500?'Server error '+r.status+', coba lagi sebentar':'Permintaan ditolak server ('+r.status+')');const e=new Error(spesifik);e.data=d;e.status=r.status;throw e}return d}
+ if(r.status>=500&&coba===0&&/^\/api\/portal\/(check|login)$/.test(path)){await new Promise(s=>setTimeout(s,600));continue}break}if(!r.ok){if(d&&d.updatePaksa)await updatePaksaClient(d.versiFitur);const spesifik=d.pesan||d.error||(r.status===429?'Terlalu sering, coba lagi sebentar':r.status===503?'Server sibuk, coba lagi sebentar':r.status>=500?'Server error '+r.status+', coba lagi sebentar':'Permintaan ditolak server ('+r.status+')');const e=new Error(spesifik);e.data=d;e.status=r.status;throw e}return d}
 const APP_WARNA={
  'inventory':['#0284c7','#e0f2fe','#bae6fd'],
  'planogram':['#7c3aed','#ede9fe','#ddd6fe'],
@@ -1343,7 +1378,7 @@ $('btnLogin').onclick=async()=>{
   const pub=await crypto.subtle.exportKey('jwk',kp.publicKey);
   await anim.ke('CHECK TOKO');
   const d=await api('/api/portal/login',{method:'POST',timeoutMs:30000,body:JSON.stringify({
-   nik:me.nik,pin:$('pin').value,
+   nik:me.nik,pin:$('pin').value,versiFitur:window.__XZ_VERSI_FITUR||0,
    kodeToko:me.taskForce?$('loginKodeToko').value.trim().toUpperCase():(me.kodeToko||''),
    snkSetuju:snkSetuju,snkVersi:snk?snk.versi:'',
    lat:lokasi.lat,lng:lokasi.lng,
@@ -1379,6 +1414,7 @@ $('btnLogin').onclick=async()=>{
   if(me.catalog){catalog=me.catalog;apps=catalog.apps||apps}
   me.sesiBerakhir=d.sesiBerakhir||me.sesiBerakhir;
   localStorage.setItem('portal_exp',String(d.sesiBerakhir||''));
+  localStorage.setItem('xz_versi_fitur',String(window.__XZ_VERSI_FITUR||0));
   localStorage.setItem('portal_last_activity',String(Date.now()));
   await anim.sukses();
   $('loginModal').hidden=true;try{history.replaceState(null,'',location.pathname)}catch(e){}

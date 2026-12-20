@@ -2230,10 +2230,15 @@ if(document.body.classList.contains('authed')&&!$('chatCard').hidden)
       '<div><b>Branch</b>' + esc([u.kodeBranch, u.namaBranch].filter(Boolean).join(' ') || '-') + '</div>' +
       '<div><b>Status</b>' + esc(kategoriTeks) + '</div>' +
       '<div><b>Aktif Sampai</b>' + esc(u.sampai ? String(u.sampai).slice(0, 10) : '-') + '</div>' +
-      '</div><div class="actions">' +
+      '<div><b>Used Device</b>' + (dev ? dev.jumlah : 0) + ' / ' + limitDev + '</div>' +
+      '</div>' +
+      '<div style="margin-top:10px"><b>ID DEVICE</b>' + daftarDev + '</div>' +
+      '<div class="actions">' +
       '<button data-user-edit="' + esc(u.nik) + '">EDIT</button>' +
       '<button class="ghost" data-user-chat="' + esc(u.nik) + '">CHAT</button>' +
       '<button class="ghost" data-user-log="' + esc(u.nik) + '">LOG LOGIN</button>' +
+      '<button class="ghost" data-logout-semua-device="' + esc(u.nik) +
+      '">LOGOUT SEMUA DEVICE</button>' +
       '</div>';
     $('userEditDetail').innerHTML =
       '<div class="kv">' +
@@ -2252,7 +2257,6 @@ if(document.body.classList.contains('authed')&&!$('chatCard').hidden)
       '<div><b>OH / Stock Opname</b>' + (u.ohAktif ? 'AKTIF' : 'TIDAK AKTIF') + '</div>' +
       '<div><b>Entitlement</b>' + ent + '</div>' +
       '<div><b>Used Device</b>' + (dev ? dev.jumlah : 0) + ' / ' + limitDev + '</div>' +
-      '<div><b>ID DEVICE</b>' + daftarDev + '</div>' +
       '<div><b>Request Reset Device</b>' + reqDev + '</div>' +
       '<div><b>User Khusus</b>' + (u.userKhusus ? 'AKTIF' : 'TIDAK') + '</div>' +
       '<div><b>TaskForce</b>' +
@@ -2287,6 +2291,17 @@ if(document.body.classList.contains('authed')&&!$('chatCard').hidden)
         var d = await adminAction({ aksi: 'taskforce',
           nik: b.dataset.detailTaskforce, aktif: aktif });
         if (d) loadOverview();
+      };
+    });
+    box.querySelectorAll('[data-logout-semua-device]').forEach(function (b) {
+      b.onclick = async function () {
+        if (!await konfirmasiCard('Logout paksa semua device user ini?'))
+          return;
+        b.disabled = true;
+        var d = await adminAction({ aksi: 'logout-semua-device',
+          nik: b.dataset.logoutSemuaDevice });
+        b.disabled = false;
+        if (d) detailUser(u.nik, box);
       };
     });
     document.querySelectorAll('[data-reset-device-satu]').forEach(function (b) {
