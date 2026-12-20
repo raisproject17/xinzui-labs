@@ -234,10 +234,15 @@ async function apiPost(path,body,retry,timeoutMs){
 // OH "Sedang SO" diisi server per chunk (limit subrequest satu
 // invocation): respons bisa masih ada OH strip (ohBelumLengkap).
 // Auto-retry = invocation baru, chunk berikutnya terisi dari
-// snapshot, sampai strip 0. Maks 6x biar tidak loop selamanya.
+// snapshot, sampai strip 0. Rak 000 non-planogram ratusan item
+// (sampling 244-509), chunk 24/invocation butuh s.d. ~22 retry.
+// Berhenti bila 2x berturut-turut tidak ada kemajuan.
 async function rakIsiLengkap(path,m){
  let d=await api(path);
- for(let i=0;i<6&&(d.ohBelumLengkap||0)>0;i++){
+ let sisaLama=Infinity,macet=0;
+ for(let i=0;i<30&&(d.ohBelumLengkap||0)>0;i++){
+  if(d.ohBelumLengkap>=sisaLama){if(++macet>=2)break}else macet=0;
+  sisaLama=d.ohBelumLengkap;
   if(m){m.className='msg';m.textContent='Memuat OH... sisa '+d.ohBelumLengkap+' item'}
   await new Promise(r=>setTimeout(r,600));
   d=await api(path);
@@ -529,7 +534,8 @@ $('btnProsesGrand').onclick=async()=>{
    +(t?'&toko='+encodeURIComponent(t):''),m);
   itemsGrand=d.items||[];
   $('grandHeader').hidden=false;
-  $('grandHeader').textContent='Rak '+rakGrand;
+  const namaGrand=(daftarRakGrand.find(r=>r.kode===rakGrand)||{}).nama;
+  $('grandHeader').textContent='Rak '+rakGrand+(namaGrand?' · '+namaGrand:'');
   $('grandTabel').innerHTML=tabelRak(itemsGrand);
   $('grandBagikan').hidden=!itemsGrand.length;
   m.className='msg ok';
