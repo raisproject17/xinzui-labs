@@ -231,6 +231,19 @@ async function apiPost(path,body,retry,timeoutMs){
  }catch(e){if(e.name==='AbortError')throw new Error('Syncron Stock lewat 5 detik, coba lagi');throw e}
  finally{if(timer)clearTimeout(timer)}
 }
+// OH "Sedang SO" diisi server per chunk (limit subrequest satu
+// invocation): respons bisa masih ada OH strip (ohBelumLengkap).
+// Auto-retry = invocation baru, chunk berikutnya terisi dari
+// snapshot, sampai strip 0. Maks 6x biar tidak loop selamanya.
+async function rakIsiLengkap(path,m){
+ let d=await api(path);
+ for(let i=0;i<6&&(d.ohBelumLengkap||0)>0;i++){
+  if(m){m.className='msg';m.textContent='Memuat OH... sisa '+d.ohBelumLengkap+' item'}
+  await new Promise(r=>setTimeout(r,600));
+  d=await api(path);
+ }
+ return d;
+}
 function tabelRak(items){
  return items.length?'<div class="tblwrap"><table><thead><tr><th class="num">OH</th><th>PLU</th><th>Barcode</th><th>Deskripsi</th></tr></thead><tbody>'
   +items.map(x=>'<tr'+(x.kuning?' class="kuning"':'')+'><td class="num">'+esc(x.ketOh??x.oh??'-')+'</td><td>'+esc(x.plu)+'</td><td>'+esc(x.barcode||'-')+'</td><td>'+esc(x.deskripsi||'')+'</td></tr>').join('')
@@ -379,8 +392,8 @@ async function bukaRakKhusus(rak){
   await syncronStock();
   m.textContent='Memuat rak '+rak+'...';
   const t=tokoParam();
-  const d=await api('/app/stock-opname-v2/api/rak-isi?sync=1&rak='
-   +encodeURIComponent(rak)+(t?'&toko='+encodeURIComponent(t):''));
+  const d=await rakIsiLengkap('/app/stock-opname-v2/api/rak-isi?sync=1&rak='
+   +encodeURIComponent(rak)+(t?'&toko='+encodeURIComponent(t):''),m);
   itemsKhusus=d.items||[];
   $('khususHeader').hidden=false;
   $('khususHeader').textContent='Rak '+rak+(d.namaRak?' · '+d.namaRak:'');
@@ -512,8 +525,8 @@ $('btnProsesGrand').onclick=async()=>{
  m.className='msg';m.textContent='Memuat rak '+rakGrand+'...';
  $('btnProsesGrand').disabled=true;
  try{const t=tokoParam();
-  const d=await api('/app/stock-opname-v2/api/rak-isi?mode=grand&rak='+encodeURIComponent(rakGrand)
-   +(t?'&toko='+encodeURIComponent(t):''));
+  const d=await rakIsiLengkap('/app/stock-opname-v2/api/rak-isi?mode=grand&rak='+encodeURIComponent(rakGrand)
+   +(t?'&toko='+encodeURIComponent(t):''),m);
   itemsGrand=d.items||[];
   $('grandHeader').hidden=false;
   $('grandHeader').textContent='Rak '+rakGrand;
@@ -532,6 +545,9 @@ document.querySelectorAll('[data-bagikan-rak]').forEach(b=>{
   if(!rakGrand)return;
   const m=$('msgGrand');m.className='msg';m.textContent='Menyiapkan file...';
   try{const t=tokoParam();
+   await rakIsiLengkap('/app/stock-opname-v2/api/rak-isi?mode=grand&rak='+encodeURIComponent(rakGrand)
+    +(t?'&toko='+encodeURIComponent(t):''),m);
+   m.textContent='Menyiapkan file...';
    const ext=b.dataset.bagikanRak==='excel'?'xlsx':b.dataset.bagikanRak;
    await bagikanFile('/app/stock-opname-v2/api/rak-export?mode=grand&format='
     +b.dataset.bagikanRak+'&rak='+encodeURIComponent(rakGrand)
