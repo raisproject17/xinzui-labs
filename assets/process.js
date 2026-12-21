@@ -29,15 +29,59 @@
       var bagian = versiApk.split('.').map(function (n) {
         return parseInt(n, 10) || 0;
       });
-      var terbaru = [1, 0, 4];
+      var terbaru = [1, 0, 5];
       var sudahTerbaru = !!versiApk;
       for (var i = 0; i < 3; i++) {
         if ((bagian[i] || 0) > terbaru[i]) break;
         if ((bagian[i] || 0) < terbaru[i]) { sudahTerbaru = false; break; }
       }
       if (!sudahTerbaru) {
-        location.replace('https://drive.google.com/file/d/' +
-          '16DAqcHOWKrZAVtx-p59oLoNKJVmm4cGk/view?usp=drivesdk');
+        var urlApkBaru = 'https://api.weare.web.id/apk/xinzui.labs.apk';
+        var unduhUpdate = function () {
+          var a = document.createElement('a');
+          a.href = urlApkBaru;
+          a.setAttribute('download', '');
+          a.style.display = 'none';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        };
+        var tampilUpdate = function () {
+          if (!document.body || document.getElementById('xzUpdateCard')) return;
+          var style = document.createElement('style');
+          style.textContent =
+            '#xzUpdateCard{position:fixed;inset:0;z-index:99999;background:#0b1b33;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;text-align:center}' +
+            '#xzUpdateCard h2{margin:0 0 10px;font-size:30px;font-weight:900}' +
+            '#xzUpdateCard p{margin:0 0 28px;font-size:19px;font-weight:700}' +
+            '#xzUpdateCard button{min-height:56px;padding:0 28px;border:0;border-radius:12px;background:#1565c0;color:#fff;font:inherit;font-size:17px;font-weight:900;cursor:pointer}';
+          document.head.appendChild(style);
+          var card = document.createElement('section');
+          card.id = 'xzUpdateCard';
+          var isi = document.createElement('div');
+          var judul = document.createElement('h2');
+          judul.textContent = 'UPDATE APK';
+          var teks = document.createElement('p');
+          teks.textContent = 'Download update, lalu tap notifikasi download untuk install';
+          var tombol = document.createElement('button');
+          tombol.type = 'button';
+          tombol.textContent = 'UPDATE SEKARANG';
+          tombol.onclick = unduhUpdate;
+          isi.appendChild(judul);
+          isi.appendChild(teks);
+          isi.appendChild(tombol);
+          card.appendChild(isi);
+          document.body.appendChild(card);
+          document.body.style.overflow = 'hidden';
+          var sudahAutoUpdate = false;
+          try {
+            sudahAutoUpdate =
+              sessionStorage.getItem('xz_apk_update_auto') === '1';
+            sessionStorage.setItem('xz_apk_update_auto', '1');
+          } catch (e) {}
+          if (!sudahAutoUpdate) setTimeout(unduhUpdate, 600);
+        };
+        if (document.body) tampilUpdate();
+        else document.addEventListener('DOMContentLoaded', tampilUpdate);
         return;
       }
     }
@@ -156,8 +200,7 @@
             return;
           }
           var a = document.createElement('a');
-          a.href = 'https://drive.usercontent.google.com/download?id=' +
-            '16DAqcHOWKrZAVtx-p59oLoNKJVmm4cGk&export=download&confirm=t';
+          a.href = 'https://api.weare.web.id/apk/xinzui.labs.apk';
           a.setAttribute('download', '');
           a.style.display = 'none';
           document.body.appendChild(a);
