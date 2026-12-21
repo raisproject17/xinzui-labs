@@ -134,8 +134,12 @@ function withToko(path){const t=tokoParam();return path+(t?(path.includes('?')?'
 async function api(path,opts){const r=await fetch(withToko(path),Object.assign({headers:{Accept:'application/json','Content-Type':'application/json'}},opts||{}));
  const d=await r.json().catch(()=>({}));
  if(d.toko)$('tokoLbl').textContent=[d.toko.kodeToko,d.toko.namaToko,d.toko.branch?'Branch '+d.toko.branch:''].filter(Boolean).join(' · ');
- if(!r.ok||!d.ok)throw new Error(d.pesan||'Gagal');return d}
-function pesan(id,teks,kelas=''){const m=$(id);m.className='msg '+kelas;m.textContent=teks}
+ if(!r.ok||!d.ok)throw new Error(bersihPesan(d.pesan)||'Gagal');return d}
+// Error teknis upstream (mis. strftime Python) tidak ditampilkan.
+function bersihPesan(t){t=String(t??'');
+ return /strftime|traceback|object has no attribute|nonetype|keyerror|valueerror|typeerror|exception/i.test(t)
+  ?'Data SO belum bisa ditarik, coba lagi':t}
+function pesan(id,teks,kelas=''){const m=$(id);m.className='msg '+kelas;m.textContent=bersihPesan(teks)}
 function tabel(kolom,baris){return '<div class="tblwrap"><table><thead><tr>'+kolom.map(k=>'<th>'+esc(k)+'</th>').join('')+'</tr></thead><tbody>'+
  baris.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v??'-')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
 function tabelItem(items,kelasQty){
@@ -162,7 +166,8 @@ async function pilihJenis(k){jenisAktif=k;
  if(jadwalData){const rak=k==='PARTIAL'?jadwalData.partial:k==='CUSTOMIZE'?jadwalData.customize:[];
   if(rak&&rak.length)$('rak').value=rak[0]}
  try{const d=await api('/app/so-pda/api/cek-jenis?tanggal='+$('tanggal').value+'&jenis='+k);
-  pesan('msgEntry',d.lanjut?JENIS[k]+' siap':(d.pesan||'Belum bisa entry'),d.lanjut?'ok':'err');
+  const teknis=/strftime|traceback|object has no attribute|exception/i.test(d.pesan||'');
+  pesan('msgEntry',(d.lanjut||teknis)?JENIS[k]+' siap':(d.pesan||'Belum bisa entry'),(d.lanjut||teknis)?'ok':'err');
  }catch(e){pesan('msgEntry',e.message,'err')}
  renderRakServer();navKe('menu')}
 
