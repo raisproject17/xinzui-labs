@@ -140,6 +140,12 @@ function bersihPesan(t){t=String(t??'');
  return /strftime|traceback|object has no attribute|nonetype|keyerror|valueerror|typeerror|exception/i.test(t)
   ?'Data SO belum bisa ditarik, coba lagi':t}
 function pesan(id,teks,kelas=''){const m=$(id);m.className='msg '+kelas;m.textContent=bersihPesan(teks)}
+// Alur server: rak 979 masuk Partial, bukan Customize.
+function normalisasiJenisRak(){const rak=$('rak').value.trim().toUpperCase();
+ if(jenisAktif==='CUSTOMIZE'&&rak==='979'){jenisAktif='PARTIAL';
+  $('entryJudul').textContent='Entry '+JENIS.PARTIAL;
+  document.querySelectorAll('[data-jenis]').forEach(b=>b.classList.toggle('aktif',b.dataset.jenis==='PARTIAL'))}
+ return jenisAktif}
 function tabel(kolom,baris){return '<div class="tblwrap"><table><thead><tr>'+kolom.map(k=>'<th>'+esc(k)+'</th>').join('')+'</tr></thead><tbody>'+
  baris.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v??'-')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
 function tabelItem(items,kelasQty){
@@ -164,8 +170,10 @@ async function pilihJenis(k){jenisAktif=k;
  $('entryJudul').textContent='Entry '+JENIS[k];
  document.querySelectorAll('[data-jenis]').forEach(b=>b.classList.toggle('aktif',b.dataset.jenis===k));
  if(jadwalData){const rak=k==='PARTIAL'?jadwalData.partial:k==='CUSTOMIZE'?jadwalData.customize:[];
-  if(rak&&rak.length)$('rak').value=rak[0]}
- try{const d=await api('/app/so-pda/api/cek-jenis?tanggal='+$('tanggal').value+'&jenis='+k);
+  if(rak&&rak.length)$('rak').value=rak[0];
+  else if(k==='CUSTOMIZE'&&$('rak').value.trim().toUpperCase()==='979')$('rak').value=''}
+ try{const d=await api('/app/so-pda/api/cek-jenis?tanggal='+$('tanggal').value+'&jenis='+k+
+   '&rak='+encodeURIComponent($('rak').value.trim()));
   const teknis=/strftime|traceback|object has no attribute|exception/i.test(d.pesan||'');
   pesan('msgEntry',(d.lanjut||teknis)?JENIS[k]+' siap':(d.pesan||'Belum bisa entry'),(d.lanjut||teknis)?'ok':'err');
  }catch(e){pesan('msgEntry',e.message,'err')}
@@ -174,15 +182,15 @@ async function pilihJenis(k){jenisAktif=k;
 function renderRakServer(){
  const rakJenis=jenisAktif==='PARTIAL'?(jadwalData&&jadwalData.partial||[]):
   jenisAktif==='CUSTOMIZE'?(jadwalData&&jadwalData.customize||[]):rakServerList;
- const daftar=[...new Set(rakJenis.length?rakJenis:rakServerList)];
+ const daftar=[...new Set((jenisAktif==='PARTIAL'||jenisAktif==='CUSTOMIZE')?rakJenis:(rakJenis.length?rakJenis:rakServerList))];
  $('rakServer').innerHTML=daftar.map(r=>'<button type="button" class="chip'+
   (r===$('rak').value.trim().toUpperCase()?' aktif':'')+'" data-rak="'+esc(r)+'">'+esc(r)+'</button>').join('');
  document.querySelectorAll('[data-rak]').forEach(b=>b.onclick=()=>{
-  $('rak').value=b.dataset.rak;renderRakServer();autoEntry()});
+  $('rak').value=b.dataset.rak;normalisasiJenisRak();renderRakServer();autoEntry()});
 }
 async function autoEntry(){
  if(!jenisAktif){pesan('msgEntry','Pilih jenis SO dulu','err');return}
- const rak=$('rak').value.trim().toUpperCase();
+ const rak=$('rak').value.trim().toUpperCase();normalisasiJenisRak();
  if(!rak){pesan('msgEntry','Pilih rak server dulu','err');return}
  for(let coba=1;coba<=8;coba++){
   pesan('msgEntry','Auto entry rak '+rak+' sesuai OH...'+(coba>1?' ('+coba+')':''));
@@ -197,7 +205,7 @@ async function autoEntry(){
  }
  pesan('msgEntry','OH belum lengkap, klik AUTO ENTRY lagi','err');
 }
-async function cariItem(){if(!jenisAktif){pesan('msgEntry','Pilih jenis SO dulu','err');return}
+async function cariItem(){normalisasiJenisRak();if(!jenisAktif){pesan('msgEntry','Pilih jenis SO dulu','err');return}
  pesan('msgEntry','Memuat item...');
  try{const d=await api('/app/so-pda/api/item?tanggal='+$('tanggal').value+'&jenis='+jenisAktif+
    '&rak='+encodeURIComponent($('rak').value.trim())+'&q='+encodeURIComponent($('q').value.trim()));
@@ -209,7 +217,7 @@ function ambilQty(items,kelas){const out=[];
  document.querySelectorAll('.'+kelas).forEach(inp=>{if(inp.value==='')return;
   const x=Object.assign({},items[Number(inp.dataset.i)]);x.qty=Number(inp.value);
   if(!x.rak)x.rak=$('rak').value.trim().toUpperCase();out.push(x)});return out}
-$('btnSimpanEntry').onclick=async()=>{const items=ambilQty(itemsEntry,'qtyEntry');
+$('btnSimpanEntry').onclick=async()=>{normalisasiJenisRak();const items=ambilQty(itemsEntry,'qtyEntry');
  if(!items.length){pesan('msgEntry','Isi qty fisik dulu','err');return}
  if(!confirm('Simpan entry '+JENIS[jenisAktif]+' '+items.length+' item ke server?'))return;
  pesan('msgEntry','Menyimpan...');
