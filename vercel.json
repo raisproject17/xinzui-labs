@@ -68,6 +68,39 @@
       "permanent": false
     },
     {
+      "source": "/akses-labs",
+      "has": [
+        {
+          "type": "host",
+          "value": "portal.weare.web.id"
+        }
+      ],
+      "destination": "https://www.portal.xinzuilabs.xyz/xinzui-labs/akses-labs/",
+      "permanent": false
+    },
+    {
+      "source": "/akses-labs/",
+      "has": [
+        {
+          "type": "host",
+          "value": "portal.weare.web.id"
+        }
+      ],
+      "destination": "https://www.portal.xinzuilabs.xyz/xinzui-labs/akses-labs/",
+      "permanent": false
+    },
+    {
+      "source": "/api/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "portal.weare.web.id"
+        }
+      ],
+      "destination": "https://www.portal.xinzuilabs.xyz/api/:path*",
+      "permanent": false
+    },
+    {
       "source": "/",
       "destination": "/xinzui-labs/",
       "permanent": false
