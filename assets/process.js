@@ -29,7 +29,7 @@
       var bagian = versiApk.split('.').map(function (n) {
         return parseInt(n, 10) || 0;
       });
-      var terbaru = [1, 0, 5];
+      var terbaru = [1, 0, 6];
       var sudahTerbaru = !!versiApk;
       for (var i = 0; i < 3; i++) {
         if ((bagian[i] || 0) > terbaru[i]) break;
