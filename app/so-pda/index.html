@@ -201,7 +201,13 @@ async function autoEntry(){
    $('entryTabel').innerHTML=itemsEntry.length?tabelItem(itemsEntry,'qtyEntry'):'';
    if(!d.strip){pesan('msgEntry',d.total+' item rak '+rak+' qty = OH · siap SIMPAN','ok');return}
    pesan('msgEntry','OH belum lengkap sisa '+d.strip+' item, melengkapi...');
-  }catch(e){pesan('msgEntry',e.message,'err');return}
+  }catch(e){
+   // Upstream intermiten: retry sendiri, jangan langsung mati
+   // di pesan generik (2GAH 21 Des 2026).
+   if(coba>=4){pesan('msgEntry',e.message,'err');return}
+   pesan('msgEntry','Data SO belum ketarik, coba lagi... ('+(coba+1)+')');
+   await new Promise(s=>setTimeout(s,1200*coba));
+  }
  }
  pesan('msgEntry','OH belum lengkap, klik AUTO ENTRY lagi','err');
 }
