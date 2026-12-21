@@ -258,7 +258,7 @@ $('btnJadwal').onclick=async()=>{pesan('msgJadwal','Memuat jadwal...');
   $('jadwalHasil').innerHTML=tabel(['Jenis','Rak'],[
    ['Partial',(d.jadwal.partial||[]).join(', ')||'-'],
    ['Customize',(d.jadwal.customize||[]).join(', ')||'-'],
-   ['Rak Hari Ini',(d.rakHariIni||[]).map(x=>x.rak+' '+x.nama).join(', ')||'-']]);
+   ['Rak KKSO',(d.rakHariIni||[]).map(x=>x.rak+' '+x.nama).join(', ')||'-']]);
   pesan('msgJadwal','Jadwal SO '+$('tanggal').value,'ok');
  }catch(e){pesan('msgJadwal',e.message,'err')}};
 $('btnReport').onclick=async()=>{pesan('msgReport','Memuat report...');
