@@ -2,6 +2,17 @@
   "trailingSlash": true,
   "redirects": [
     {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "portal.weare.web.id"
+        }
+      ],
+      "destination": "https://www.portal.xinzuilabs.xyz/:path*",
+      "permanent": false
+    },
+    {
       "source": "/",
       "destination": "/xinzui-labs/",
       "permanent": false
