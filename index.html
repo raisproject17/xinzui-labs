@@ -13,7 +13,7 @@
 // -> Beranda langsung tampil dari paint pertama, landing/login tidak
 // sempat muncul. /me tetap jadi penentu akhir di init.
 try{
- window.__XZ_VERSI_FITUR=145;
+ window.__XZ_VERSI_FITUR=146;
  // Update fitur paksa logout: sesi dari versi lama dibersihkan
  // hint-nya (device/S&K/FCM tidak disentuh), server menolak token
  // lama, user login ulang di tampilan terbaru.
@@ -63,7 +63,7 @@ header .brand-portal img{width:44px;height:44px;border-radius:12px;object-fit:co
 header .brand-portal span{font-size:17px;font-weight:900;letter-spacing:.02em}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .card{border:1px solid #e1e7f0;border-radius:20px;padding:20px;background:#fff}
-.check{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;max-width:560px;margin:24px auto 0}
+.check{display:grid;grid-template-columns:1fr;gap:10px;max-width:560px;margin:24px auto 0}
 input,textarea{width:100%;border:1px solid #e1e7f0;border-radius:12px;background:#eef2f7;padding:0 14px;font-size:16px;color:#141a2e}
 input{height:52px}textarea{padding:12px 14px;min-height:76px}
 button{cursor:pointer;border:0;border-radius:12px;background:#1565c0;color:#fff;font-weight:800;padding:0 22px;min-height:48px}
@@ -332,15 +332,16 @@ html{scroll-behavior:auto}
 <div class="check">
 <input id="nik" inputmode="numeric" maxlength="8" placeholder="NIK" aria-label="NIK">
 <input id="checkKodeToko" maxlength="4" placeholder="KODE TOKO" aria-label="Kode Toko" style="text-transform:uppercase">
-<button id="btnCheck">CHECK DATA</button>
+<input id="pin" type="password" inputmode="text" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="64" placeholder="PASSWORD SIS" aria-label="Password SIS">
+<button id="btnCheck">LOGIN</button>
+<div class="login-tahap" id="loginTahap" hidden role="status" aria-live="polite">
+<div class="lt-spin" id="ltSpin" aria-hidden="true"></div>
+<div class="lt-label" id="ltLabel">CHECK TOKO</div>
+<div class="lt-rel"><div class="lt-bar" id="ltBar"></div></div>
+</div>
 </div>
 <div class="msg" id="checkMsg" style="max-width:560px;margin-left:auto;margin-right:auto"></div>
-<section class="card detail" id="detailCard" hidden>
-<dl id="detailList"></dl>
-<div class="actions">
-<button id="btnShowLogin" hidden>LOGIN</button>
-</div>
-</section>
+
 </div>
 
 <div id="testBanner" class="test-banner" hidden><span>TEST LOGIN USER</span><button type="button" id="btnTestKeluar">KELUAR TEST</button></div>
@@ -385,7 +386,7 @@ if(document.documentElement.classList.contains('sesi-hidup')&&
    var _esc=function(v){return String(v||'').replace(/[&<>"]/g,function(c){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
    document.getElementById('berandaIdentitas').innerHTML=
-    [[_id.nik,_id.nama],[_id.kodeToko,_id.namaToko],[_id.kodeBranch,_id.namaBranch]]
+    [[_id.nik,_id.nama],['STATUS',_id.status||(_id.taskForce?'TASKFORCE':_id.crew?'CREW':_id.jabatan)],[_id.kodeToko,_id.namaToko],[_id.kodeBranch,_id.namaBranch]]
     .map(function(r){return '<div>'+_esc(r.filter(Boolean).join(' | '))+'</div>'}).join('');
   }
  }catch(e){}
@@ -490,21 +491,15 @@ GIVE AWAY Free Akses All Apps</p>
 <div class="muted" id="modalFungsi"></div>
 <div style="font-weight:800;margin-top:12px" id="modalArahan"></div>
 <div class="actions"><button class="ghost" id="btnModalTutup">TUTUP</button>
-<button id="btnModalAksi">CHECK DATA</button></div>
+<button id="btnModalAksi">LOGIN</button></div>
 </div></div>
 
 <div class="modal" id="loginModal" hidden><div class="box">
 <h2 id="loginJudul">LOGIN</h2>
 <div class="loginbox">
 <input id="loginKodeToko" maxlength="4" placeholder="Kode Toko" aria-label="Kode Toko" hidden style="text-transform:uppercase">
-<input id="pin" type="password" inputmode="text" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="64" placeholder="PASSWORD SIS/POS" aria-label="Password SIS/POS">
 <div class="msg" id="loginMsg"></div>
-<div class="login-tahap" id="loginTahap" hidden role="status" aria-live="polite">
-<div class="lt-spin" id="ltSpin" aria-hidden="true"></div>
-<div class="lt-label" id="ltLabel">CHECK DATA</div>
-<div class="lt-rel"><div class="lt-bar" id="ltBar"></div></div>
-</div>
-<button id="btnLogin">LOGIN</button>
+<button id="btnLogin" hidden>LOGIN</button>
 <button class="ghost" id="btnLoginBatal">BATAL</button>
 </div>
 </div></div>
@@ -936,26 +931,13 @@ function bukaModal(a,arahan){
  $('btnModalAksi').textContent=aksiTutup?'TUTUP':arahan;
  $('btnModalAksi').onclick=()=>{
   $('appModal').hidden=true;
-  if(arahan==='LOGIN')bukaLogin(false);
+  if(arahan==='LOGIN')$('nik').focus();
   else if(arahan==='LANGGANAN')tampilLangganan();
   else $('nik').focus();
  };
  $('appModal').hidden=false;
 }
 $('btnModalTutup').onclick=()=>$('appModal').hidden=true;
-function renderDetail(){
- const rows=[['NIK',me.nik],['Nama',me.nama],
-  ['Kode Toko',me.taskForce?'Bebas pilih toko':me.kodeToko],
-  ['Nama Toko',me.taskForce?'USER DC':me.namaToko],
-  ['Branch',me.taskForce?'TASKFORCE':me.branch],
-  ['Jabatan',me.taskForce?'TASKFORCE':me.jabatan],
-  ['Status','<span class="status '+((me.aktif||me.crew)?'on':'off')+'">'+(me.crew?'AKTIF':me.statusAktif)+'</span>']];
- $('detailList').innerHTML=rows.map(r=>'<dt>'+esc(r[0])+'</dt><dd>'+(r[0]==='Status'?r[1]:esc(r[1]||'-'))+'</dd>').join('');
- $('detailCard').hidden=false;
- $('btnShowLogin').hidden=!(me.loginBoleh||me.clerkBoleh||me.crew||me.admin2);
- if(me.kodeToko)$('payToko').value=me.kodeToko;
-}
-
 function tglProfil(v){if(!v)return 'Permanen';const d=new Date(v);
  return isNaN(d)?String(v):d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}
 async function renderProfil(){
@@ -1061,6 +1043,7 @@ function setListApp(buka){
  }
 }
 $('btnListApp').onclick=()=>setListApp(!listAppTerbuka);
+function statusUser(){return me&&me.taskForce?'TASKFORCE':me&&me.crew?'CREW':String((me&&(me.statusUser||me.jabatan))||'').toUpperCase()}
 function renderBeranda(pertahankanView=false){
  document.body.classList.add('logged-in');
  var _test=!!(me&&me.testAdmin);
@@ -1083,7 +1066,7 @@ function renderBeranda(pertahankanView=false){
  try{
   localStorage.setItem('portal_logged_in','1');
   localStorage.setItem('portal_identitas',JSON.stringify({
-   nik:me.nik,nama:me.nama,jabatan:me.jabatan,crew:!!me.crew,taskForce:!!me.taskForce,
+   nik:me.nik,nama:me.nama,jabatan:me.jabatan,status:statusUser(),crew:!!me.crew,taskForce:!!me.taskForce,
    kodeToko:me.kodeToko,namaToko:me.namaToko,
    kodeBranch:me.kodeBranch,namaBranch:me.namaBranch}));
   if(!sesiSementara)simpanSesiUi();
@@ -1093,10 +1076,8 @@ function renderBeranda(pertahankanView=false){
  $('featureCard').hidden=true;
  if(!me.userKhusus&&!me.taskForce&&me.kodeToko){
   try{localStorage.setItem('cekexp_store',me.kodeToko)}catch(e){}}
- const tokoAktifTf=me.taskForce?(localStorage.getItem('cekexp_store')||me.kodeToko||''):'';
- $('berandaIdentitas').innerHTML=(me.taskForce
-  ?[[me.nik,me.nama],['USER DC','TASKFORCE'],[tokoAktifTf,'']]
-  :[[me.nik,me.nama],[me.kodeToko,me.namaToko],[me.kodeBranch,me.namaBranch]])
+ $('berandaIdentitas').innerHTML=[[me.nik,me.nama],['STATUS',statusUser()],
+  [me.kodeToko,me.namaToko],[me.kodeBranch,me.namaBranch]]
   .map(r=>'<div>'+esc(r.filter(Boolean).join(' | '))+'</div>').join('');
  // Bottom bar seperti biasa, shortcut sesuai role: TaskForce
  // Forum tampil, Live Chat sembunyi (tidak ada di list TF).
@@ -1187,42 +1168,42 @@ $('btnCheck').onclick=async()=>{
  const kodeManual=$('checkKodeToko').value.trim().toUpperCase();
  try{
   if(!/^\d{8}$/.test(nik))throw new Error('NIK tidak valid, isi 8 digit NIK');
+  if(kodeManual&&!/^[A-Z0-9]{4}$/.test(kodeManual))
+   throw new Error('Kode toko tidak valid');
+  $('btnCheck').disabled=true;
   me=await api('/api/portal/check',{method:'POST',
    body:JSON.stringify({nik,kodeToko:kodeManual})});
-  if(me.kodeToko){$('checkKodeToko').value=me.kodeToko;
-   try{localStorage.setItem('cekexp_store',me.kodeToko)}catch(e){}}
-  // Detail + tombol LOGIN tampil dulu: render catalog yang gagal
-  // tidak boleh membuat CHECK DATA diam tanpa hasil/error.
-  renderDetail();
-  try{
-   if(me.catalog){catalog=me.catalog;apps=catalog.apps||apps}
-   renderCatalog();
-  }catch(e){msg.textContent='Data NIK terbaca, katalog gagal dimuat: '+e.message;
-   msg.className='msg err'}
+  if(me.catalog){catalog=me.catalog;apps=catalog.apps||apps;renderCatalog()}
+  // Lock NIK vs kode toko: non-TaskForce hanya toko asal master.
+  // TaskForce auto ke toko tujuan yang diinput, tanpa password.
+  if(!me.admin2&&!kodeManual)throw new Error('Input KODE TOKO dulu');
+  if(!me.admin2&&!me.taskForce&&
+     kodeManual!==String(me.kodeTokoAsal||me.kodeToko||'').toUpperCase())
+   throw new Error('NIK tidak terdaftar di toko '+kodeManual);
+  $('loginKodeToko').value=kodeManual;
   mulaiPollChat();
- }catch(e){me=null;$('detailCard').hidden=true;
-  msg.textContent=(e&&e.message)||'CHECK DATA gagal, coba lagi';
+  bukaLogin();
+ }catch(e){me=null;
+  msg.textContent=(e&&e.message)||'LOGIN gagal, coba lagi';
   msg.className='msg err';
   if(e.data&&e.data.crew){msg.textContent='';
    popupCard({judul:'NIK tidak dapat mengakses menu ini',teks:''})}
   else if(e.data&&e.data.perluKodeToko)$('checkKodeToko').focus()}
+ finally{$('btnCheck').disabled=false}
 };
-$('btnShowLogin').onclick=()=>bukaLogin(false);
+['nik','checkKodeToko','pin'].forEach(id=>$(id).addEventListener('keydown',e=>{
+ if(e.key==='Enter'){e.preventDefault();$('btnCheck').click()}}));
+
 $('btnPerpanjang').onclick=tampilLangganan;
 function tampilLogin(){
  loginTrialMode=false;
- $('loginJudul').textContent='LOGIN';
- // TaskForce: wajib input kode toko, tanpa PIN/password.
  const tf=!!(me&&me.taskForce);
- $('loginKodeToko').hidden=!tf;
- $('pin').hidden=tf;
- if(tf){const awal=$('checkKodeToko').value.trim().toUpperCase();
-  $('loginKodeToko').value=/^[A-Z0-9]{4}$/.test(awal)?awal:''}
- $('loginMsg').className='msg';$('loginMsg').textContent='';$('pin').value='';
+ $('loginKodeToko').value=$('checkKodeToko').value.trim().toUpperCase();
+ $('pin').placeholder=tf?'PASSWORD SIS (TaskForce kosongkan)':'PASSWORD SIS';
+ $('checkMsg').className='msg';$('checkMsg').textContent='';
  $('loginTahap').hidden=true;$('loginTahap').classList.remove('sukses');
  renderSnkUI();
- $('loginModal').hidden=false;
- (tf?$('loginKodeToko'):$('pin')).focus();
+ $('btnLogin').click();
 }
 function bukaLogin(){
  if(me&&me.admin2){tampilLogin(false);return}
@@ -1375,9 +1356,9 @@ async function popupDevicePenuh(data,pin){
   await popupCard({judul:'REQUEST RESET DEVICE',teks:e.message});
  }
 }
-// Animasi login bertahap: CHECK DATA (S&K/GPS/device lokal) ->
-// CHECK TOKO (server verifikasi PIN + toko/branch) -> CHECK DB
-// (sesi/entitlement/katalog) -> SUKSES -> Beranda. SUKSES hanya
+// Proses login langsung: CHECK TOKO (lock NIK/toko + password,
+// TaskForce auto toko tujuan) -> LOAD DATABASE (preload finish)
+// -> SUKSES -> Beranda. SUKSES hanya
 // tampil sesudah respons login sukses diterima. Tiap tahap tampil
 // minimal singkat agar urutan terbaca, total tunggu tambahan
 // dibatasi dan dilewati bila proses sudah lama.
@@ -1385,8 +1366,8 @@ let loginBerjalan=false;
 function animLoginMulai(){
  const tahap=$('loginTahap'),label=$('ltLabel'),bar=$('ltBar'),spin=$('ltSpin');
  const mulai=Date.now();let tahapSejak=mulai,aktif=true;
- const persen={'CHECK DATA':25,'CHECK TOKO':50,'CHECK DB':75,'SUKSES':100};
- const minTampil={'CHECK DATA':350,'CHECK TOKO':450,'CHECK DB':350};
+ const persen={'CHECK TOKO':40,'LOAD DATABASE':75,'SUKSES':100};
+ const minTampil={'CHECK TOKO':450,'LOAD DATABASE':350};
  function tampil(nama){
   tahap.classList.toggle('sukses',nama==='SUKSES');
   label.textContent=nama;bar.style.width=(persen[nama]||25)+'%';
@@ -1398,7 +1379,7 @@ function animLoginMulai(){
   if(sisa>0&&Date.now()-mulai<4200)
    await new Promise(r=>setTimeout(r,sisa));
  }
- tampil('CHECK DATA');
+ tampil('CHECK TOKO');
  return {
   async ke(nama){if(!aktif)return;await tungguMin(label.textContent);tampil(nama)},
   async sukses(){
@@ -1414,22 +1395,23 @@ function animLoginMulai(){
 }
 $('btnLogin').onclick=async()=>{
  if(loginBerjalan)return;loginBerjalan=true;
- const msg=$('loginMsg');msg.className='msg';msg.textContent='';
+ const msg=$('checkMsg');msg.className='msg';msg.textContent='';
  $('btnLogin').disabled=true;$('btnLoginBatal').disabled=true;
- $('pin').disabled=true;$('loginKodeToko').disabled=true;
+ $('pin').disabled=true;$('loginKodeToko').disabled=true;$('nik').disabled=true;$('checkKodeToko').disabled=true;$('btnCheck').disabled=true;
  const anim=animLoginMulai();
  try{
   if(me&&me.admin2){
    await anim.ke('CHECK TOKO');
    const d=await api('/api/portal/login',{method:'POST',body:JSON.stringify({
     nik:me.nik,pin:$('pin').value})});
-   await anim.ke('CHECK DB');
+   await anim.ke('LOAD DATABASE');
    $('pin').value='';await anim.sukses();
    location.href=window.__XZ_BASE+(d.redirect||'/xinzui-labs/akses-labs/');return;
   }
   const snk=snkAktif();
   const snkSetuju=!snk||snkSudahSetuju(me.nik);
   if(snk&&!snkSetuju)throw new Error('Setujui Syarat dan Ketentuan dulu');
+  if(!me.taskForce&&!$('pin').value)throw new Error('PASSWORD SIS wajib diisi');
   if(me.taskForce&&!/^[A-Z0-9]{4}$/.test(
    $('loginKodeToko').value.trim().toUpperCase()))
    throw new Error('Input kode toko dulu');
@@ -1439,7 +1421,7 @@ $('btnLogin').onclick=async()=>{
   await anim.ke('CHECK TOKO');
   const d=await api('/api/portal/login',{method:'POST',timeoutMs:30000,body:JSON.stringify({
    nik:me.nik,pin:me.taskForce?'':$('pin').value,versiFitur:window.__XZ_VERSI_FITUR||0,
-   kodeToko:me.taskForce?$('loginKodeToko').value.trim().toUpperCase():(me.kodeToko||''),
+   kodeToko:$('checkKodeToko').value.trim().toUpperCase(),
    snkSetuju:snkSetuju,snkVersi:snk?snk.versi:'',
    lat:lokasi.lat,lng:lokasi.lng,
    devicePublicKey:{kty:pub.kty,crv:pub.crv,x:pub.x,y:pub.y},
@@ -1448,7 +1430,7 @@ $('btnLogin').onclick=async()=>{
    ...infoDeviceLogin(),
    namaDevice:navigator.userAgent.slice(0,80)})});
   $('pin').value='';
-  await anim.ke('CHECK DB');
+  await anim.ke('LOAD DATABASE');
   await tungguPreloadDb(d.kodeToko||me.kodeToko||'');
   simpanSnkSetuju(me.nik);
   if(d.clerk&&d.clerk.token){
@@ -1479,7 +1461,7 @@ $('btnLogin').onclick=async()=>{
   localStorage.setItem('xz_versi_fitur',String(window.__XZ_VERSI_FITUR||0));
   localStorage.setItem('portal_last_activity',String(Date.now()));
   await anim.sukses();
-  $('loginModal').hidden=true;try{history.replaceState(null,'',location.pathname)}catch(e){}
+  try{history.replaceState(null,'',location.pathname)}catch(e){}
   if(pendingClerk&&d.clerk&&d.clerk.token){
    pendingClerk=false;location.href='/xinzui-labs/app/clerk/';return;
   }
@@ -1489,14 +1471,14 @@ $('btnLogin').onclick=async()=>{
   else if(d.checkOhPesan)popupCard({judul:'STOCK OPNAME',teks:d.checkOhPesan});
  }catch(e){anim.gagal();const pinGagal=$('pin').value;if(!(e.status>=500||/Server lambat|Koneksi gagal/.test(e.message||'')))$('pin').value='';
   msg.textContent=e.message;msg.className='msg err';
-  if(e.data&&e.data.crew){msg.textContent='';$('loginModal').hidden=true;
+  if(e.data&&e.data.crew){msg.textContent='';
    popupCard({judul:'NIK tidak dapat mengakses menu ini',teks:''})}
-  else if(e.data&&e.data.perluKodeToko){$('loginModal').hidden=true;
-   $('checkKodeToko').focus()}
+  else if(e.data&&e.data.perluKodeToko)$('checkKodeToko').focus()
   if(e.data&&e.data.deviceLimit)popupDevicePenuh(e.data,pinGagal);}
  finally{loginBerjalan=false;$('btnLogin').disabled=false;
   $('btnLoginBatal').disabled=false;$('pin').disabled=false;
-  $('loginKodeToko').disabled=false}
+  $('loginKodeToko').disabled=false;$('nik').disabled=false;
+  $('checkKodeToko').disabled=false;$('btnCheck').disabled=false}
 };
 $('btnLogout').onclick=async()=>{
  tutupChat();clearInterval(chatPollTimer);chatPollTimer=null;
