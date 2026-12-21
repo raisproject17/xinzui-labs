@@ -1,4 +1,4 @@
-const CACHE = 'xinzui-pages-v178';
+const CACHE = 'xinzui-pages-v179';
 const BASE = '/xinzui-labs';
 const SHELL = ["/xinzui-labs/", "/xinzui-labs/manifest.webmanifest", "/xinzui-labs/assets/pages-api.js", "/xinzui-labs/assets/process.js", "/xinzui-labs/assets/logo-landing.webp", "/xinzui-labs/assets/favicon.png", "/xinzui-labs/assets/icon-192.png"];
 self.addEventListener('install', (e) => {
