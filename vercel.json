@@ -14,6 +14,61 @@
     },
     {
       "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "portal.weare.web.id"
+        }
+      ],
+      "destination": "https://www.portal.xinzuilabs.xyz/",
+      "permanent": false
+    },
+    {
+      "source": "/xinzui-labs/",
+      "has": [
+        {
+          "type": "host",
+          "value": "portal.weare.web.id"
+        }
+      ],
+      "destination": "https://www.portal.xinzuilabs.xyz/xinzui-labs/",
+      "permanent": false
+    },
+    {
+      "source": "/xinzui-labs/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "portal.weare.web.id"
+        }
+      ],
+      "destination": "https://www.portal.xinzuilabs.xyz/xinzui-labs/:path*",
+      "permanent": false
+    },
+    {
+      "source": "/akses-labs/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "portal.weare.web.id"
+        }
+      ],
+      "destination": "https://www.portal.xinzuilabs.xyz/akses-labs/:path*",
+      "permanent": false
+    },
+    {
+      "source": "/app/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "portal.weare.web.id"
+        }
+      ],
+      "destination": "https://www.portal.xinzuilabs.xyz/app/:path*",
+      "permanent": false
+    },
+    {
+      "source": "/",
       "destination": "/xinzui-labs/",
       "permanent": false
     },
