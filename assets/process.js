@@ -3,6 +3,31 @@
   if (window.__xinzuiProses) return;
   window.__xinzuiProses = true;
 
+  (function temaGlass() {
+    try {
+      if (/\/music/.test(location.pathname)) return;
+      if (document.getElementById('xzGlass')) return;
+      var st = document.createElement('style');
+      st.id = 'xzGlass';
+      st.textContent =
+        'body{background:radial-gradient(1100px 620px at -10% -5%,rgba(255,214,190,.85),transparent 60%),' +
+        'radial-gradient(900px 600px at 110% 8%,rgba(190,242,220,.8),transparent 60%),' +
+        'radial-gradient(1000px 700px at 50% 115%,rgba(191,219,254,.85),transparent 62%),' +
+        'linear-gradient(160deg,#f6efe9,#eef4f1 48%,#e9eff7);background-attachment:fixed}' +
+        '.card,.panel,.sheet,.modal-card{background:rgba(255,255,255,.52)!important;' +
+        'border:1px solid rgba(255,255,255,.75)!important;border-radius:22px;' +
+        'backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);' +
+        'box-shadow:0 14px 36px rgba(28,33,40,.10),inset 0 1px 0 rgba(255,255,255,.9)}' +
+        '.topbar{background:rgba(255,255,255,.55)!important;border-bottom:1px solid rgba(255,255,255,.8)!important;' +
+        'backdrop-filter:blur(20px) saturate(165%);-webkit-backdrop-filter:blur(20px) saturate(165%)}' +
+        'input,select,textarea{background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.85);' +
+        'border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}' +
+        'button,.btn{border-radius:999px}' +
+        'table{background:rgba(255,255,255,.45)}th{background:rgba(255,255,255,.65)}';
+      (document.head || document.documentElement).appendChild(st);
+    } catch (e) {}
+  })();
+
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
   });

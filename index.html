@@ -13,7 +13,7 @@
 // -> Beranda langsung tampil dari paint pertama, landing/login tidak
 // sempat muncul. /me tetap jadi penentu akhir di init.
 try{
- window.__XZ_VERSI_FITUR=176;
+ window.__XZ_VERSI_FITUR=177;
  // Update fitur paksa logout: sesi dari versi lama dibersihkan
  // hint-nya (device/S&K/FCM tidak disentuh), server menolak token
  // lama, user login ulang di tampilan terbaru.
@@ -325,6 +325,64 @@ html{scroll-behavior:auto}
 @media(prefers-reduced-motion:reduce){.view-anim{animation:none}
  .nav-indicator,.bb-btn{transition:none}}
 .test-banner{position:sticky;top:8px;z-index:80;display:flex;gap:10px;align-items:center;justify-content:space-between;background:#b45309;color:#fff;border-radius:14px;padding:10px 14px;font-weight:900;margin:10px 0}.test-banner button{background:#fff;color:#92400e;min-height:40px}
+
+/* UI glassmorphism (referensi user 21 Des): latar pastel mesh,
+   kartu kaca blur, icon tile 3D hitam-putih. Judul+fungsi saja. */
+body{background:
+ radial-gradient(1100px 620px at -10% -5%,rgba(255,214,190,.85),transparent 60%),
+ radial-gradient(900px 600px at 110% 8%,rgba(190,242,220,.8),transparent 60%),
+ radial-gradient(1000px 700px at 50% 115%,rgba(191,219,254,.85),transparent 62%),
+ linear-gradient(160deg,#f6efe9,#eef4f1 48%,#e9eff7);
+ background-attachment:fixed;color:#1c2128}
+.card,.welcome-card,.feature-beranda,.saluran-beranda,.feat,.pkg{
+ background:rgba(255,255,255,.52);border:1px solid rgba(255,255,255,.75);
+ border-radius:24px;backdrop-filter:blur(18px) saturate(160%);
+ -webkit-backdrop-filter:blur(18px) saturate(160%);
+ box-shadow:0 14px 36px rgba(28,33,40,.10),inset 0 1px 0 rgba(255,255,255,.9)}
+.welcome-judul{color:#1c2128}.feature-beranda h2{color:#1c2128}
+input,textarea,select{background:rgba(255,255,255,.62);
+ border:1px solid rgba(255,255,255,.85);border-radius:16px;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 6px 18px rgba(28,33,40,.06)}
+input:focus,textarea:focus,select:focus{outline:2px solid rgba(28,33,40,.55);outline-offset:1px}
+button{border-radius:999px;background:linear-gradient(160deg,#343b44,#14181d);
+ box-shadow:0 10px 24px rgba(20,24,29,.28),inset 0 1px 0 rgba(255,255,255,.35)}
+button:disabled{background:#aab3bd;box-shadow:none}
+.ghost{background:rgba(255,255,255,.62);color:#1c2128;
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 6px 16px rgba(28,33,40,.08)}
+.card-btn{background:transparent}
+.app{background:rgba(255,255,255,.48);border:1px solid rgba(255,255,255,.78);
+ border-radius:22px;backdrop-filter:blur(16px) saturate(155%);
+ -webkit-backdrop-filter:blur(16px) saturate(155%);
+ box-shadow:0 12px 28px rgba(28,33,40,.10),inset 0 1px 0 rgba(255,255,255,.95)}
+.app::before{background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);opacity:1}
+.app:active{transform:scale(.97)}
+.app{transition:transform .15s ease}
+.app .logo-wrap{position:relative;overflow:hidden;color:#fff;border-radius:18px;
+ background:linear-gradient(150deg,#454e59 0%,#1d2229 52%,#0f1216 100%);
+ box-shadow:0 12px 22px rgba(15,18,22,.35),inset 0 1.5px 0 rgba(255,255,255,.55),
+  inset 0 -8px 14px rgba(0,0,0,.45)}
+.app .logo-wrap::after{content:"";position:absolute;left:-32%;right:-8%;bottom:-46%;height:72%;
+ border-radius:50%;background:linear-gradient(160deg,rgba(255,255,255,.92),rgba(203,213,225,.55));
+ transform:rotate(-9deg)}
+.app .app-icon{position:relative;z-index:1;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+.app .name{color:#1c2128}.app .fungsi{color:#5b6572}
+.app.premium{opacity:.72;background:rgba(255,255,255,.38)}
+.app.premium .logo-wrap{color:#e5e9ee;background:linear-gradient(150deg,#9aa4b0,#6b7580 55%,#4c545e)}
+.app.kuning{background:rgba(255,247,214,.55);border-color:rgba(255,255,255,.8)}
+.bottombar{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.8);
+ backdrop-filter:blur(20px) saturate(165%);-webkit-backdrop-filter:blur(20px) saturate(165%);
+ box-shadow:0 16px 40px rgba(28,33,40,.18),inset 0 1px 0 rgba(255,255,255,.95)}
+.nav-indicator{background:linear-gradient(160deg,#343b44,#14181d);
+ box-shadow:0 10px 22px rgba(20,24,29,.35),inset 0 1px 0 rgba(255,255,255,.4)}
+.bb-btn{color:#5b6572}.bb-btn.aktif{color:#fff}
+.chat-panel{background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.8);
+ backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%)}
+.chat-head{background:linear-gradient(160deg,#343b44,#14181d)}
+.bubble{background:rgba(255,255,255,.88)}
+.pkg.terpilih{border-color:#1c2128;background:rgba(255,255,255,.78);
+ box-shadow:0 0 0 1.5px #1c2128 inset,0 12px 26px rgba(28,33,40,.12)}
+.snk-beranda-btn{background:rgba(255,255,255,.6);color:#1c2128;border-color:rgba(255,255,255,.85)}
+@media(prefers-reduced-motion:reduce){.app{transition:none}.app:active{transform:none}}
 </style></head><body><main class="wrap">
 <header><img class="logo-landing" src="/xinzui-labs/assets/logo-landing.webp" width="994" height="214" fetchpriority="high" decoding="async" alt="XINZUI.LABS 2026"><div class="brand-portal"><img src="/xinzui-labs/assets/icon-192.png" alt="Logo XINZUI.LABS"><span>PORTAL XINZUI.LABS 2026 V1.00</span><span id="onlinePin" title="User akses web" style="margin-left:auto;background:#e8f7ee;color:#137333;border:1px solid #b7e3c6;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:900;white-space:nowrap">● - ONLINE</span></div><h1>XINZUI.LABS</h1></header>
 
