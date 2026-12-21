@@ -3,7 +3,7 @@
   var VERCEL = location.hostname.endsWith('.vercel.app') ||
     location.hostname === 'portal.weare.web.id';
   var API = VERCEL ? '/api' : 'https://api.weare.web.id';
-  window.__XZ_VERSI_FITUR = 160;
+  window.__XZ_VERSI_FITUR = 161;
   window.__XZ_BASE = BASE;
   window.__XZ_API = API;
   window.__XZ_API_URL = function (v) { return urlApi(v) || v; };
