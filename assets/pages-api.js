@@ -1,9 +1,11 @@
 (function () {
   var BASE = '/xinzui-labs';
   var VERCEL = location.hostname.endsWith('.vercel.app') ||
+    location.hostname === 'www.portal.xinzuilabs.xyz' ||
+    location.hostname === 'portal.xinzuilabs.xyz' ||
     location.hostname === 'portal.weare.web.id';
-  var API = VERCEL ? '/api' : 'https://api.weare.web.id';
-  window.__XZ_VERSI_FITUR = 165;
+  var API = VERCEL ? '/api' : 'https://api.xinzuilabs.xyz';
+  window.__XZ_VERSI_FITUR = 166;
   window.__XZ_BASE = BASE;
   window.__XZ_API = API;
   window.__XZ_API_URL = function (v) { return urlApi(v) || v; };
@@ -18,6 +20,9 @@
       if (p.indexOf(BASE + '/') === 0) p = p.slice(BASE.length);
       if (p.indexOf('/api/proxy/') === 0) return null;
       if ((u.origin === location.origin ||
+           u.origin === 'https://www.portal.xinzuilabs.xyz' ||
+           u.origin === 'https://portal.xinzuilabs.xyz' ||
+           u.origin === 'https://api.xinzuilabs.xyz' ||
            u.origin === 'https://portal.weare.web.id' ||
            u.origin === 'https://api.weare.web.id') && pathApi(p)) {
         if (VERCEL && p.slice(-1) !== '/') p += '/';

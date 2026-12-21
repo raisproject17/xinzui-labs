@@ -2,8 +2,8 @@
 // Allowlist path API saja; origin target dari env PORTAL_API_ORIGIN
 // (non-secret) dengan allowlist persis satu origin Worker.
 export const config = { api: { bodyParser: false } };
-const ORIGIN_BOLEH = ['https://api.weare.web.id',
-  'https://portal.weare.web.id'];
+const ORIGIN_BOLEH = ['https://api.xinzuilabs.xyz',
+  'https://api.weare.web.id', 'https://portal.weare.web.id'];
 const PATH_API = /^(api\/[a-z0-9/_-]+|app\/[a-z0-9-]+\/api\/[a-z0-9/_-]+|app\/check-oh\/oh\/api\/[a-z0-9/_-]+|oh\/api\/[a-z0-9/_-]+)\/?$/;
 export default async function handler(req, res) {
   const tolak = (status, pesan) => {
@@ -46,7 +46,7 @@ export default async function handler(req, res) {
         lk.startsWith('x-forwarded-') || lk.startsWith('x-vercel-')) continue;
     headers[k] = v;
   }
-  headers['origin'] = 'https://xinzui-labs.vercel.app';
+  headers['origin'] = 'https://www.portal.xinzuilabs.xyz';
   headers['x-portal-client'] = 'vercel';
   headers['x-portal-proxy'] = '1';
   let body;

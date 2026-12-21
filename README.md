@@ -3,9 +3,9 @@
 Frontend static GitHub Pages: https://raisproject17.github.io/xinzui-labs/
 Frontend Vercel: https://xinzui-labs.vercel.app/xinzui-labs/
 
-Frontend domain user `https://portal.weare.web.id` di Vercel. API,
+Frontend domain user `https://www.portal.xinzuilabs.xyz` di Vercel. API,
 login, payment, Panel Admin API, dan SIS tetap Cloudflare Worker
-`https://api.weare.web.id`.
+`https://api.xinzuilabs.xyz`.
 
 Build dari source Worker:
 
