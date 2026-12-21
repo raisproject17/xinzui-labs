@@ -13,7 +13,7 @@
 // -> Beranda langsung tampil dari paint pertama, landing/login tidak
 // sempat muncul. /me tetap jadi penentu akhir di init.
 try{
- window.__XZ_VERSI_FITUR=177;
+ window.__XZ_VERSI_FITUR=178;
  // Update fitur paksa logout: sesi dari versi lama dibersihkan
  // hint-nya (device/S&K/FCM tidak disentuh), server menolak token
  // lama, user login ulang di tampilan terbaru.
@@ -383,6 +383,90 @@ button:disabled{background:#aab3bd;box-shadow:none}
  box-shadow:0 0 0 1.5px #1c2128 inset,0 12px 26px rgba(28,33,40,.12)}
 .snk-beranda-btn{background:rgba(255,255,255,.6);color:#1c2128;border-color:rgba(255,255,255,.85)}
 @media(prefers-reduced-motion:reduce){.app{transition:none}.app:active{transform:none}}
+
+/* Mobile fit-device (perintah user 21 Des): landing tanpa scroll,
+   semua menu menyesuaikan ukuran device (grid app muat satu layar,
+   tidak perlu scroll untuk lihat app lain), header fixed tidak ikut
+   scroll, saat konten di-scroll header menyempit + mode glass. */
+@media(max-width:900px){
+ body{--hdr:calc(clamp(46px,9dvh,76px) + 20px);padding-bottom:0}
+ body.logged-in{--hdr:64px;padding-bottom:0}
+ .wrap{height:100dvh;display:flex;flex-direction:column;overflow:hidden;
+  padding:calc(var(--hdr) + env(safe-area-inset-top,0px) + 8px) 14px
+   calc(10px + env(safe-area-inset-bottom,0px))}
+ body.logged-in .wrap{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+ header{position:fixed;top:0;left:50%;transform:translateX(-50%);
+  width:min(920px,100%);z-index:45;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px;
+  border-bottom:1px solid transparent;
+  transition:padding .25s ease,background .25s ease,box-shadow .25s ease}
+ header .logo-landing{height:clamp(46px,9dvh,76px);width:auto;max-width:82%;
+  object-fit:contain;transition:height .25s ease}
+ header .brand-portal img{width:40px;height:40px;transition:width .25s ease,height .25s ease}
+ header .brand-portal span{font-size:15px;transition:font-size .25s ease}
+ body.xz-scrolled header{padding-top:calc(env(safe-area-inset-top,0px) + 6px);
+  padding-bottom:6px;background:rgba(255,255,255,.55);
+  border-bottom-color:rgba(255,255,255,.8);
+  backdrop-filter:blur(20px) saturate(165%);
+  -webkit-backdrop-filter:blur(20px) saturate(165%);
+  box-shadow:0 10px 28px rgba(28,33,40,.14)}
+ body.xz-scrolled header .logo-landing{height:clamp(34px,6dvh,48px)}
+ body.xz-scrolled header .brand-portal img{width:32px;height:32px;border-radius:9px}
+ body.xz-scrolled header .brand-portal span{font-size:13.5px}
+ body.xz-scrolled #onlinePin{padding:2px 8px!important;font-size:11px!important}
+ #landing{flex:none}
+ .check{margin-top:4px;gap:8px}
+ .check input{height:clamp(44px,6dvh,52px)}
+ #btnCheck{min-height:clamp(46px,6.2dvh,54px)}
+ #checkMsg{flex:none;margin-top:8px;padding:10px 12px}
+ section{margin-top:10px;flex:none}
+ .card-btn{padding:14px 16px!important}
+ .card-btn .judul{font-size:clamp(16px,2.4dvh,19px)}
+ .collapse.open{flex:1 1 auto;min-height:0}
+ .collapse.open>.collapse-inner{overflow-y:auto;-webkit-overflow-scrolling:touch}
+ #appListDetail.open>.collapse-inner{display:flex;overflow:hidden}
+ footer{flex:none;margin-top:auto;padding-top:8px;font-size:11.5px;line-height:1.45}
+ .test-banner{flex:none;margin:0 0 8px;top:calc(var(--hdr) + env(safe-area-inset-top,0px) + 8px)}
+ #beranda{flex:1 1 auto;min-height:0;display:flex;margin-top:0}
+ .welcome-card{flex:1;min-height:0;overflow-y:auto;padding:18px 16px;
+  -webkit-overflow-scrolling:touch}
+ .welcome-judul{font-size:clamp(20px,3.2dvh,26px)}
+ .welcome-identitas{margin-top:8px;font-size:14.5px;line-height:1.6}
+ .snk-beranda-btn{margin-top:12px;padding:10px 14px}
+ .saluran-beranda{margin-top:10px;padding:12px 14px;font-size:13.5px;line-height:1.55}
+ .saluran-beranda p{margin:0 0 4px}
+ .feature-beranda{margin-top:10px;padding:12px 14px}
+ .feature-beranda h2{margin:0 0 6px;font-size:15px}
+ .feature-beranda ul{line-height:1.65;font-size:14px}
+ #appListDetail{margin-top:0}
+ .grid{flex:1;height:100%;margin-top:0;gap:8px;grid-auto-rows:1fr;
+  grid-template-columns:repeat(4,minmax(0,1fr))}
+ .app{min-height:0;height:100%;padding:8px 3px 6px;display:flex}
+ .app .top{flex:1;width:100%;justify-content:center;gap:4px}
+ .app .logo-wrap{width:clamp(36px,5.6dvh,50px);height:clamp(36px,5.6dvh,50px);
+  border-radius:15px;flex:none}
+ .app .app-icon{width:clamp(21px,3.4dvh,30px);height:clamp(21px,3.4dvh,30px)}
+ .app .name{font-size:clamp(9.5px,1.5dvh,11.5px);min-height:0}
+ .app .fungsi{font-size:clamp(8px,1.25dvh,9.5px);min-height:0;margin-top:0}
+ .app .ket{margin-top:1px}
+ #profilCard,#langganan{flex:1 1 auto;min-height:0;overflow-y:auto;margin-top:0;
+  -webkit-overflow-scrolling:touch}
+}
+@media(max-width:900px) and (max-height:700px){
+ .app .fungsi{display:none}
+ .welcome-identitas{line-height:1.5}
+ .saluran-beranda,.feature-beranda{font-size:12.5px}
+}
+@media(max-width:900px) and (max-height:520px){
+ .wrap{height:auto;min-height:100dvh;overflow:visible}
+ footer{margin-top:16px}
+ .grid{height:auto}
+ .app{min-height:96px}
+ #beranda,.welcome-card,#profilCard,#langganan{overflow:visible}
+}
+@media(prefers-reduced-motion:reduce){
+ header,header .logo-landing,header .brand-portal img,
+ header .brand-portal span{transition:none}}
 </style></head><body><main class="wrap">
 <header><img class="logo-landing" src="/xinzui-labs/assets/logo-landing.webp" width="994" height="214" fetchpriority="high" decoding="async" alt="XINZUI.LABS 2026"><div class="brand-portal"><img src="/xinzui-labs/assets/icon-192.png" alt="Logo XINZUI.LABS"><span>PORTAL XINZUI.LABS 2026 V1.00</span><span id="onlinePin" title="User akses web" style="margin-left:auto;background:#e8f7ee;color:#137333;border:1px solid #b7e3c6;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:900;white-space:nowrap">● - ONLINE</span></div><h1>XINZUI.LABS</h1></header>
 
@@ -2335,4 +2419,32 @@ function sesiMati(){
 (function(){let dev='';try{dev=localStorage.getItem('portal_device_id')||'';if(!dev){dev='d'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('portal_device_id',dev)}}catch(e){dev='web'}
 async function beat(){if(document.hidden)return;try{const r=await fetch('/api/portal/online',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:dev})});const d=await r.json();const el=document.getElementById('onlinePin');if(el&&d.ok)el.textContent='● '+d.online+' ONLINE'}catch(e){}}
 beat();setInterval(beat,30000);document.addEventListener('visibilitychange',beat)})();
+</script><script>
+// Header fixed: konten di-scroll (halaman atau panel internal)
+// -> header menyempit + glass; kembali ke atas -> ukuran normal.
+(function(){
+ var ticking=false;
+ function cek(y){
+  document.body.classList.toggle('xz-scrolled',y>24);
+ }
+ document.addEventListener('scroll',function(e){
+  if(ticking)return;ticking=true;
+  requestAnimationFrame(function(){
+   ticking=false;
+   var t=e.target;
+   var y=(t===document||t===document.documentElement||t===document.body)
+    ?window.scrollY:(t&&t.scrollTop)||0;
+   cek(y);
+  });
+ },true);
+ window.addEventListener('resize',function(){cek(window.scrollY)});
+ document.addEventListener('click',function(){
+  setTimeout(function(){
+   var y=window.scrollY;
+   document.querySelectorAll('.collapse.open>.collapse-inner,.welcome-card,#profilCard,#langganan')
+    .forEach(function(el){if(el.offsetParent!==null)y=Math.max(y,el.scrollTop||0)});
+   cek(y);
+  },80);
+ },true);
+})();
 </script></body></html>

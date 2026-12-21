@@ -23,8 +23,28 @@
         'input,select,textarea{background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.85);' +
         'border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}' +
         'button,.btn{border-radius:999px}' +
-        'table{background:rgba(255,255,255,.45)}th{background:rgba(255,255,255,.65)}';
+        'table{background:rgba(255,255,255,.45)}th{background:rgba(255,255,255,.65)}' +
+        '@media(max-width:900px){.topbar{position:sticky;top:0;z-index:60;' +
+        'transition:padding .25s ease,background .25s ease,box-shadow .25s ease}' +
+        'body.xz-scrolled .topbar{padding-top:calc(env(safe-area-inset-top,0px) + 6px)!important;' +
+        'padding-bottom:6px!important;background:rgba(255,255,255,.55)!important;' +
+        'backdrop-filter:blur(20px) saturate(165%);-webkit-backdrop-filter:blur(20px) saturate(165%);' +
+        'box-shadow:0 10px 28px rgba(28,33,40,.14)}' +
+        'body.xz-scrolled .topbar img{transform:scale(.82)}' +
+        '.topbar img{transition:transform .25s ease}}' +
+        '@media(prefers-reduced-motion:reduce){.topbar,.topbar img{transition:none}}';
       (document.head || document.documentElement).appendChild(st);
+      var ticking = false;
+      document.addEventListener('scroll', function (e) {
+        if (ticking) return; ticking = true;
+        requestAnimationFrame(function () {
+          ticking = false;
+          var t = e.target;
+          var y = (t === document || t === document.documentElement || t === document.body)
+            ? window.scrollY : (t && t.scrollTop) || 0;
+          document.body.classList.toggle('xz-scrolled', y > 24);
+        });
+      }, true);
     } catch (e) {}
   })();
 
