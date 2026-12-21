@@ -1,6 +1,7 @@
 export const config = {
   matcher: ['/xinzui-labs/app/:path*', '/app/:path*',
-    '/xinzui-labs/akses-labs/:path*', '/akses-labs/:path*'],
+    '/xinzui-labs/akses-labs/:path*', '/akses-labs/:path*',
+    '/api/:path*'],
 };
 export default function middleware(req) {
   // Domain lama dimatikan: middleware menang atas rewrite app/admin.
