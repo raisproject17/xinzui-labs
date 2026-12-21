@@ -119,9 +119,10 @@ $('btnHapus').onclick=async()=>{const faktur=terpilih();if(!faktur.length)return
  if(!confirm('Hapus '+faktur.length+' PO?\n'+faktur.join(', ')))return;
  const btn=$('btnHapus');btn.disabled=true;const msg=$('msgHapus');msg.className='msg';msg.textContent='Menghapus PO...';
  try{const d=await api('/app/purchase-order/api/hapus',{faktur});
- msg.className=d.gagal?'msg err':'msg ok';
- msg.textContent=d.terhapus+' PO terhapus'+(d.gagal?' · '+d.gagal+' gagal: '+d.hasil.filter(h=>!h.ok).map(h=>h.faktur).join(', '):'');
+ const kelas=d.gagal?'msg err':'msg ok';
+ const teksHasil=d.terhapus+' PO terhapus'+(d.gagal?' · '+d.gagal+' gagal: '+d.hasil.filter(h=>!h.ok).map(h=>h.faktur+' ('+h.pesan+')').join(', '):'');
  await muatHapus();
+ msg.className=kelas;msg.textContent=teksHasil;
  }catch(err){msg.className='msg err';msg.textContent=err.message;segarkanHapus()}};
 muatSupplier();
 </script>
