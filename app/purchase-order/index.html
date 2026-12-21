@@ -1,0 +1,128 @@
+<!doctype html><html lang="id"><head>
+<script src="/xinzui-labs/assets/pages-api.js?v=102"></script><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PURCHASE ORDER (PO) | XINZUI.LABS</title><link rel="icon" href="/xinzui-labs/assets/purchase-order.svg"><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f4f8ff;color:#14213d;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-bottom:1px solid #dbe7f5;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.topbar img{width:44px;height:44px;border-radius:12px}.topbar h1{font-size:19px;margin:0;letter-spacing:.3px}.topbar .toko{font-size:12px;color:#5a6478;font-weight:700}.topbar .portal-brand{font-size:12px;font-weight:900;letter-spacing:.02em;color:#1565c0}
+.wrap{width:min(980px,100%);margin:0 auto;padding:16px 12px}
+.card{background:#fff;border:1px solid #e1e7f0;border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 8px 24px rgba(16,55,110,.06)}
+.card h2{margin:0 0 12px;font-size:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 160px}
+input,select{width:100%;min-height:50px;border:1px solid #cfdbee;border-radius:14px;padding:0 14px;font-size:16px;background:#f7faff;color:#14213d}
+button,.btn{min-height:50px;border:0;border-radius:14px;padding:0 18px;font-weight:800;font-size:15px;background:linear-gradient(135deg,#1463ff,#00a6ff);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button.ghost,.btn.ghost{background:#eef4ff;color:#1463ff}
+.msg{min-height:22px;font-weight:700;margin-top:10px}.msg.err{color:#d92d20}.msg.ok{color:#128c4a}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:700px){.grid{grid-template-columns:repeat(3,1fr)}}
+.kv{background:#f7faff;border:1px solid #e1e7f0;border-radius:14px;padding:12px}.kv b{display:block;font-size:12px;color:#5a6478;text-transform:uppercase;letter-spacing:.5px}.kv span{font-size:17px;font-weight:800;word-break:break-word}
+.tblwrap{overflow:auto;border:1px solid #e1e7f0;border-radius:14px;max-height:65dvh}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:8px 10px;border-bottom:1px solid #edf2f9;text-align:left;white-space:nowrap}th{background:#eef4ff;position:sticky;top:0;z-index:2}
+.item{width:100%;text-align:left;background:#fff;color:#14213d;border:1px solid #e1e7f0;margin-bottom:8px;justify-content:space-between;gap:10px}
+.item small{color:#5a6478;font-weight:700}.oh{font-size:20px;font-weight:900;color:#1463ff}
+.menu-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:700px){.menu-grid{grid-template-columns:repeat(3,1fr)}}
+.menu-card{min-height:92px;flex-direction:column;gap:6px;font-size:16px}
+#portalBar{position:fixed;left:14px;right:14px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:9999;display:flex;gap:3px;background:rgba(255,255,255,.58);backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);border:1px solid rgba(255,255,255,.72);border-radius:20px;box-shadow:0 10px 28px rgba(16,55,110,.16);padding:4px;contain:layout paint;max-width:1076px;margin:0 auto}
+#portalBar a,#portalBar button,#portalBar .pb-app{flex:1 1 0;min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-align:center;text-decoration:none;font:700 12px system-ui,sans-serif;color:#64748b;padding:4px 2px;border:0;border-radius:16px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:transparent;white-space:nowrap;cursor:pointer}
+#portalBar .pb-ico{font-size:19px;line-height:1}#portalBar .pb-lbl{font-size:10px;line-height:1.15;white-space:normal;text-align:center}
+#portalBar .pb-app{background:linear-gradient(135deg,#1463ff,#00a6ff);color:#fff}
+#sheetBackdrop{position:fixed;inset:0;background:rgba(10,20,40,.35);z-index:9997}
+#sheet{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:9998;background:#fff;border:1px solid #dbe7f5;border-radius:20px;padding:14px;box-shadow:0 18px 48px rgba(20,26,46,.28);max-width:1076px;margin:0 auto}
+#sheet .ps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#sheet a.kuning{background:#fff7d6!important;border:1px solid #f2d06b;color:#7a5600}
+#sheet a{min-height:52px;display:flex;align-items:center;justify-content:center;text-align:center;background:#eef4ff;color:#14213d;border-radius:14px;text-decoration:none;font-weight:800;font-size:12px;padding:6px}
+@media(max-width:430px){.topbar h1{font-size:16px}}
+</style></head><body>
+<header class="topbar"><img src="/xinzui-labs/assets/icon-192.png" alt="Logo XINZUI.LABS"><div><div class="portal-brand">PORTAL XINZUI.LABS 2026 V1.00</div><h1>PURCHASE ORDER (PO)</h1><div class="toko" id="tokoLbl">Buat PO · Hapus PO</div></div></header>
+<main class="wrap">
+<section class="card">
+<div class="row"><button type="button" id="tabBuat">BUAT PO</button><button type="button" class="ghost" id="tabHapus">HAPUS PO</button></div>
+<div id="panelBuat">
+<div class="row" style="margin-top:12px"><input type="search" id="qSupplier" placeholder="Cari Kode / Nama Supplier" aria-label="Cari supplier"></div>
+<div id="listSupplier" style="margin-top:10px"></div>
+<div class="msg" id="msgBuat"></div>
+<div id="detailPo"></div>
+</div>
+<div id="panelHapus" hidden>
+<div class="row" style="margin-top:12px"><input type="search" id="qHapus" placeholder="Cari Faktur / Supplier / Tanggal" aria-label="Cari PO"></div>
+<div class="row" style="margin-top:8px"><button type="button" class="ghost" id="btnPilihSemua">PILIH SEMUA</button><button type="button" id="btnHapus" style="background:#d92d20" disabled>HAPUS TERPILIH (0)</button></div>
+<div class="msg" id="msgHapus"></div>
+<div id="listHapus"></div>
+</div>
+</section>
+</main>
+<div id="sheetBackdrop" hidden></div>
+<div id="sheet" role="dialog" aria-label="Menu aplikasi" hidden><div class="ps-grid"><a href="/xinzui-labs/app/inventory/">INVENTORY</a><a href="/xinzui-labs/app/planogram/">PLANOGRAM</a><a href="/xinzui-labs/app/jadwal-so/">JADWAL SO</a><a href="/xinzui-labs/app/daily-performance/">DAILY PERFORMANCE</a><a href="/xinzui-labs/app/stock-opname-v2/">STOCK OPNAME V2</a><a href="/xinzui-labs/app/report-23-24/">REPORT 23 &amp; 24</a><a href="/xinzui-labs/app/mutasi-per-plu/">MUTASI PER PLU</a><a href="/xinzui-labs/app/clerk/">CLERK 0 RP</a><a href="/xinzui-labs/app/penjualan-kasir-sementara/">PENJUALAN KASIR SEMENTARA</a><a href="/xinzui-labs/app/lpb-pda/">LPB PDA</a><a href="/xinzui-labs/app/report-39/">REPORT 39</a><a href="/xinzui-labs/app/music-mp3/">MUSIC MP3</a><a href="/xinzui-labs/app/purchase-order/">PURCHASE ORDER (PO)</a><a class="kuning" href="#" data-popup-judul="SO PDA" data-popup-teks="COMING SOON">SO PDA<br><small>COMING SOON</small></a><a class="kuning" href="#" data-popup-judul="STOCK OPNAME V1" data-popup-teks="maintenance">STOCK OPNAME V1<br><small>maintenance</small></a><a class="kuning" href="#" data-popup-judul="AKSES CCTV" data-popup-teks="COMING SOON">AKSES CCTV<br><small>COMING SOON</small></a><a href="/xinzui-labs/app/forum/">FORUM DISKUSI</a><a class="kuning" href="#" data-popup-judul="COMING SOON" data-popup-teks="COMING SOON">COMING SOON<br><small>COMING SOON</small></a></div></div>
+<nav id="portalBar" aria-label="Navigasi aplikasi">
+<button type="button" id="menuBtn"><span class="pb-ico">&#9776;</span><span class="pb-lbl">Menu</span></button>
+<a href="/xinzui-labs/#chat"><span class="pb-ico">&#128172;</span><span class="pb-lbl">Live Chat</span></a><a href="/xinzui-labs/app/forum/" style="position:relative"><span class="pb-ico">&#128101;</span><span class="pb-lbl">Forum</span><span id="forumBadgeBar" hidden style="position:absolute;top:2px;left:calc(50% + 2px);min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:#e11d48;color:#fff;font:800 10px/18px system-ui,sans-serif;text-align:center">0</span></a>
+<span class="pb-app" aria-current="page"><span class="pb-ico">&#10003;</span><span class="pb-lbl">PURCHASE ORDER</span></span>
+<a href="/xinzui-labs/#beranda"><span class="pb-ico">&#8962;</span><span class="pb-lbl">Beranda</span></a></nav>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function tokoParam(){try{return localStorage.getItem('cekexp_store')||''}catch(e){return ''}}
+async function api(path,body){const t=tokoParam();const u=path+(t?(path.includes('?')?'&':'?')+'toko='+encodeURIComponent(t):'');
+ const r=await fetch(u,{method:body?'POST':'GET',headers:{Accept:'application/json',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+ const d=await r.json().catch(()=>({}));
+ if(d.toko)$('tokoLbl').textContent=[d.toko.kodeToko,d.toko.namaToko,d.toko.branch?'Branch '+d.toko.branch:''].filter(Boolean).join(' · ');
+ if(!r.ok||!d.ok)throw new Error(d.pesan||'Gagal');return d}
+window.addEventListener('beforeinstallprompt',e=>e.preventDefault());
+const sheet=$('sheet'),backdrop=$('sheetBackdrop');
+$('menuBtn').onclick=()=>{const buka=sheet.hidden;sheet.hidden=!buka;backdrop.hidden=!buka};
+backdrop.onclick=()=>{sheet.hidden=true;backdrop.hidden=true};
+function tab(hapus){$('panelBuat').hidden=hapus;$('panelHapus').hidden=!hapus;
+ $('tabBuat').className=hapus?'ghost':'';$('tabHapus').className=hapus?'':'ghost';
+ if(hapus&&!window._hapusDimuat)muatHapus()}
+$('tabBuat').onclick=()=>tab(false);$('tabHapus').onclick=()=>tab(true);
+// BUAT PO
+let supplierAktif=null,itemsPo=[];
+async function muatSupplier(){const msg=$('msgBuat');msg.className='msg';msg.textContent='Memuat supplier...';
+ try{const d=await api('/app/purchase-order/api/supplier?q='+encodeURIComponent($('qSupplier').value.trim()));
+ msg.textContent=d.jumlah+' supplier';
+ $('listSupplier').innerHTML=d.supplier.map(s=>'<button type="button" class="item" data-sup="'+esc(s.supplierId)+'"><span>'+esc(s.supplierName)+'<br><small>'+esc(s.supplierId)+'</small></span><span class="oh">›</span></button>').join('')||'<div class="msg">Tidak ada supplier</div>';
+ document.querySelectorAll('[data-sup]').forEach(b=>b.onclick=()=>pilihSupplier(b.dataset.sup,b.textContent));
+ }catch(err){msg.className='msg err';msg.textContent=err.message}}
+async function pilihSupplier(id){supplierAktif=id;const msg=$('msgBuat');msg.className='msg';msg.textContent='Memuat item PO...';$('detailPo').innerHTML='';
+ try{const d=await api('/app/purchase-order/api/data?supplierId='+encodeURIComponent(id));
+ itemsPo=d.items;msg.textContent=id+' · '+d.items.length+' item'+(d.poType?' · '+d.poType:'')+(d.typeItem?' · '+d.typeItem:'');
+ $('detailPo').innerHTML='<div class="tblwrap"><table><thead><tr><th>PLU</th><th>Deskripsi</th><th>Qty</th><th>Conv</th></tr></thead><tbody>'+
+ d.items.map((r,i)=>'<tr><td>'+esc(r.plu)+'</td><td style="white-space:normal">'+esc(r.descp)+'</td><td><input type="number" min="0" step="1" inputmode="numeric" data-qty="'+i+'" value="'+esc(r.qty)+'" style="min-height:42px;width:90px"></td><td>'+esc(r.conv1)+' / '+esc(r.conv2)+'</td></tr>').join('')+
+ '</tbody></table></div><div class="row" style="margin-top:10px"><button type="button" id="btnSimpan">SIMPAN PO</button></div>';
+ $('btnSimpan').onclick=simpanPo;
+ }catch(err){msg.className='msg err';msg.textContent=err.message;itemsPo=[]}}
+async function simpanPo(){const items=itemsPo.map((r,i)=>({plu:r.plu,qty:Number(document.querySelector('[data-qty="'+i+'"]').value)||0}));
+ const total=items.reduce((s,r)=>s+r.qty,0);
+ if(!items.some(r=>r.qty>0)){$('msgBuat').className='msg err';$('msgBuat').textContent='Isi qty minimal 1 item';return}
+ if(!confirm('Simpan PO '+supplierAktif+' total qty '+total+'?'))return;
+ const btn=$('btnSimpan');btn.disabled=true;const msg=$('msgBuat');msg.className='msg';msg.textContent='Menyimpan PO...';
+ try{const d=await api('/app/purchase-order/api/simpan',{supplierId:supplierAktif,items});
+ msg.className='msg ok';msg.textContent=d.pesan+' · '+d.jumlahItem+' item · qty '+d.totalQty;
+ }catch(err){msg.className='msg err';msg.textContent=err.message}btn.disabled=false}
+let tundaSup;$('qSupplier').addEventListener('input',()=>{clearTimeout(tundaSup);tundaSup=setTimeout(muatSupplier,350)});
+// HAPUS PO
+let daftarHapus=[];
+function terpilih(){return [...document.querySelectorAll('[data-faktur]:checked')].map(c=>c.dataset.faktur)}
+function segarkanHapus(){const n=terpilih().length;$('btnHapus').disabled=!n;$('btnHapus').textContent='HAPUS TERPILIH ('+n+')'}
+async function muatHapus(){window._hapusDimuat=true;const msg=$('msgHapus');msg.className='msg';msg.textContent='Memuat daftar PO...';
+ try{const d=await api('/app/purchase-order/api/hapus-list?q='+encodeURIComponent($('qHapus').value.trim()));
+ daftarHapus=d.daftar;msg.textContent=d.jumlah+' PO';
+ $('listHapus').innerHTML=d.daftar.length?'<div class="tblwrap"><table><thead><tr><th></th><th>Faktur</th><th>Tanggal Pesan</th><th>Tanggal Kirim</th><th>Supplier</th></tr></thead><tbody>'+
+ d.daftar.map(r=>'<tr><td><input type="checkbox" data-faktur="'+esc(r.faktur)+'" style="width:22px;height:22px;min-height:22px"></td><td>'+esc(r.faktur)+'</td><td>'+esc(r.orderDate)+'</td><td>'+esc(r.sendDate)+'</td><td style="white-space:normal">'+esc(r.supplierName)+'<br><small>'+esc(r.suppId)+'</small></td></tr>').join('')+
+ '</tbody></table></div>':'<div class="msg">Tidak ada PO</div>';
+ document.querySelectorAll('[data-faktur]').forEach(c=>c.onchange=segarkanHapus);segarkanHapus();
+ }catch(err){msg.className='msg err';msg.textContent=err.message}}
+let tundaHapus;$('qHapus').addEventListener('input',()=>{clearTimeout(tundaHapus);tundaHapus=setTimeout(muatHapus,350)});
+$('btnPilihSemua').onclick=()=>{const kotak=[...document.querySelectorAll('[data-faktur]')];
+ const semua=kotak.length&&kotak.every(c=>c.checked);kotak.forEach(c=>c.checked=!semua);segarkanHapus()};
+$('btnHapus').onclick=async()=>{const faktur=terpilih();if(!faktur.length)return;
+ if(!confirm('Hapus '+faktur.length+' PO?\n'+faktur.join(', ')))return;
+ const btn=$('btnHapus');btn.disabled=true;const msg=$('msgHapus');msg.className='msg';msg.textContent='Menghapus PO...';
+ try{const d=await api('/app/purchase-order/api/hapus',{faktur});
+ msg.className=d.gagal?'msg err':'msg ok';
+ msg.textContent=d.terhapus+' PO terhapus'+(d.gagal?' · '+d.gagal+' gagal: '+d.hasil.filter(h=>!h.ok).map(h=>h.faktur).join(', '):'');
+ await muatHapus();
+ }catch(err){msg.className='msg err';msg.textContent=err.message;segarkanHapus()}};
+muatSupplier();
+</script>
+<script src="/xinzui-labs/assets/process.js?v=103"></script></body></html>

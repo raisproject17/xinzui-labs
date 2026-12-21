@@ -83,6 +83,10 @@
       "destination": "/app/so-pda/index.html"
     },
     {
+      "source": "/xinzui-labs/app/purchase-order/",
+      "destination": "/app/purchase-order/index.html"
+    },
+    {
       "source": "/xinzui-labs/app/forum/",
       "destination": "/app/forum/index.html"
     },
