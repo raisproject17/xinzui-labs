@@ -13,7 +13,7 @@
 // -> Beranda langsung tampil dari paint pertama, landing/login tidak
 // sempat muncul. /me tetap jadi penentu akhir di init.
 try{
- window.__XZ_VERSI_FITUR=146;
+ window.__XZ_VERSI_FITUR=147;
  // Update fitur paksa logout: sesi dari versi lama dibersihkan
  // hint-nya (device/S&K/FCM tidak disentuh), server menolak token
  // lama, user login ulang di tampilan terbaru.
@@ -905,6 +905,7 @@ async function klikApp(a){
     }
    }
   }
+  if(a.id==='so-pda'&&me.adminPortal){location.href='/xinzui-labs/app/so-pda/';return}
   if(a.status==='live'&&a.route){location.href=(me&&me.adminPortal&&a.id==='forum'?'/xinzui-labs/akses-labs/#forumCard':a.route);return}
   bukaModal(a,a.id==='stock-opname'?'maintenance':'COMING SOON');return;
  }

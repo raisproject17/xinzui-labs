@@ -74,6 +74,8 @@ body{padding-bottom:16px}
 <input id="q" placeholder="PLU / Barcode / Nama" autocomplete="off">
 <button type="button" id="btnCari">Cari Item</button>
 <button type="button" class="ghost" id="btnScan">Scan Barcode</button></div>
+<div class="chips" id="rakServer"></div>
+<button type="button" id="btnAutoEntry" style="margin-top:10px;width:100%">AUTO ENTRY SESUAI OH</button>
 <div id="scanBox" hidden><video id="scanVideo" playsinline muted></video>
 <button type="button" class="ghost" id="btnScanStop">Tutup Kamera</button></div>
 <div class="msg" id="msgEntry"></div><div id="entryTabel"></div>
@@ -126,7 +128,7 @@ body{padding-bottom:16px}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const JENIS={GRAND:'SO Grand',PARTIAL:'SO Partial',CUSTOMIZE:'SO Customize',ITEM_NON_SALES:'Item Non Sales',SERAH_TERIMA_SHIFT:'Serah Terima Shift'};
-let jenisAktif='',itemsEntry=[],itemsEdit=[],jadwalData=null;
+let jenisAktif='',itemsEntry=[],itemsEdit=[],jadwalData=null,rakServerList=[];
 function tokoParam(){try{return localStorage.getItem('cekexp_store')||''}catch(e){return ''}}
 function withToko(path){const t=tokoParam();return path+(t?(path.includes('?')?'&':'?')+'toko='+encodeURIComponent(t):'')}
 async function api(path,opts){const r=await fetch(withToko(path),Object.assign({headers:{Accept:'application/json','Content-Type':'application/json'}},opts||{}));
@@ -142,7 +144,7 @@ function tabelItem(items,kelasQty){
  '</tbody></table></div>'}
 async function muatMenu(){pesan('statusMenu','Memuat...');
  try{const d=await api('/app/so-pda/api/menu?tanggal='+$('tanggal').value);
-  jadwalData=d.jadwal;
+  jadwalData=d.jadwal;rakServerList=(d.rakHariIni||[]).map(x=>x.rak);renderRakServer();
   const m=d.menu||{};
   pesan('statusMenu','Jenis SO server: '+(m.jenisSo??'-')+' · Entry: '+(m.entryProcess??'-')+
    (d.jenisServer&&d.jenisServer.length?' · '+d.jenisServer.map(x=>x.soName).join(', '):''),'ok');
@@ -162,7 +164,34 @@ async function pilihJenis(k){jenisAktif=k;
  try{const d=await api('/app/so-pda/api/cek-jenis?tanggal='+$('tanggal').value+'&jenis='+k);
   pesan('msgEntry',d.lanjut?JENIS[k]+' siap':(d.pesan||'Belum bisa entry'),d.lanjut?'ok':'err');
  }catch(e){pesan('msgEntry',e.message,'err')}
- navKe('menu')}
+ renderRakServer();navKe('menu')}
+
+function renderRakServer(){
+ const rakJenis=jenisAktif==='PARTIAL'?(jadwalData&&jadwalData.partial||[]):
+  jenisAktif==='CUSTOMIZE'?(jadwalData&&jadwalData.customize||[]):rakServerList;
+ const daftar=[...new Set(rakJenis.length?rakJenis:rakServerList)];
+ $('rakServer').innerHTML=daftar.map(r=>'<button type="button" class="chip'+
+  (r===$('rak').value.trim().toUpperCase()?' aktif':'')+'" data-rak="'+esc(r)+'">'+esc(r)+'</button>').join('');
+ document.querySelectorAll('[data-rak]').forEach(b=>b.onclick=()=>{
+  $('rak').value=b.dataset.rak;renderRakServer();autoEntry()});
+}
+async function autoEntry(){
+ if(!jenisAktif){pesan('msgEntry','Pilih jenis SO dulu','err');return}
+ const rak=$('rak').value.trim().toUpperCase();
+ if(!rak){pesan('msgEntry','Pilih rak server dulu','err');return}
+ for(let coba=1;coba<=8;coba++){
+  pesan('msgEntry','Auto entry rak '+rak+' sesuai OH...'+(coba>1?' ('+coba+')':''));
+  try{
+   const d=await api('/app/so-pda/api/auto-item?tanggal='+$('tanggal').value+
+    '&jenis='+jenisAktif+'&rak='+encodeURIComponent(rak));
+   itemsEntry=d.items;
+   $('entryTabel').innerHTML=itemsEntry.length?tabelItem(itemsEntry,'qtyEntry'):'';
+   if(!d.strip){pesan('msgEntry',d.total+' item rak '+rak+' qty = OH · siap SIMPAN','ok');return}
+   pesan('msgEntry','OH belum lengkap sisa '+d.strip+' item, melengkapi...');
+  }catch(e){pesan('msgEntry',e.message,'err');return}
+ }
+ pesan('msgEntry','OH belum lengkap, klik AUTO ENTRY lagi','err');
+}
 async function cariItem(){if(!jenisAktif){pesan('msgEntry','Pilih jenis SO dulu','err');return}
  pesan('msgEntry','Memuat item...');
  try{const d=await api('/app/so-pda/api/item?tanggal='+$('tanggal').value+'&jenis='+jenisAktif+
@@ -250,7 +279,7 @@ $('btnScan').onclick=async()=>{
     await stopScan();cariItem()}}catch(e){}},300);
  }catch(e){pesan('msgEntry','Kamera tidak bisa dibuka','err')}};
 $('btnScanStop').onclick=stopScan;
-$('btnMenu').onclick=muatMenu;$('btnCari').onclick=cariItem;
+$('btnMenu').onclick=muatMenu;$('btnCari').onclick=cariItem;$('btnAutoEntry').onclick=autoEntry;
 $('tanggal').value=new Date(Date.now()+7*3600000).toISOString().slice(0,10);
 window.addEventListener('beforeinstallprompt',e=>e.preventDefault());
 const sheet=$('sheet'),backdrop=$('sheetBackdrop');
