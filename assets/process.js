@@ -29,14 +29,14 @@
       var bagian = versiApk.split('.').map(function (n) {
         return parseInt(n, 10) || 0;
       });
-      var terbaru = [1, 0, 7];
+      var terbaru = [1, 0, 6];
       var sudahTerbaru = !!versiApk;
       for (var i = 0; i < 3; i++) {
         if ((bagian[i] || 0) > terbaru[i]) break;
         if ((bagian[i] || 0) < terbaru[i]) { sudahTerbaru = false; break; }
       }
       if (!sudahTerbaru) {
-        var urlApkBaru = 'https://api.xinzuilabs.xyz/apk/xinzui.labs.apk';
+        var urlApkBaru = 'https://api.weare.web.id/apk/xinzui.labs.apk';
         var unduhUpdate = function () {
           var a = document.createElement('a');
           a.href = urlApkBaru;
