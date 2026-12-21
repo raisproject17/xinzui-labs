@@ -678,7 +678,7 @@ $('fSelisih').onsubmit=async e=>{
   if(d.hasData===false||!d.rows.length){
    dataSelisih=null;
    $('hasil').innerHTML='';msg.className='msg err';
-   msg.textContent='Proses SO pada tanggal '+d.dateSo+' belum dilakukan.';return;
+   msg.textContent=d.jenis==='rak'&&d.rak?'Tidak ada selisih rak '+d.rak+' pada tanggal '+d.dateSo+'.':'Proses SO pada tanggal '+d.dateSo+' belum dilakukan.';return;
   }
   dataSelisih=d;
   msg.textContent='';
