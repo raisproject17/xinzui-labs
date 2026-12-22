@@ -68,15 +68,39 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:rgba(25
 var KPI=['NETSALES','MARGIN','TRX ELOAD','TRX ONLINE','NSB','EAT'];
 var dataTerakhir=null;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function renderKpi(){
- document.getElementById('kpiGrid').innerHTML=KPI.map(function(n){
-  return '<article class="kpi"><h3>'+n+'</h3>'+
-  ['Target','Actual','Weight','% Achievement'].map(function(k){
-   return '<div class="baris"><span>'+k+'</span><b>-</b></div>'}).join('')+'</article>'}).join('');
+function kartuKpi(k){
+ return '<article class="kpi"><h3>'+esc(k.nama)+'</h3>'+
+ '<div class="baris"><span>Target</span><b>'+esc(k.target)+'</b></div>'+
+ '<div class="baris"><span>Actual</span><b>'+esc(k.actual)+'</b></div>'+
+ '<div class="baris"><span>Weight</span><b>'+esc(k.weight)+'</b></div>'+
+ '<div class="baris"><span>% Achievement</span><b>'+esc(k.pct)+'</b></div></article>';
+}
+function renderKpi(ikt){
+ var daftar=(ikt&&ikt.kpi)||KPI.map(function(n){return{nama:n,target:'-',actual:'-',weight:'-',pct:'-'}});
+ document.getElementById('kpiGrid').innerHTML=daftar.map(kartuKpi).join('');
+}
+function panelIkt(ikt){
+ var el=document.getElementById('panelIkt');
+ if(!ikt||!ikt.terbaca){el.innerHTML='<div class="card"><h3>IKT</h3><p class="status err">'+esc((ikt&&ikt.pesan)||'Data belum terbaca')+'</p></div>';return}
+ var nol=!(ikt.skor>0);
+ el.innerHTML='<div class="card"><h3>IKT'+(ikt.ldate?' · Max Data: '+esc(ikt.ldate):'')+'</h3>'+
+ (nol?'<p class="status err">Data IKT masih 0 dari server, coba login SSO lagi</p>':'')+
+ '<div class="grid">'+(ikt.kpi||[]).map(kartuKpi).join('')+'</div></div>';
+}
+function barisObjek(obj,depth){
+ if(!obj||typeof obj!=='object'||depth>2)return '';
+ return Object.keys(obj).map(function(k){
+  var v=obj[k];
+  if(v&&typeof v==='object')return '<div class="baris"><span>'+esc(k)+'</span></div>'+barisObjek(v,depth+1);
+  return '<div class="baris"><span>'+esc(k)+'</span><b>'+esc(v)+'</b></div>';
+ }).join('');
 }
 function panelData(el,judul,hasil){
  if(!hasil){el.innerHTML='';return}
- if(hasil.terbaca){el.innerHTML='<div class="card"><h3>'+judul+'</h3><pre>'+esc(JSON.stringify(hasil.data,null,2))+'</pre></div>'}
+ if(hasil.terbaca){
+  var d=hasil.data&&hasil.data.result?hasil.data.result:hasil.data;
+  el.innerHTML='<div class="card"><h3>'+judul+'</h3><div class="kpi">'+barisObjek(d,0)+'</div></div>';
+ }
  else{el.innerHTML='<div class="card"><h3>'+judul+'</h3><p class="status err">'+esc(hasil.pesan||'Data belum terbaca')+'</p></div>'}
 }
 document.querySelectorAll('.tabs button').forEach(function(b){
@@ -101,8 +125,8 @@ document.getElementById('btnTarik').addEventListener('click',async function(){
   document.getElementById('pin').value='';document.getElementById('otp').value='';
   document.getElementById('namaToko').value=(j.toko.kode?j.toko.kode+' | ':'')+(j.toko.nama_toko||'-');
   document.getElementById('tokoLabel').textContent=(j.toko.kode||'')+' | '+(j.toko.nama_toko||'')+(j.toko.kode_branch?' | '+j.toko.kode_branch:'');
-  panelData(document.getElementById('panelIkt'),'IKT',j.ikt.terbaca?j.ikt:j.level);
-  panelData(document.getElementById('panelOpr'),'OPR',j.info);
+  panelIkt(j.ikt);renderKpi(j.ikt);
+  panelData(document.getElementById('panelOpr'),'OPR',j.info.terbaca?j.info:j.level);
   st.className='status '+(j.dataTerbaca?'ok':'err');
   st.textContent=j.dataTerbaca?'Login SSO sukses, data IKT terbaca':'Login SSO sukses, data IKT belum terbaca: '+((j.ikt&&j.ikt.pesan)||'');
  }catch(e){st.className='status err';st.textContent=e.message}
@@ -119,7 +143,10 @@ document.getElementById('btnNearest').addEventListener('click',function(){
    if(!j.ok)throw new Error(j.pesan||'Gagal');
    if(j.nearest.terbaca){
     st.className='status ok';st.textContent='Toko terdekat terbaca';
-    document.getElementById('hasilNearest').innerHTML='<pre>'+esc(JSON.stringify(j.nearest.data,null,2))+'</pre>';
+    var d=j.nearest.data&&j.nearest.data.result?j.nearest.data.result:j.nearest.data;
+    var list=Array.isArray(d)?d:(d&&Array.isArray(d.data)?d.data:[d]);
+    document.getElementById('hasilNearest').innerHTML=list.map(function(t){
+     return '<div class="kpi" style="margin-top:10px">'+barisObjek(t,0)+'</div>'}).join('');
    }else{st.className='status err';st.textContent=j.nearest.pesan||'Data belum terbaca'}
   }catch(e){st.className='status err';st.textContent=e.message}
   btn.disabled=false;
