@@ -940,6 +940,7 @@ const APP_WARNA={
  'lpb-pda':['#0f766e','#ccfbf1','#99f6e4'],
  'report-39':['#0e7490','#cffafe','#a5f3fc'],
  'penjualan-kasir-sementara':['#b45309','#fef3c7','#fde68a'],
+ 'ikt-online':['#dc2626','#fee2e2','#fecaca'],
  'forum':['#059669','#d1fae5','#a7f3d0'],
  'coming-soon':['#b7791f','#fff3c4','#f2d06b']};
 const APP_CHECK_OH_PREMIUM=['inventory','planogram','mutasi-per-plu','lpb-pda'];
@@ -952,7 +953,7 @@ const APP_FUNGSI={
  'clerk':'Setoran kasir','akses-cctv':'Kamera toko',
  'music-mp3':'Cari & putar MP3','lpb-pda':'Detail item kontainer',
  'report-39':'Register dokumen koreksi',
- 'penjualan-kasir-sementara':'Qty penjualan per PLU','forum':'Diskusi member',
+ 'penjualan-kasir-sementara':'Qty penjualan per PLU','ikt-online':'IKT · OPR · KPI','forum':'Diskusi member',
  'coming-soon':'Aplikasi berikutnya'};
 const APP_IKON={
  'features-apps':'<path d="m12 3.5 2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.9l6.1-.8z"/>',
@@ -970,6 +971,7 @@ const APP_IKON={
  'lpb-pda':'<path d="M12 3 21 8v8l-9 5-9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
  'report-39':'<path d="M7 3h10v18l-2.5-2L12 21l-2.5-2L7 21z"/><path d="M9.5 8h5M9.5 12h5M9.5 16h3"/>',
  'penjualan-kasir-sementara':'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16"/><circle cx="8" cy="14.5" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="14.5" r="1" fill="currentColor" stroke="none"/><circle cx="16" cy="14.5" r="1" fill="currentColor" stroke="none"/>',
+ 'ikt-online':'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/>',
  'forum':'<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4z"/><path d="M8 10h8M8 13.5h5"/>',
  'coming-soon':'<path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/>'};
 function ikonApp(a){
@@ -990,7 +992,7 @@ function renderApps(){
   const pending=!!(me&&me.perbantuanPending);
   const kunci=masuk&&(pending||(appPremiumWajib(a)&&!aksesApp(a)));
   const kuning=['coming-soon','akses-cctv','stock-opname','so-pda'].includes(a.id)||a.status==='coming-soon';
-  const ket=pending?'MENUNGGU VALIDASI':a.id==='stock-opname'?'maintenance':(kuning?'COMING SOON':
+  const ket=pending?'MENUNGGU VALIDASI':a.id==='ikt-online'?'TEST ADMIN':a.id==='stock-opname'?'maintenance':(kuning?'COMING SOON':
    (APP_CHECK_OH_PREMIUM.includes(a.id)&&!(me&&me.crew)?'basic':''));
   const warna=APP_WARNA[a.id]||APP_WARNA.inventory;
   const gaya=' style="--app:'+warna[0]+';--app-soft:'+warna[1]+';--app-border:'+warna[2]+'"';
