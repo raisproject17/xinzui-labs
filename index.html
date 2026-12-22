@@ -495,7 +495,25 @@ button:disabled{background:#aab3bd;box-shadow:none}
  body:not(.logged-in) #appListDetail .grid{height:auto;flex:none;
   grid-auto-rows:auto;padding-bottom:4px}
  body:not(.logged-in) #appListDetail .app{height:auto;min-height:104px}
+ /* List app sedikit (Perbantuan/TaskForce 8, Crew 7): card tidak
+    melar setinggi layar, tinggi normal + isi di tengah. */
+ #appListDetail .grid.grid-sedikit{flex:none;height:auto;
+  grid-auto-rows:minmax(124px,auto);align-content:start}
+ #appListDetail .grid.grid-sedikit .app{height:auto;min-height:124px;
+  padding:10px 3px}
+ #appListDetail .grid.grid-sedikit .logo-wrap{
+  width:clamp(42px,6dvh,52px);height:clamp(42px,6dvh,52px)}
+ #appListDetail .grid.grid-sedikit .app-icon{
+  width:clamp(24px,3.4dvh,30px);height:clamp(24px,3.4dvh,30px)}
+ #appListDetail .grid.grid-sedikit .name{font-size:11px}
+ #appListDetail .grid.grid-sedikit .fungsi{font-size:9px}
 }
+/* Menu login Perbantuan: line merah (perintah user 22 Des). */
+#perbantuanCard{border:2px solid #dc2626!important;
+ box-shadow:0 14px 36px rgba(220,38,38,.16),inset 6px 0 0 #dc2626,
+  inset 0 1px 0 rgba(255,255,255,.9)}
+#btnPerbantuan .judul{color:#b91c1c}
+#btnPerbantuan .chev{color:#dc2626}
 @media(max-width:900px) and (max-height:700px){
  .app .fungsi{display:none}
  .welcome-identitas{line-height:1.5}
@@ -959,6 +977,8 @@ function renderApps(){
  const daftar=me&&me.crew?apps.filter(a=>CREW_APPS.includes(a.id))
   :me&&(me.perbantuan||me.perbantuanAkun)?apps.filter(a=>PERBANTUAN_APPS.includes(a.id))
    .sort((a,b)=>PERBANTUAN_APPS.indexOf(a.id)-PERBANTUAN_APPS.indexOf(b.id)):apps;
+ const tampilApps=daftar.filter(a=>a.status!=='nonaktif');
+ $('appGrid').classList.toggle('grid-sedikit',tampilApps.length<=8);
  $('appGrid').innerHTML=daftar.map(a=>({a,i:apps.indexOf(a)})).filter(x=>x.a.status!=='nonaktif').map(({a,i})=>{
   const pending=!!(me&&me.perbantuanPending);
   const kunci=masuk&&(pending||(appPremiumWajib(a)&&!aksesApp(a)));
@@ -1934,13 +1954,23 @@ function perbBukaRegister(nik){
 }
 function perbTutupRegister(){
  $('perbantuanRegisterCard').hidden=true;
- $('landing').hidden=false;$('perbantuanCard').hidden=false;
+ $('perbantuanCard').hidden=false;
  $('featureCard').hidden=false;$('listAppCard').hidden=false;
  renderSnkUI();renderSaluranWa(true);
+ perbBukaLogin();
+ window.scrollTo(0,0);
+}
+// Klik menu login PERBANTUAN: login reguler auto closed.
+// Klik lagi (tutup Perbantuan): login reguler tampil lagi.
+function perbBukaLogin(){
  const panel=$('perbantuanDetail');
  if(panel&&!panel.classList.contains('open'))
   toggleCollapse('btnPerbantuan','perbantuanDetail');
- window.scrollTo(0,0);
+ $('landing').hidden=true;
+}
+function perbToggleLogin(){
+ const buka=toggleCollapse('btnPerbantuan','perbantuanDetail');
+ $('landing').hidden=buka;
 }
 function perbGambarQr(){
  const box=$('perbQrBox');box.innerHTML='';
@@ -1978,9 +2008,7 @@ async function popupPerbantuanReguler(nik,pesan){
    {label:'LOGIN PERBANTUAN',nilai:true}]});
  if(!pilih)return;
  if(nik){$('perbNik').value=nik;perbDetectNik=nik}
- const panel=$('perbantuanDetail');
- if(panel&&!panel.classList.contains('open'))
-  toggleCollapse('btnPerbantuan','perbantuanDetail');
+ perbBukaLogin();
  $('perbantuanCard').scrollIntoView({behavior:'smooth'});
  setTimeout(()=>$('perbPassword').focus(),350);
 }
@@ -1988,7 +2016,7 @@ function perbPopupTolak(e){
  popupCard({judul:'PERBANTUAN',teks:(e&&e.message)||
   'Layanan khusus Perbantuan. NIK terdata toko tidak bisa daftar/login Perbantuan, login lewat menu utama.'});
 }
-$('btnPerbantuan').onclick=()=>toggleCollapse('btnPerbantuan','perbantuanDetail');
+$('btnPerbantuan').onclick=()=>perbToggleLogin();
 $('btnPerbKembali').onclick=()=>perbTutupRegister();
 // Auto detect: NIK 8 digit terisi -> cek server sekali per NIK.
 // Terdaftar: tetap login. Belum terdeteksi: auto card register.
@@ -2625,6 +2653,8 @@ function sesiMati(){
  try{localStorage.removeItem('portal_logged_in');
   localStorage.removeItem('portal_sesi_ui')}catch(e){}
  $('landing').hidden=false;$('perbantuanCard').hidden=false;$('perbantuanRegisterCard').hidden=true;$('beranda').hidden=true;
+ $('perbantuanDetail').classList.remove('open');
+ $('btnPerbantuan').setAttribute('aria-expanded','false');
  $('profilCard').hidden=true;$('langganan').hidden=true;
  $('appListDetail').hidden=false;$('appListDetail').classList.remove('open');
  $('snkCardLanding').hidden=false;renderSaluranWa(true);$('featureCard').hidden=false;

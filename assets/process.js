@@ -35,6 +35,7 @@
         'button,.btn{border-radius:999px}' +
         'table{background:rgba(255,255,255,.45)}th{background:rgba(255,255,255,.65)}' +
         '@media(max-width:900px){.topbar{position:sticky;top:0;z-index:60;' +
+        'padding-top:calc(env(safe-area-inset-top,0px) + 14px)!important;' +
         'transition:padding .25s ease,background .25s ease,box-shadow .25s ease}' +
         'body.xz-scrolled .topbar{padding-top:calc(env(safe-area-inset-top,0px) + 6px)!important;' +
         'padding-bottom:6px!important;background:rgba(255,255,255,.55)!important;' +
