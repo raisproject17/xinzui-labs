@@ -866,7 +866,7 @@ function simpanSesiUi(){
   nik:me.nik,nama:me.nama,jabatan:me.jabatan,kodeToko:me.kodeToko,
   namaToko:me.namaToko,kodeBranch:me.kodeBranch,namaBranch:me.namaBranch,
   branch:me.branch,aktif:!!me.aktif,free:!!me.free,taskForce:!!me.taskForce,crew:!!me.crew,
-  userKhusus:!!me.userKhusus,semuaToko:!!me.semuaToko,perbantuan:!!me.perbantuan,perbantuanAkun:!!me.perbantuanAkun,perbantuanPending:!!me.perbantuanPending,clerkAkses:!!me.clerkAkses,ohAkses:!!me.ohAkses,
+  userKhusus:!!me.userKhusus,semuaToko:!!me.semuaToko,perbantuan:!!me.perbantuan,perbantuanAkun:!!me.perbantuanAkun,perbantuanPending:!!me.perbantuanPending,clerkAkses:!!me.clerkAkses,ohAkses:!!me.ohAkses,ohMenuAkses:!!me.ohMenuAkses,
   menuDisable:me.menuDisable||[],entitlements:me.entitlements||{},
   paketNama:me.paketNama||'',clerkDeviceOk:me.clerkDeviceOk!==false,
   clerkDevicePesan:me.clerkDevicePesan||'',
@@ -941,6 +941,7 @@ const APP_WARNA={
  'penjualan-kasir-sementara':['#b45309','#fef3c7','#fde68a'],
  'forum':['#059669','#d1fae5','#a7f3d0'],
  'coming-soon':['#b7791f','#fff3c4','#f2d06b']};
+const APP_CHECK_OH_PREMIUM=['inventory','planogram','mutasi-per-plu','lpb-pda'];
 const APP_FUNGSI={
  'features-apps':'Detail fungsi aplikasi',
  'inventory':'Stok & harga PLU','planogram':'Isi rak',
@@ -988,7 +989,8 @@ function renderApps(){
   const pending=!!(me&&me.perbantuanPending);
   const kunci=masuk&&(pending||(appPremiumWajib(a)&&!aksesApp(a)));
   const kuning=['coming-soon','akses-cctv','stock-opname','so-pda'].includes(a.id)||a.status==='coming-soon';
-  const ket=pending?'MENUNGGU VALIDASI':a.id==='stock-opname'?'maintenance':(kuning?'COMING SOON':'');
+  const ket=pending?'MENUNGGU VALIDASI':a.id==='stock-opname'?'maintenance':(kuning?'COMING SOON':
+   (APP_CHECK_OH_PREMIUM.includes(a.id)&&!(me&&me.crew)?'\u2713 PREMIUM':''));
   const warna=APP_WARNA[a.id]||APP_WARNA.inventory;
   const gaya=' style="--app:'+warna[0]+';--app-soft:'+warna[1]+';--app-border:'+warna[2]+'"';
   const isi=(a.id==='forum'?'<span class="app-badge" id="forumBadgeApp" hidden>0</span>':'')+'<span class="top">'+
@@ -1179,7 +1181,8 @@ function renderPaketTerbatas(){
  const label={'clerk':'Clerk 0rp','stock-opname-v2':'Stock Opname V2',
   'check-oh-so':'Check OH saat proses SO berlangsung'};
  const nama={};(apps||[]).forEach(a=>nama[a.id]=a.nama);
- $('paketTerbatasList').innerHTML=list.map(id=>'<li>'+esc(label[id]||nama[id]||id)+'</li>').join('')
+ const listFree=[...new Set([...list,...APP_CHECK_OH_PREMIUM])];
+ $('paketTerbatasList').innerHTML=listFree.map(id=>'<li>'+(APP_CHECK_OH_PREMIUM.includes(id)?'\u2713 ':'')+esc(label[id]||nama[id]||id)+(APP_CHECK_OH_PREMIUM.includes(id)?' \u00b7 PREMIUM':'')+'</li>').join('')
   ||'<li>Belum ada data.</li>';
 }
 function renderCatalog(){
@@ -1187,7 +1190,7 @@ function renderCatalog(){
  renderApps();renderFeatures();renderSnkUI();renderPaketTerbatas();
  if(!$('langganan').hidden)renderPaket();
 }
-const APP_PREMIUM_WAJIB=['clerk','stock-opname-v2'];
+const APP_PREMIUM_WAJIB=['clerk','stock-opname-v2',...APP_CHECK_OH_PREMIUM];
 function appPremiumWajib(a){return APP_PREMIUM_WAJIB.includes(a.id)||
  a.terbatas||(me&&me.menuDisable||[]).includes(a.id)}
 function aksesApp(a){
@@ -1200,6 +1203,8 @@ function aksesApp(a){
  if(a.id==='clerk')return !!me.clerkAkses;
  if(a.id==='stock-opname')return false;
  if(a.id==='stock-opname-v2')return !!me.ohAkses;
+ if(APP_CHECK_OH_PREMIUM.includes(a.id))
+  return typeof me.ohMenuAkses==='boolean'?me.ohMenuAkses:!!me.ohAkses;
  return true;
 }
 function sesiClerkHidup(){
@@ -2395,7 +2400,7 @@ function sidikPortal(m,c){
   me:m?{nik:m.nik,nama:m.nama,jabatan:m.jabatan,kodeToko:m.kodeToko,
    namaToko:m.namaToko,kodeBranch:m.kodeBranch,namaBranch:m.namaBranch,
    aktif:m.aktif,free:m.free,taskForce:m.taskForce,
-   userKhusus:m.userKhusus,semuaToko:m.semuaToko,perbantuan:m.perbantuan,perbantuanAkun:m.perbantuanAkun,perbantuanPending:m.perbantuanPending,clerkAkses:m.clerkAkses,ohAkses:m.ohAkses,
+   userKhusus:m.userKhusus,semuaToko:m.semuaToko,perbantuan:m.perbantuan,perbantuanAkun:m.perbantuanAkun,perbantuanPending:m.perbantuanPending,clerkAkses:m.clerkAkses,ohAkses:m.ohAkses,ohMenuAkses:m.ohMenuAkses,
    menuDisable:m.menuDisable||[],entitlements:m.entitlements||{},
    paketNama:m.paketNama||'',clerkDeviceOk:m.clerkDeviceOk!==false,
    clerkDevicePesan:m.clerkDevicePesan||'',

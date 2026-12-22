@@ -952,6 +952,19 @@
             !Array.isArray(me.catalog.apps)) return;
         var boleh = {};
         me.catalog.apps.forEach(function (a) { boleh[a.id] = true; });
+        ['inventory', 'planogram', 'mutasi-per-plu', 'lpb-pda']
+          .forEach(function (id) {
+            if (me.crew && (id === 'inventory' || id === 'planogram'))
+              return;
+            document.querySelectorAll(
+              '#sheet a[href="/app/' + id + '/"]')
+              .forEach(function (a) {
+                if (a.querySelector('small')) return;
+                var s = document.createElement('small');
+                s.textContent = '\u2713 PREMIUM';
+                a.appendChild(s);
+              });
+          });
         var terbatasRole = !!me.taskForce || !!me.crew;
         if (!terbatasRole) return;
         document.querySelectorAll('#sheet a').forEach(function (a) {
