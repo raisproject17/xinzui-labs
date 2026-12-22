@@ -3922,10 +3922,17 @@ function tampilDetail(r, tanggal) {
       ['Selisih Clerk', r.selisih], ['Void (' + r.jumlahVoid + 'x)', r.void],
       ['Retur', r.retur], ['Refund', r.refund],
     ];
+    const pershift = Array.isArray(r.detailPershift) && r.detailPershift.length > 1
+      ? '<div class="garis"></div><span><b>Detail Pershift</b></span><b></b>' +
+        r.detailPershift.map((s) =>
+          '<span>' + esc(s.label || 'Shift') + ' · Uang Setoran</span><b>' + rp(s.uangSetoran) + '</b>' +
+          '<span>' + esc(s.label || 'Shift') + ' · Uang Tunai</span><b>' + rp(s.uangTunai) + '</b>' +
+          '<span>' + esc(s.label || 'Shift') + ' · Selisih</span><b>' + rp(s.selisih) + '</b>').join('')
+      : '';
     $('rincian').innerHTML = '<div class="garis"></div>' +
       items.map(([k, v]) => k === 'Target Setoran'
         ? '<div class="total-disetor"><span>Target Setoran</span><b>' + rp(v) + '</b></div>'
-        : '<span>' + esc(k) + '</span><b>' + rp(v) + '</b>').join('');
+        : '<span>' + esc(k) + '</span><b>' + rp(v) + '</b>').join('') + pershift;
     $('setoranFisik').value = r.uangSetoran || '';
   } else {
     $('rincian').innerHTML = '';

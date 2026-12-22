@@ -197,6 +197,31 @@ body.logged-in .chat-panel{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
  background:#eef2f7;border-radius:12px;padding:14px;font-size:14px;line-height:1.6}
 .modal{position:fixed;inset:0;background:rgba(20,26,46,.45);display:flex;align-items:center;justify-content:center;padding:18px;z-index:70}
 .modal[hidden]{display:none}.modal .box{background:#fff;border-radius:20px;padding:24px;width:min(420px,100%);max-height:calc(100dvh - 36px);overflow-y:auto;text-align:center}
+/* Popup pengumuman PRIVATE 2027: tampil 3 detik sesudah login sukses. */
+.private2027{position:fixed;inset:0;z-index:100001;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(8,12,24,.58);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:private2027Masuk .22s ease both}
+.private2027[hidden]{display:none!important}
+.private2027.keluar{opacity:0;transition:opacity .18s ease}
+.private2027-box{position:relative;width:min(440px,100%);max-height:calc(100dvh - 36px);overflow-y:auto;border:1px solid rgba(255,255,255,.16);border-radius:26px;padding:26px 24px 22px;color:#f8fafc;background:linear-gradient(160deg,#343a46 0%,#20242e 58%,#171b23 100%);box-shadow:0 24px 64px rgba(0,0,0,.42);text-align:left}
+.private2027-box:before{content:"";position:absolute;inset:0 0 auto;height:5px;border-radius:26px 26px 0 0;background:linear-gradient(90deg,#e11d48,#f59e0b,#22c55e)}
+.private2027-label{display:inline-block;margin:2px 0 12px;padding:5px 10px;border-radius:99px;background:rgba(225,29,72,.18);color:#fda4af;font-size:11px;font-weight:900;letter-spacing:.14em}
+.private2027-box h2{margin:0;font-size:clamp(22px,6vw,29px);line-height:1.16;letter-spacing:-.02em}
+.private2027-box h2 strong{color:#fbbf24}
+.private2027-tanggal{margin:8px 0 18px;color:#cbd5e1;font-size:14px;font-weight:700}
+.private2027-box ol{margin:0;padding:0;list-style:none;display:grid;gap:11px}
+.private2027-box li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;color:#e2e8f0;font-size:15px;line-height:1.45}
+.private2027-box li b{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:13px}
+.private2027-cta{margin-top:19px;padding:14px 15px;border:1px solid rgba(251,191,36,.35);border-radius:16px;background:rgba(251,191,36,.1);color:#fef3c7;font-size:15px;line-height:1.5}
+.private2027-cta strong{color:#fbbf24}
+.private2027-url{margin-top:16px;color:#93c5fd;font-weight:900;overflow-wrap:anywhere}
+.private2027-salam{margin-top:14px;color:#cbd5e1;font-size:13px;line-height:1.5}
+.private2027-salam strong{color:#fff}
+.private2027-tutup{position:absolute;top:12px;right:12px;width:40px;min-height:40px;padding:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:22px;line-height:1}
+.private2027-bar{height:4px;margin-top:18px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+.private2027-bar i{display:block;height:100%;width:100%;border-radius:inherit;background:linear-gradient(90deg,#e11d48,#f59e0b,#22c55e);transform-origin:left;animation:private2027Bar 3s linear forwards}
+@keyframes private2027Masuk{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes private2027Bar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media(max-width:480px){.private2027{padding:14px}.private2027-box{padding:24px 20px 20px;border-radius:23px}.private2027-box li{font-size:14.5px}}
+@media(prefers-reduced-motion:reduce){.private2027{animation:none}.private2027-bar i{animation-duration:3s}}
 .modal img{width:96px;height:96px;border-radius:22px;object-fit:cover}
 .loginbox{display:grid;gap:10px;max-width:420px;margin:16px auto 0;text-align:left}
 .login-tahap{text-align:center;padding:14px 0 4px}
@@ -766,6 +791,23 @@ GIVE AWAY Free Akses All Apps</p>
 <div class="actions"><button class="ghost" id="btnSnkTutup">TUTUP</button>
 <button class="ghost" id="btnSnkBatal" hidden disabled>BATAL (10)</button>
 <button id="btnSnkPaham" hidden disabled>PAHAM (10)</button></div>
+</div></div>
+
+<div class="private2027" id="private2027Popup" hidden role="dialog" aria-modal="true" aria-labelledby="private2027Judul">
+<div class="private2027-box">
+<button type="button" class="private2027-tutup" id="btnPrivate2027Tutup" aria-label="Tutup pengumuman">&times;</button>
+<span class="private2027-label">PENGUMUMAN</span>
+<h2 id="private2027Judul">XINZUI.LABS Menjadi Layanan <strong>PRIVATE</strong></h2>
+<div class="private2027-tanggal">Berlaku mulai 1 Januari 2027</div>
+<ol>
+<li><b>1</b><span>Registrasi pengguna baru untuk akses <strong>Premium</strong> ditutup.</span></li>
+<li><b>2</b><span>Perpanjangan hanya tersedia bagi pengguna yang sudah terdaftar.</span></li>
+<li><b>3</b><span>NIK umum tidak dapat lagi login seperti sebelumnya.</span></li>
+</ol>
+<div class="private2027-cta">Belum berlangganan? Aktifkan <strong>minimal Paket Basic</strong> sebelum 1 Januari 2027 agar akses tetap tersedia.</div>
+<div class="private2027-url">www.portal.xinzuilabs.xyz</div>
+<div class="private2027-salam">Salam,<br><strong>xinzui.labs - Sumatera</strong></div>
+<div class="private2027-bar" aria-hidden="true"><i></i></div>
 </div></div>
 
 <aside class="chat-panel" id="chatPanel" hidden aria-label="Live Chat">
@@ -1775,6 +1817,31 @@ async function popupDevicePenuh(data,pin){
 // tampil sesudah respons login sukses diterima. Tiap tahap tampil
 // minimal singkat agar urutan terbaca, total tunggu tambahan
 // dibatasi dan dilewati bila proses sudah lama.
+let private2027Timer=null,private2027Selesai=null;
+function popupPrivate2027(){
+ // Pengumuman hanya sampai pergantian 1 Januari 2027 WIB.
+ if(Date.now()>=Date.UTC(2026,11,31,17,0,0))return Promise.resolve();
+ if(me&&(me.adminPortal||me.testAdmin))return Promise.resolve();
+ const el=$('private2027Popup');if(!el)return Promise.resolve();
+ if(private2027Selesai)return private2027Selesai;
+ el.classList.remove('keluar');el.hidden=false;
+ const bar=el.querySelector('.private2027-bar i');
+ if(bar){bar.style.animation='none';void bar.offsetWidth;bar.style.animation=''}
+ private2027Selesai=new Promise(resolve=>{
+  let beres=false;
+  const tutup=()=>{
+   if(beres)return;beres=true;
+   clearTimeout(private2027Timer);private2027Timer=null;
+   el.classList.add('keluar');
+   setTimeout(()=>{el.hidden=true;el.classList.remove('keluar');
+    private2027Selesai=null;resolve()},180);
+  };
+  $('btnPrivate2027Tutup').onclick=tutup;
+  el.onclick=e=>{if(e.target===el)tutup()};
+  private2027Timer=setTimeout(tutup,3000);
+ });
+ return private2027Selesai;
+}
 let loginBerjalan=false;
 function animLoginMulai(){
  const tahap=$('loginTahap'),label=$('ltLabel'),bar=$('ltBar'),spin=$('ltSpin');
@@ -1880,6 +1947,7 @@ $('btnLogin').onclick=async()=>{
   }
   pendingClerk=false;
   renderCatalog();renderBeranda();setSlug('beranda');
+  await popupPrivate2027();
   if(d.clerkPesan)popupCard({judul:'CLERK 0 RP',teks:d.clerkPesan});
   else if(d.checkOhPesan)popupCard({judul:'STOCK OPNAME',teks:d.checkOhPesan});
  }catch(e){anim.gagal();const pinGagal=$('pin').value;if(!(e.status>=500||/Server lambat|Koneksi gagal/.test(e.message||'')))$('pin').value='';
@@ -2101,6 +2169,7 @@ $('btnPerbLogin').onclick=async()=>{
   localStorage.setItem('xz_versi_fitur',String(window.__XZ_VERSI_FITUR||0));
   localStorage.setItem('portal_last_activity',String(Date.now()));
   daftarFcmNative();renderCatalog();renderBeranda();setSlug('beranda');
+  await popupPrivate2027();
   if(d.perbantuanPending)popupCard({judul:'PERBANTUAN',
    teks:'Menunggu validasi admin. Aplikasi Perbantuan/TaskForce terkunci sampai validasi selesai, konfirmasi validasi dikirim via Live Chat.'});
  }catch(e){
