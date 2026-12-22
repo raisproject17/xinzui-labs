@@ -627,6 +627,119 @@ $('btnProsesGrand').onclick=async()=>{
  }catch(err){m.className='msg err';m.textContent=err.message}
  $('btnProsesGrand').disabled=false;
 };
+
+// PRA SO Grand Bagikan Gambar: 1 page portrait ukuran mobile
+// 1080x2400, font Arial, kolom OH | PLU | BCD | Deskripsi.
+// Deskripsi wrap ke bawah (kayak planogram), tidak dipaksa
+// 1 baris panjang. Ukuran font dicari paling besar yang tetap
+// muat semua item dalam 1 page, biar jelas di HP.
+function renderPngPraGrand(items,rak,toko,namaRak){
+ const W=1080,H=2400,margin=24,tableW=W-margin*2;
+ const kolom=['OH','PLU','BCD','Deskripsi'];
+ const lebar=[116,160,286,470];
+ const FAM='Arial,Helvetica,sans-serif';
+ const canvas=document.createElement('canvas');
+ canvas.width=W;canvas.height=H;
+ const ctx=canvas.getContext('2d');
+ const wrap=(teks,maksW,fontPx)=>{
+  ctx.font=fontPx+'px '+FAM;
+  const kata=String(teks??'').trim().split(/\s+/).filter(Boolean);
+  if(!kata.length)return [''];
+  const garis=[];let kini='';
+  const pecahPanjang=(k)=>{
+   const pot=[];let sisa=k;
+   while(ctx.measureText(sisa).width>maksW&&sisa.length>1){
+    let n=sisa.length-1;
+    while(n>1&&ctx.measureText(sisa.slice(0,n)).width>maksW)n--;
+    pot.push(sisa.slice(0,n));sisa=sisa.slice(n);
+   }
+   if(sisa)pot.push(sisa);
+   return pot;
+  };
+  for(const k of kata){
+   const coba=kini?kini+' '+k:k;
+   if(ctx.measureText(coba).width<=maksW){kini=coba;continue}
+   if(kini)garis.push(kini);
+   const pot=pecahPanjang(k);
+   garis.push(...pot.slice(0,-1));
+   kini=pot[pot.length-1]||'';
+  }
+  if(kini||!garis.length)garis.push(kini);
+  return garis;
+ };
+ const atas=138,bawah=H-24,avail=bawah-atas;
+ let pilih=null;
+ for(let fontPx=34;fontPx>=8;fontPx-=0.5){
+  const padX=Math.max(5,fontPx*0.28);
+  const padY=Math.max(3,fontPx*0.16);
+  const lineH=fontPx*1.16;
+  const headerH=fontPx*1.5;
+  const deskLines=items.map(x=>wrap(x.deskripsi,lebar[3]-padX*2,fontPx));
+  const rowH=deskLines.map(l=>Math.max(lineH,l.length*lineH)+padY*2);
+  const totalH=headerH+rowH.reduce((a,b)=>a+b,0)+fontPx*1.5;
+  pilih={fontPx,padX,padY,lineH,headerH,deskLines,rowH,totalH};
+  if(totalH<=avail)break;
+ }
+ const {fontPx,padX,padY,lineH,headerH,deskLines,rowH}=pilih;
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#000';ctx.strokeStyle='#000';ctx.lineWidth=2;
+ ctx.textBaseline='alphabetic';ctx.textAlign='left';
+ ctx.font='bold 46px '+FAM;
+ ctx.fillText('PRA SO Grand · Rak '+rak,margin,58);
+ ctx.font='28px '+FAM;
+ const sub='Toko '+((toko&&toko.kodeToko)||'')+' '+((toko&&toko.namaToko)||'')
+  +(namaRak?' · '+namaRak:'')+' · '+items.length+' item';
+ let subTampil=sub;
+ while(subTampil.length>4&&ctx.measureText(subTampil).width>tableW)
+  subTampil=subTampil.slice(0,-2);
+ if(subTampil!==sub)subTampil=subTampil.trim()+'…';
+ ctx.fillText(subTampil,margin,104);
+ let y=atas;
+ const xKolom=[];{let x=margin;for(const w of lebar){xKolom.push(x);x+=w}}
+ // Header
+ ctx.fillStyle='#e8e8e8';ctx.fillRect(margin,y,tableW,headerH);
+ ctx.fillStyle='#000';ctx.font='bold '+fontPx+'px '+FAM;
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ kolom.forEach((k,c)=>ctx.fillText(k,xKolom[c]+lebar[c]/2,y+headerH/2));
+ y+=headerH;
+ const fit=(teks,maksW)=>{
+  let t=String(teks??'');
+  if(ctx.measureText(t).width<=maksW)return t;
+  while(t.length>1&&ctx.measureText(t+'…').width>maksW)t=t.slice(0,-1);
+  return t+'…';
+ };
+ items.forEach((x,i)=>{
+  const h=rowH[i];
+  if(x.kuning){ctx.fillStyle='#fff2b3';ctx.fillRect(margin,y,tableW,h)}
+  ctx.fillStyle='#000';ctx.font=fontPx+'px '+FAM;ctx.textBaseline='top';
+  ctx.textAlign='right';
+  ctx.fillText(fit(x.ketOh??x.oh??'-',lebar[0]-padX*2),xKolom[0]+lebar[0]-padX,y+padY);
+  ctx.textAlign='left';
+  ctx.fillText(fit(x.plu,lebar[1]-padX*2),xKolom[1]+padX,y+padY);
+  ctx.fillText(fit(x.barcode||'-',lebar[2]-padX*2),xKolom[2]+padX,y+padY);
+  deskLines[i].forEach((lt,li)=>
+   ctx.fillText(lt,xKolom[3]+padX,y+padY+li*lineH));
+  y+=h;
+  ctx.beginPath();ctx.moveTo(margin,y);ctx.lineTo(margin+tableW,y);
+  ctx.lineWidth=1;ctx.stroke();
+ });
+ // Total + border tabel
+ const totalH=fontPx*1.5;
+ ctx.fillStyle='#e8e8e8';ctx.fillRect(margin,y,tableW,totalH);
+ ctx.fillStyle='#000';ctx.font='bold '+fontPx+'px '+FAM;
+ ctx.textAlign='left';ctx.textBaseline='middle';
+ ctx.fillText('TOTAL '+items.length+' item',xKolom[3]+padX,y+totalH/2);
+ y+=totalH;
+ ctx.lineWidth=2;ctx.strokeRect(margin,atas,tableW,y-atas);
+ ctx.beginPath();
+ for(let c=1;c<lebar.length;c++){
+  ctx.moveTo(xKolom[c],atas);ctx.lineTo(xKolom[c],y);
+ }
+ ctx.moveTo(margin,atas+headerH);ctx.lineTo(margin+tableW,atas+headerH);
+ ctx.stroke();
+ return new Promise((resolve,reject)=>canvas.toBlob(
+  b=>b?resolve(b):reject(new Error('Gagal membuat gambar PNG')),'image/png'));
+}
 const tombolBagikanRak=document.querySelectorAll('[data-bagikan-rak]');
 tombolBagikanRak.forEach(b=>{
  b.onclick=async()=>{
@@ -634,16 +747,22 @@ tombolBagikanRak.forEach(b=>{
   const m=$('msgGrand');m.className='msg';m.textContent='Menyiapkan file...';
   tombolBagikanRak.forEach(btn=>btn.disabled=true);
   try{const t=tokoParam();
-   await rakIsiLengkap('/app/stock-opname-v2/api/rak-isi?mode=grand&rak='+encodeURIComponent(rakGrand)
+   const d=await rakIsiLengkap('/app/stock-opname-v2/api/rak-isi?mode=grand&rak='+encodeURIComponent(rakGrand)
     +(t?'&toko='+encodeURIComponent(t):''),m);
+   itemsGrand=d.items||itemsGrand;
    m.textContent='Menyiapkan file...';
    const ext=b.dataset.bagikanRak==='excel'?'xlsx':b.dataset.bagikanRak;
-   const cara=await bagikanFile('/app/stock-opname-v2/api/rak-export?mode=grand&format='
-    +b.dataset.bagikanRak+'&rak='+encodeURIComponent(rakGrand)
-    +(t?'&toko='+encodeURIComponent(t):''),
-    'Rak-'+rakGrand+'.'+ext);
+   const namaRak=(daftarRakGrand.find(r=>r.kode===rakGrand)||{}).nama||d.namaRak||'';
+   const cara=b.dataset.bagikanRak==='png'
+    ?await bagikanBlob(await renderPngPraGrand(itemsGrand,rakGrand,d.toko,namaRak),
+      'Rak-'+rakGrand+'.png')
+    :await bagikanFile('/app/stock-opname-v2/api/rak-export?mode=grand&format='
+      +b.dataset.bagikanRak+'&rak='+encodeURIComponent(rakGrand)
+      +(t?'&toko='+encodeURIComponent(t):''),
+      'Rak-'+rakGrand+'.'+ext);
    m.className='msg ok';
-   m.textContent=cara==='share'?'Rak '+rakGrand+' dibagikan':cara==='tab'?'Rak '+rakGrand+' dibuka di tab baru':'Rak '+rakGrand+' diunduh';
+   const ket=b.dataset.bagikanRak==='png'?'Gambar 1 page portrait Rak '+rakGrand:'Rak '+rakGrand;
+   m.textContent=cara==='share'?ket+' dibagikan':cara==='tab'?ket+' dibuka di tab baru':ket+' diunduh';
   }catch(err){if(err.name!=='AbortError'){m.className='msg err';m.textContent=err.message||'Gagal menyiapkan file'}}
   finally{tombolBagikanRak.forEach(btn=>btn.disabled=false)}
  };
