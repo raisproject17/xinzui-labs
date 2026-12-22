@@ -866,7 +866,7 @@ function simpanSesiUi(){
   nik:me.nik,nama:me.nama,jabatan:me.jabatan,kodeToko:me.kodeToko,
   namaToko:me.namaToko,kodeBranch:me.kodeBranch,namaBranch:me.namaBranch,
   branch:me.branch,aktif:!!me.aktif,free:!!me.free,taskForce:!!me.taskForce,crew:!!me.crew,
-  userKhusus:!!me.userKhusus,semuaToko:!!me.semuaToko,perbantuan:!!me.perbantuan,perbantuanAkun:!!me.perbantuanAkun,perbantuanPending:!!me.perbantuanPending,clerkAkses:!!me.clerkAkses,ohAkses:!!me.ohAkses,ohMenuAkses:!!me.ohMenuAkses,
+  userKhusus:!!me.userKhusus,semuaToko:!!me.semuaToko,perbantuan:!!me.perbantuan,perbantuanAkun:!!me.perbantuanAkun,perbantuanPending:!!me.perbantuanPending,clerkAkses:!!me.clerkAkses,ohAkses:!!me.ohAkses,
   menuDisable:me.menuDisable||[],entitlements:me.entitlements||{},
   paketNama:me.paketNama||'',clerkDeviceOk:me.clerkDeviceOk!==false,
   clerkDevicePesan:me.clerkDevicePesan||'',
@@ -1181,8 +1181,7 @@ function renderPaketTerbatas(){
  const label={'clerk':'Clerk 0rp','stock-opname-v2':'Stock Opname V2',
   'check-oh-so':'Check OH saat proses SO berlangsung'};
  const nama={};(apps||[]).forEach(a=>nama[a.id]=a.nama);
- const listFree=[...new Set([...list,...APP_CHECK_OH_PREMIUM])];
- $('paketTerbatasList').innerHTML=listFree.map(id=>'<li>'+(APP_CHECK_OH_PREMIUM.includes(id)?'\u2713 ':'')+esc(label[id]||nama[id]||id)+(APP_CHECK_OH_PREMIUM.includes(id)?' \u00b7 PREMIUM':'')+'</li>').join('')
+ $('paketTerbatasList').innerHTML=list.map(id=>'<li>'+esc(label[id]||nama[id]||id)+'</li>').join('')
   ||'<li>Belum ada data.</li>';
 }
 function renderCatalog(){
@@ -1190,7 +1189,7 @@ function renderCatalog(){
  renderApps();renderFeatures();renderSnkUI();renderPaketTerbatas();
  if(!$('langganan').hidden)renderPaket();
 }
-const APP_PREMIUM_WAJIB=['clerk','stock-opname-v2',...APP_CHECK_OH_PREMIUM];
+const APP_PREMIUM_WAJIB=['clerk','stock-opname-v2'];
 function appPremiumWajib(a){return APP_PREMIUM_WAJIB.includes(a.id)||
  a.terbatas||(me&&me.menuDisable||[]).includes(a.id)}
 function aksesApp(a){
@@ -1203,8 +1202,6 @@ function aksesApp(a){
  if(a.id==='clerk')return !!me.clerkAkses;
  if(a.id==='stock-opname')return false;
  if(a.id==='stock-opname-v2')return !!me.ohAkses;
- if(APP_CHECK_OH_PREMIUM.includes(a.id))
-  return typeof me.ohMenuAkses==='boolean'?me.ohMenuAkses:!!me.ohAkses;
  return true;
 }
 function sesiClerkHidup(){
@@ -2400,7 +2397,7 @@ function sidikPortal(m,c){
   me:m?{nik:m.nik,nama:m.nama,jabatan:m.jabatan,kodeToko:m.kodeToko,
    namaToko:m.namaToko,kodeBranch:m.kodeBranch,namaBranch:m.namaBranch,
    aktif:m.aktif,free:m.free,taskForce:m.taskForce,
-   userKhusus:m.userKhusus,semuaToko:m.semuaToko,perbantuan:m.perbantuan,perbantuanAkun:m.perbantuanAkun,perbantuanPending:m.perbantuanPending,clerkAkses:m.clerkAkses,ohAkses:m.ohAkses,ohMenuAkses:m.ohMenuAkses,
+   userKhusus:m.userKhusus,semuaToko:m.semuaToko,perbantuan:m.perbantuan,perbantuanAkun:m.perbantuanAkun,perbantuanPending:m.perbantuanPending,clerkAkses:m.clerkAkses,ohAkses:m.ohAkses,
    menuDisable:m.menuDisable||[],entitlements:m.entitlements||{},
    paketNama:m.paketNama||'',clerkDeviceOk:m.clerkDeviceOk!==false,
    clerkDevicePesan:m.clerkDevicePesan||'',
