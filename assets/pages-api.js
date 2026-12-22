@@ -5,7 +5,7 @@
     location.hostname === 'portal.xinzuilabs.xyz' ||
     location.hostname === 'portal.weare.web.id';
   var API = VERCEL ? '/api' : 'https://api.xinzuilabs.xyz';
-  window.__XZ_VERSI_FITUR = 189;
+  window.__XZ_VERSI_FITUR = 190;
   window.__XZ_BASE = BASE;
   window.__XZ_API = API;
   window.__XZ_API_URL = function (v) { return urlApi(v) || v; };
