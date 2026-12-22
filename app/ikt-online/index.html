@@ -12,6 +12,12 @@ label{display:block;font-size:12px;font-weight:900;letter-spacing:.06em;margin:1
 input,select{width:100%;padding:13px 14px;border:1.5px solid #cbd5e1;border-radius:14px;font-size:16px;background:rgba(255,255,255,.85)}
 button{width:100%;margin-top:14px;padding:14px;border:0;border-radius:99px;background:#14181d;color:#fff;font-size:15px;font-weight:900;cursor:pointer}
 button:disabled{opacity:.55}
+[hidden]{display:none!important}
+.hasil-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.hasil-head h2{margin:0;font-size:18px}
+.hasil-aksi{display:flex;gap:7px;flex:0 0 auto}
+.hasil-aksi button{width:auto;margin:0;padding:10px 13px;font-size:12px}
+.hasil-aksi .login-ulang{background:rgba(255,255,255,.72);color:#334155;border:1.5px solid rgba(148,163,184,.45)}
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:14px}
 .tabs button{margin:0;padding:12px 2px;background:rgba(255,255,255,.7);color:#475569;font-size:13px}
 .tabs button.aktif{background:#14181d;color:#fff}
@@ -47,7 +53,7 @@ table.dashboard-tabel{width:100%;border-collapse:collapse;font-size:12.5px;font-
 </style></head><body>
 <header class="topbar"><img src="/xinzui-labs/assets/icon-192.png" alt="Logo XINZUI.LABS"><div><div class="portal-brand">PORTAL XINZUI.LABS 2026 V1.1.3</div><h1>IKT ONLINE</h1><div class="toko" id="tokoLabel">TEST ADMIN</div></div></header>
 <main class="wrap">
-<section class="card">
+<section class="card" id="formCard">
 <label for="nik">NIK</label>
 <input id="nik" maxlength="8" inputmode="numeric" autocomplete="off" placeholder="NIK">
 <label for="pin">PIN HC</label>
@@ -59,6 +65,15 @@ table.dashboard-tabel{width:100%;border-collapse:collapse;font-size:12.5px;font-
 <button id="btnTarik" type="button">LOGIN SSO</button>
 <p class="status" id="status"></p>
 </section>
+<section class="card" id="hasilCard" hidden>
+<div class="hasil-head">
+<h2>IKT</h2>
+<div class="hasil-aksi">
+<button id="btnRefresh" type="button">REFRESH</button>
+<button id="btnLoginUlang" class="login-ulang" type="button">LOGIN ULANG</button>
+</div>
+</div>
+<p class="status" id="statusHasil"></p>
 <nav class="tabs">
 <button type="button" data-tab="ikt" class="aktif">IKT</button>
 <button type="button" data-tab="kpi">KPI</button>
@@ -97,6 +112,7 @@ table.dashboard-tabel{width:100%;border-collapse:collapse;font-size:12.5px;font-
 <div id="hasilNearest"></div>
 </div>
 </section>
+</section>
 </main>
 <nav id="portalBar">
 <a href="/xinzui-labs/#beranda"><span class="pb-ico">⌂</span><span class="pb-lbl">Beranda</span></a>
@@ -110,6 +126,9 @@ var INDIKATOR_DASHBOARD=[
  ['net_sales','NET SALES (MIDR)'],['gm','GM %'],
  ['eload','EVOUCHER (MIDR)'],['nbh','STRUK MEMBER %'],['eat','EAT (MIDR)']];
 var dataTerakhir=null,periodeAktif='ini',isiDashboardTampil=true,tokenPeriode=0;
+// Hanya memori halaman untuk REFRESH; tidak masuk storage/log.
+// PIN/OTP di field tetap dikosongkan sesudah login sukses.
+var kredensialMemori=null;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function kartuKpi(k){
  return '<article class="kpi"><h3>'+esc(k.nama)+'</h3>'+
@@ -243,27 +262,68 @@ document.querySelectorAll('.tabs button').forEach(function(b){
    document.getElementById('panel'+n).hidden=b.dataset.tab!==n.toLowerCase()});
  });
 });
-document.getElementById('btnTarik').addEventListener('click',async function(){
- var btn=this,st=document.getElementById('status');
- var nik=document.getElementById('nik').value.replace(/\D/g,''),pin=document.getElementById('pin').value.trim(),otp=document.getElementById('otp').value.replace(/\D/g,'');
- if(nik.length!==8){st.className='status err';st.textContent='Input NIK 8 digit dulu';return}
- if(!pin){st.className='status err';st.textContent='Input PIN HC dulu';return}
- if(!otp){st.className='status err';st.textContent='Input OTP dulu';return}
- btn.disabled=true;st.className='status';st.textContent='Login SSO...';
+function tampilHasil(){
+ document.getElementById('formCard').hidden=true;
+ document.getElementById('hasilCard').hidden=false;
+}
+function tampilForm(pesan){
+ document.getElementById('hasilCard').hidden=true;
+ document.getElementById('formCard').hidden=false;
+ if(pesan){
+  var st=document.getElementById('status');
+  st.className='status err';st.textContent=pesan;
+ }
+}
+async function loginIkt(refresh){
+ var btn=refresh?document.getElementById('btnRefresh'):document.getElementById('btnTarik');
+ var st=document.getElementById(refresh?'statusHasil':'status');
+ var nik,pin,otp;
+ if(refresh){
+  if(!kredensialMemori){tampilForm('Login SSO dulu');return}
+  nik=kredensialMemori.nik;pin=kredensialMemori.pin;otp=kredensialMemori.otp;
+ }else{
+  nik=document.getElementById('nik').value.replace(/\D/g,'');
+  pin=document.getElementById('pin').value.trim();
+  otp=document.getElementById('otp').value.replace(/\D/g,'');
+  if(nik.length!==8){st.className='status err';st.textContent='Input NIK 8 digit dulu';return}
+  if(!pin){st.className='status err';st.textContent='Input PIN HC dulu';return}
+  if(!otp){st.className='status err';st.textContent='Input OTP dulu';return}
+ }
+ btn.disabled=true;st.className='status';
+ st.textContent=refresh?'Refresh data IKT...':'Login SSO...';
  try{
   var r=await fetch('/app/ikt-online/api/sso',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nik:nik,pin:pin,otp:otp})});
   var j=await r.json();
   if(!j.ok)throw new Error(j.pesan||'Gagal');
+  kredensialMemori={nik:nik,pin:pin,otp:otp};
   dataTerakhir=j;periodeAktif='ini';isiDashboardTampil=true;
   document.getElementById('searchTitle').value='';
   document.getElementById('pin').value='';document.getElementById('otp').value='';
   document.getElementById('namaToko').value=(j.toko.kode?j.toko.kode+' | ':'')+(j.toko.nama_toko||'-');
   document.getElementById('tokoLabel').textContent=(j.toko.kode||'')+' | '+(j.toko.nama_toko||'')+(j.toko.kode_branch?' | '+j.toko.kode_branch:'');
   panelIkt(j.ikt);renderKpi(j.ikt);
-  st.className='status '+(j.dataTerbaca?'ok':'err');
-  st.textContent=j.dataTerbaca?'Login SSO sukses, data IKT terbaca':'Login SSO sukses, data IKT belum terbaca: '+((j.ikt&&j.ikt.pesan)||'');
- }catch(e){st.className='status err';st.textContent=e.message}
+  tampilHasil();
+  var sh=document.getElementById('statusHasil');
+  sh.className='status '+(j.dataTerbaca?'ok':'err');
+  sh.textContent=j.dataTerbaca?(refresh?'Data IKT ter-refresh':'Login SSO sukses, data IKT terbaca'):
+   'Login SSO sukses, data IKT belum terbaca: '+((j.ikt&&j.ikt.pesan)||'');
+ }catch(e){
+  if(refresh){
+   kredensialMemori=null;
+   document.getElementById('pin').value='';document.getElementById('otp').value='';
+   tampilForm(e.message+' — input PIN HC + OTP baru');
+  }else{st.className='status err';st.textContent=e.message}
+ }
  btn.disabled=false;
+}
+document.getElementById('btnTarik').addEventListener('click',function(){loginIkt(false)});
+document.getElementById('btnRefresh').addEventListener('click',function(){loginIkt(true)});
+document.getElementById('btnLoginUlang').addEventListener('click',function(){
+ kredensialMemori=null;
+ document.getElementById('pin').value='';document.getElementById('otp').value='';
+ document.getElementById('status').textContent='';
+ tampilForm();
+ document.getElementById('pin').focus();
 });
 document.getElementById('btnNearest').addEventListener('click',function(){
  var st=document.getElementById('statusNearest'),btn=this;
@@ -271,7 +331,7 @@ document.getElementById('btnNearest').addEventListener('click',function(){
  btn.disabled=true;st.className='status';st.textContent='Membaca GPS...';
  navigator.geolocation.getCurrentPosition(async function(pos){
   try{
-   var r=await fetch('/app/ikt-online/api/nearest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nik:document.getElementById('nik').value.replace(/\D/g,''),pin:document.getElementById('pin').value.trim(),otp:document.getElementById('otp').value.replace(/\D/g,''),latitude:pos.coords.latitude,longitude:pos.coords.longitude,radius:Number(document.getElementById('radius').value)})});
+   var r=await fetch('/app/ikt-online/api/nearest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nik:(kredensialMemori||{}).nik||document.getElementById('nik').value.replace(/\D/g,''),pin:(kredensialMemori||{}).pin||document.getElementById('pin').value.trim(),otp:(kredensialMemori||{}).otp||document.getElementById('otp').value.replace(/\D/g,''),latitude:pos.coords.latitude,longitude:pos.coords.longitude,radius:Number(document.getElementById('radius').value)})});
    var j=await r.json();
    if(!j.ok)throw new Error(j.pesan||'Gagal');
    if(j.nearest.terbaca){
