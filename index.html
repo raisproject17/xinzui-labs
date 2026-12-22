@@ -519,6 +519,7 @@ button:disabled{background:#aab3bd;box-shadow:none}
 <div style="display:grid;gap:10px;max-width:520px;margin:0 auto">
 <div id="perbLoginBox" style="display:grid;gap:10px">
 <input id="perbNik" inputmode="numeric" maxlength="8" placeholder="NIK" aria-label="NIK Perbantuan">
+<input id="perbLoginKodeToko" maxlength="4" placeholder="KODE TOKO" aria-label="Kode Toko Login Perbantuan" style="text-transform:uppercase">
 <div class="pw-wrap"><input id="perbPassword" type="password" autocomplete="current-password" maxlength="64" placeholder="PASSWORD LOGIN" aria-label="Password Login Perbantuan"><button type="button" class="pw-eye" data-pw="perbPassword" aria-label="Lihat password" aria-pressed="false" title="Lihat password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/><line class="pw-slash" x1="3" y1="21" x2="21" y2="3"/></svg></button></div>
 <button type="button" id="btnPerbLogin">LOGIN PERBANTUAN</button>
 </div>
@@ -533,7 +534,6 @@ button:disabled{background:#aab3bd;box-shadow:none}
 <div id="perbDaftarBox" style="display:grid;gap:10px">
 <input id="perbDaftarNik" inputmode="numeric" maxlength="8" placeholder="NIK" aria-label="NIK Daftar Perbantuan">
 <input id="perbNama" maxlength="80" placeholder="NAMA" aria-label="Nama Perbantuan" style="text-transform:uppercase">
-<input id="perbKodeToko" maxlength="4" placeholder="KODE TOKO" aria-label="Kode Toko Perbantuan" style="text-transform:uppercase">
 <div class="pw-wrap"><input id="perbDaftarPassword" type="password" autocomplete="new-password" maxlength="64" placeholder="PASSWORD LOGIN" aria-label="Password Login Daftar Perbantuan"><button type="button" class="pw-eye" data-pw="perbDaftarPassword" aria-label="Lihat password" aria-pressed="false" title="Lihat password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/><line class="pw-slash" x1="3" y1="21" x2="21" y2="3"/></svg></button></div>
 <div id="perbQrBox"></div>
 <div class="muted" id="perbNominal" style="text-align:center"></div>
@@ -1925,7 +1925,11 @@ function perbGambarQr(){
  $('perbNominal').textContent=perbPaket.nama+' \u00b7 '+perbPaket.hari+
   ' hari \u00b7 '+(perbPaket.maxDevice||5)+' device \u00b7 '+
   'semua toko / switch toko \u00b7 '+rp(perbPaket.harga);
- if(!perbPaket.qrDinamis){$('perbNominal').textContent='QRIS belum tersedia';return}
+ if(!perbPaket.qrDinamis){
+  if(perbPaket.qrGambar){const img=document.createElement('img');
+   img.src=perbPaket.qrGambar;img.alt='QRIS';img.className='qr';
+   img.style.maxWidth='260px';box.appendChild(img);return}
+  $('perbNominal').textContent='QRIS belum tersedia';return}
  const gambar=()=>{try{const q=qrcode(0,'M');q.addData(perbPaket.qrDinamis);
    q.make();box.innerHTML=q.createSvgTag({cellSize:6,margin:12,scalable:true});
   }catch(e){$('perbNominal').textContent='QRIS belum tersedia'}};
@@ -1955,7 +1959,7 @@ async function popupPerbantuanReguler(nik,pesan){
  if(panel&&!panel.classList.contains('open'))
   toggleCollapse('btnPerbantuan','perbantuanDetail');
  $('perbantuanCard').scrollIntoView({behavior:'smooth'});
- setTimeout(()=>$('perbPassword').focus(),350);
+ setTimeout(()=>$('perbLoginKodeToko').focus(),350);
 }
 function perbPopupTolak(e){
  popupCard({judul:'PERBANTUAN',teks:(e&&e.message)||
@@ -1987,13 +1991,17 @@ $('btnPerbLogin').onclick=async()=>{
  const nik=$('perbNik').value.replace(/\D/g,'');
  try{
   if(!/^\d{8}$/.test(nik))throw new Error('NIK tidak valid, isi 8 digit NIK');
+  if(!/^[A-Z0-9]{4}$/.test($('perbLoginKodeToko').value.trim().toUpperCase()))
+   throw new Error('Input KODE TOKO dulu');
   if(!$('perbPassword').value)throw new Error('PASSWORD LOGIN wajib diisi');
   $('btnPerbLogin').disabled=true;
   const lokasi=await lokasiWajib();
   const kp=await kunciDevice();
   const pub=await crypto.subtle.exportKey('jwk',kp.publicKey);
   const d=await api('/api/portal/perbantuan/login',{method:'POST',timeoutMs:30000,
-   body:JSON.stringify({nik,password:$('perbPassword').value,
+   body:JSON.stringify({nik,
+    kodeToko:$('perbLoginKodeToko').value.trim().toUpperCase(),
+    password:$('perbPassword').value,
     versiFitur:window.__XZ_VERSI_FITUR||0,
     lat:lokasi.lat,lng:lokasi.lng,
     devicePublicKey:{kty:pub.kty,crv:pub.crv,x:pub.x,y:pub.y},
@@ -2025,15 +2033,12 @@ $('btnPerbDaftar').onclick=async()=>{
   const nik=$('perbDaftarNik').value.replace(/\D/g,'');
   if(!/^\d{8}$/.test(nik))throw new Error('NIK tidak valid, isi 8 digit NIK');
   if($('perbNama').value.trim().length<3)throw new Error('NAMA wajib diisi');
-  if(!/^[A-Z0-9]{4}$/.test($('perbKodeToko').value.trim().toUpperCase()))
-   throw new Error('Input KODE TOKO dulu');
   if($('perbDaftarPassword').value.length<6)
    throw new Error('PASSWORD LOGIN minimal 6 karakter');
   const f=$('perbBukti').files[0];if(!f)throw new Error('Upload bukti bayar');
   $('btnPerbDaftar').disabled=true;
   const d=await api('/api/portal/perbantuan/daftar',{method:'POST',timeoutMs:30000,
    body:JSON.stringify({nik,nama:$('perbNama').value.trim(),
-    kodeToko:$('perbKodeToko').value.trim().toUpperCase(),
     password:$('perbDaftarPassword').value,bukti:await fileDataUrl(f)})});
   $('perbDaftarPassword').value='';$('perbBukti').value='';
   perbDetectNik=nik;
@@ -2042,7 +2047,7 @@ $('btnPerbDaftar').onclick=async()=>{
   perbTutupRegister();
   await popupCard({judul:'PERBANTUAN',
    teks:d.pesan||'Selamat Proses Registrasi Sukses, silahkan lakukan login sesuai data'});
-  $('perbPassword').focus();
+  $('perbLoginKodeToko').focus();
  }catch(e){
   if(e.data&&e.data.perbantuanTolak){perbPopupTolak(e);return}
   msg.textContent=e.message;msg.className='msg err';
