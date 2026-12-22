@@ -138,6 +138,7 @@ function labelBulan(dashboard){
   'Bulan Ini ('+((dashboard&&dashboard.tabIni)||nama[t.m-1])+')';
 }
 function jhkDashboard(periode,ikt){
+ if(!dataTerakhir)return '-';
  var t=tanggalWib();
  if(periode==='lalu')return new Date(Date.UTC(t.y,t.m-1,0)).getUTCDate();
  if(ikt&&ikt.dashboard&&ikt.dashboard.jhk!=null)return ikt.dashboard.jhk;
