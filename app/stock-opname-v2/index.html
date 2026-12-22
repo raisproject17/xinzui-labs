@@ -60,6 +60,7 @@ table.tbl-selisih td.num{white-space:nowrap;text-align:right;font-variant-numeri
 table.tbl-selisih td.desk{white-space:normal;overflow-wrap:break-word;min-width:150px}
 table.tbl-selisih td.cari,table.tbl-selisih th.cari{width:76px;background:#fff}
 table.tbl-selisih td.neg,table.tbl-selisih td.pos{color:#000;font-weight:400}
+table.tbl-selisih tbody tr.subtotal-rak td{background:#eef4ff!important;font-weight:800}
 table.tbl-selisih tfoot td{font-weight:700}
 table.tbl-selisih tfoot td.neg,table.tbl-selisih tfoot td.pos{color:#000;font-weight:700}
 .manual{margin-top:12px;border-top:1px dashed #cfdbee;padding-top:12px}
@@ -809,13 +810,24 @@ $('fSelisih').onsubmit=async e=>{
   const kolom=['Subdept','PLU','Barcode','Deskripsi','Kemasan','Rak','Stock\nFisik\nInput','Pencarian','Selisih\nQty SO','Selisih\nRupiah'];
   const lebarCol=['48px','60px','96px','','56px','40px','48px','76px','48px','92px'];
   const colgroup='<colgroup>'+lebarCol.map(w=>w?'<col style="width:'+w+'">':'<col>').join('')+'</colgroup>';
-  const baris=d.rows.map(r=>[r.subdept,r.plu,r.barcode,r.deskripsi,r.kemasan,r.rak,
-   r.fisik,'',r.qtySo,r.rp]);
+  const subtotal=new Map((d.kelompokRak||[]).map(g=>[String(g.rak),g]));
+  const baris=[];
+  d.rows.forEach((r,i)=>{
+   baris.push({sel:[r.subdept,r.plu,r.barcode,r.deskripsi,r.kemasan,r.rak,
+    r.fisik,'',r.qtySo,r.rp]});
+   const rakIni=String(r.rak||'-');
+   const rakBerikut=i+1<d.rows.length?String(d.rows[i+1].rak||'-'):null;
+   if(d.jenis==='allrak'&&rakBerikut!==rakIni&&subtotal.has(rakIni)){
+    const g=subtotal.get(rakIni);
+    baris.push({subtotal:true,sel:['','','','TOTAL RAK '+g.rak+' ('+g.item+' item)','',g.rak,
+     g.fisik,'',g.qtySo,g.rp]});
+   }
+  });
   const total=['','','','TOTAL','','',d.total.fisik,'',d.total.qtySo,d.total.rp];
   $('hasil').innerHTML='<div class="tblwrap"><table class="tbl-selisih">'+colgroup+'<thead><tr>'+
    kolom.map((k,i)=>'<th class="'+(i>=6&&i!==7?'num ':'')+(i===7?'cari':'')+'">'+esc(k).replace(/\n/g,'<br>')+'</th>').join('')+
    '</tr></thead><tbody>'+
-   baris.map(r=>'<tr>'+r.map(selHtml).join('')+'</tr>').join('')+
+   baris.map(r=>'<tr'+(r.subtotal?' class="subtotal-rak"':'')+'>'+r.sel.map(selHtml).join('')+'</tr>').join('')+
    '</tbody><tfoot><tr>'+total.map(selHtml).join('')+'</tr></tfoot></table></div>';
   document.querySelectorAll('[data-export]').forEach(b=>b.disabled=false);$('btnCetakServer').disabled=false;
  }catch(err){msg.className='msg err';msg.textContent=err.message}
