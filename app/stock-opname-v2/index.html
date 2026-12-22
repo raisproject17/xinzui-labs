@@ -840,7 +840,15 @@ $('btnCetakServer').onclick=async()=>{
  const msg=$('msg');msg.className='msg';msg.textContent='Print Server upload GDrive...';
  $('btnCetakServer').disabled=true;$('serverHasil').hidden=true;
  try{
-  const d=await api('/app/stock-opname-v2/api/cetak-server?'+querySelisih());
+  // Kirim rows yang sudah tampil: server tidak menarik ulang selisih
+  // (fan-out per rak + upload Drive satu invocation kena limit
+  // subrequest Workers di toko banyak rak).
+  const t=tokoParam();
+  const d=await apiPost('/app/stock-opname-v2/api/cetak-server'
+   +(t?'?toko='+encodeURIComponent(t):''),
+   {jenis:dataSelisih.jenis,rak:dataSelisih.rak||'',
+    tanggal:dataSelisih.tanggal||'',dateSo:dataSelisih.dateSo||'',
+    rows:dataSelisih.rows});
   msg.className='msg ok';msg.textContent='PDF A4 siap di GDrive. Scan QR di browser komputer server.';
   $('serverHasil').hidden=false;$('qrServer').innerHTML='';
   const qrText=d.qrText||d.webContentLink||d.webViewLink;
