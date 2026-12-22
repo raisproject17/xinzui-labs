@@ -1544,7 +1544,9 @@ $('btnCheck').onclick=async()=>{
  }catch(e){me=null;
   msg.textContent=(e&&e.message)||'LOGIN gagal, coba lagi';
   msg.className='msg err';
-  if(e.data&&e.data.crew){msg.textContent='';
+  if(e.data&&e.data.perbantuanAkun){msg.textContent='';
+   popupPerbantuanReguler(nik,e.message)}
+  else if(e.data&&e.data.crew){msg.textContent='';
    popupCard({judul:'NIK tidak dapat mengakses menu ini',teks:''})}
   else if(e.data&&e.data.perluKodeToko)$('checkKodeToko').focus()}
  finally{$('btnCheck').disabled=false}
@@ -1832,6 +1834,8 @@ $('btnLogin').onclick=async()=>{
   if(e.data&&e.data.crew){msg.textContent='';
    popupCard({judul:'NIK tidak dapat mengakses menu ini',teks:''})}
   else if(e.data&&e.data.perluKodeToko)$('checkKodeToko').focus()
+  if(e.data&&e.data.perbantuanAkun){msg.textContent='';
+   popupPerbantuanReguler(me?me.nik:'',e.message)}
   if(e.data&&e.data.deviceLimit)popupDevicePenuh(e.data,pinGagal);}
  finally{loginBerjalan=false;$('btnLogin').disabled=false;
   $('btnLoginBatal').disabled=false;$('pin').disabled=false;
@@ -1937,6 +1941,21 @@ async function perbMuatQr(){
   if(d.paket)perbPaket=d.paket;
  }catch(e){if(e.data&&e.data.paket)perbPaket=e.data.paket}
  perbGambarQr();
+}
+// NIK Perbantuan masuk form login reguler: popup arahan +
+// tombol langsung buka card PERBANTUAN (NIK terisi otomatis).
+async function popupPerbantuanReguler(nik,pesan){
+ const pilih=await popupCard({judul:'PERBANTUAN',
+  teks:pesan||'NIK Perbantuan login lewat card PERBANTUAN',
+  tombol:[{label:'TUTUP',nilai:false,kelas:'ghost'},
+   {label:'LOGIN PERBANTUAN',nilai:true}]});
+ if(!pilih)return;
+ if(nik){$('perbNik').value=nik;perbDetectNik=nik}
+ const panel=$('perbantuanDetail');
+ if(panel&&!panel.classList.contains('open'))
+  toggleCollapse('btnPerbantuan','perbantuanDetail');
+ $('perbantuanCard').scrollIntoView({behavior:'smooth'});
+ setTimeout(()=>$('perbPassword').focus(),350);
 }
 function perbPopupTolak(e){
  popupCard({judul:'PERBANTUAN',teks:(e&&e.message)||
