@@ -50,11 +50,17 @@ video{width:100%;border-radius:14px;background:#000}
 .menuapk{display:grid;grid-template-columns:1fr;gap:10px}
 .menuapk button{min-height:64px;justify-content:flex-start;padding:0 18px;font-size:16px;background:#eef4ff;color:#14213d;border:1px solid #cfdbee}
 .menuapk button small{margin-left:auto;font-weight:700;opacity:.7}
+.menuapk button:disabled,#drawer button:disabled{opacity:.38;cursor:not-allowed;filter:grayscale(1)}
+.stepbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.stepbar span{flex:1 1 0;text-align:center;font-size:11px;font-weight:900;padding:8px 2px;border-radius:99px;background:#eef4ff;color:#64748b;border:1px solid #cfdbee;white-space:nowrap}
+.stepbar span.aktif{background:#1565c0;color:#fff;border-color:#1565c0}
+.stepbar span.terkunci{opacity:.38;text-decoration:line-through}
 body{padding-bottom:16px}
 </style></head><body>
 <header class="menubar"><button type="button" id="btnBack" aria-label="Kembali">&#8592; Kembali</button><div class="judul" id="judulLayar">SO PDA</div><span class="tgl" id="tglLbl"></span><button type="button" id="btnDrawer" aria-label="Menu">&#9776;</button></header>
 <header class="topbar" hidden><img src="/xinzui-labs/assets/icon-192.png" alt="Logo XINZUI.LABS"><div><div class="portal-brand">PORTAL XINZUI.LABS 2026 V1.1.3</div><h1>SO PDA</h1><div class="toko" id="tokoLbl">Stock Opname</div></div></header>
 <main class="wrap">
+<div class="stepbar" id="stepBar"><span data-step="tanggal">1 TANGGAL</span><span data-step="menu">2 TIPE SO</span><span data-step="entry">3 ENTRY</span><span data-step="edit">4 EDIT</span><span data-step="report">5 CETAK</span></div>
 <section class="screen aktif" data-layar="tanggal" data-judul="Tanggal Stock Opname"><div class="card"><h2>Tanggal Stock Opname</h2>
 <div class="row"><input type="date" id="tanggal"><button type="button" id="btnMenu">PILIH TIPE SO</button></div>
 <div class="msg" id="statusMenu"></div>
@@ -73,7 +79,7 @@ body{padding-bottom:16px}
 <div class="row"><input id="rak" placeholder="Rak" autocomplete="off">
 <input id="q" placeholder="PLU / Barcode / Nama" autocomplete="off">
 <button type="button" id="btnCari">Cari Item</button>
-<button type="button" class="ghost" id="btnScan">Scan Barcode</button></div>
+<button type="button" class="ghost" id="btnScan">Camera</button></div>
 <div class="chips" id="rakServer"></div>
 <button type="button" id="btnAutoEntry" style="margin-top:10px;width:100%">AUTO ENTRY SESUAI OH</button>
 <div id="scanBox" hidden><video id="scanVideo" playsinline muted></video>
@@ -84,7 +90,11 @@ body{padding-bottom:16px}
 <section class="screen" data-layar="check" data-judul="CEK ENTRY"><div class="card"><h2 id="checkJudul">CEK ENTRY</h2>
 <div class="row"><input id="rakCheck" placeholder="Rak" autocomplete="off">
 <button type="button" id="btnCheck">Check Entry</button>
-<button type="button" class="ghost" id="btnEditRak">Edit SO</button></div>
+<button type="button" class="ghost" id="btnEditRak">Edit SO</button>
+<button type="button" class="ghost" id="btnCameraEdit">Camera</button></div>
+<div class="chips" id="rakEdit"></div>
+<div id="scanBoxEdit" hidden><video id="scanVideoEdit" playsinline muted></video>
+<button type="button" class="ghost" id="btnScanStopEdit">Tutup Camera</button></div>
 <div class="msg" id="msgCheck"></div><div id="checkTabel"></div>
 <button type="button" id="btnSimpanEdit" hidden>SIMPAN EDIT</button></div></section>
 
@@ -128,7 +138,7 @@ body{padding-bottom:16px}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const JENIS={GRAND:'SO Grand',PARTIAL:'SO Partial',CUSTOMIZE:'SO Customize',ITEM_NON_SALES:'Item Non Sales',SERAH_TERIMA_SHIFT:'Serah Terima Shift'};
-let jenisAktif='',itemsEntry=[],itemsEdit=[],jadwalData=null,rakServerList=[];
+let jenisAktif='',itemsEntry=[],itemsEdit=[],jadwalData=null,rakServerList=[],sudahProses=false;const MENU_TERKUNCI=['entry','check','checkdata'];
 function tokoParam(){try{return localStorage.getItem('cekexp_store')||''}catch(e){return ''}}
 function withToko(path){const t=tokoParam();return path+(t?(path.includes('?')?'&':'?')+'toko='+encodeURIComponent(t):'')}
 async function api(path,opts){const r=await fetch(withToko(path),Object.assign({headers:{Accept:'application/json','Content-Type':'application/json'}},opts||{}));
@@ -152,11 +162,12 @@ function tabelItem(items,kelasQty){
  return '<div class="tblwrap"><table><thead><tr><th>PLU</th><th>Barcode</th><th>Deskripsi</th><th>Rak</th><th>Qty Fisik</th></tr></thead><tbody>'+
  items.map((x,i)=>'<tr><td>'+esc(x.plu)+'</td><td>'+esc(x.barcode||'-')+'</td><td>'+esc(x.deskripsi)+'</td><td>'+esc(x.rak||'-')+'</td><td><input class="'+kelasQty+'" data-i="'+i+'" type="number" min="0" step="any" value="'+esc(x.qty??'')+'" placeholder="Qty"></td></tr>').join('')+
  '</tbody></table></div>'}
-async function muatMenu(){pesan('statusMenu','Memuat...');
- try{const d=await api('/app/so-pda/api/menu?tanggal='+$('tanggal').value);
+async function muatMenu(segar){pesan('statusMenu','Memuat...');
+ try{const d=await api('/app/so-pda/api/menu?tanggal='+$('tanggal').value+(segar?'&segar=1':''));
+  sudahProses=!!d.sudahProses;terapkanTahap();
   jadwalData=d.jadwal;rakServerList=(d.rakHariIni||[]).map(x=>x.rak);renderRakServer();
   const m=d.menu||{};
-  pesan('statusMenu','Jenis SO server: '+(m.jenisSo??'-')+' · Entry: '+(m.entryProcess??'-')+
+  pesan('statusMenu',(sudahProses?'SO sudah diproses · menu Edit dan seterusnya · ':'')+'Jenis SO server: '+(m.jenisSo??'-')+' · Entry: '+(m.entryProcess??'-')+
    (d.jenisServer&&d.jenisServer.length?' · '+d.jenisServer.map(x=>x.soName).join(', '):''),'ok');
   $('menuJenis').innerHTML=Object.keys(JENIS).map(k=>{
    let sub='';
@@ -177,8 +188,25 @@ async function pilihJenis(k){jenisAktif=k;
   const teknis=/strftime|traceback|object has no attribute|exception/i.test(d.pesan||'');
   pesan('msgEntry',(d.lanjut||teknis)?JENIS[k]+' siap':(d.pesan||'Belum bisa entry'),(d.lanjut||teknis)?'ok':'err');
  }catch(e){pesan('msgEntry',e.message,'err')}
- renderRakServer();navKe('menu')}
+ renderRakServer();terapkanTahap();if(sudahProses){navKe('edit');if(rakServerList.length&&!$('rakCheck').value)$('rakCheck').value=rakServerList[0];renderRakEdit()}else navKe('menu')}
 
+function terapkanTahap(){
+ document.querySelectorAll('[data-nav]').forEach(b=>{
+  const kunci=sudahProses&&MENU_TERKUNCI.includes(b.dataset.nav);
+  b.disabled=kunci;b.setAttribute('aria-disabled',kunci?'true':'false');
+  const sm=b.querySelector('small');
+  if(sm)sm.textContent=kunci?'TERKUNCI':(b.dataset.nav==='report'&&b.closest('.menuapk')?'PREVIEW':'\u203a')});
+ document.querySelectorAll('#stepBar [data-step]').forEach(el=>{
+  el.classList.toggle('terkunci',sudahProses&&el.dataset.step==='entry')});
+ renderRakEdit();
+}
+function renderRakEdit(){
+ const el=$('rakEdit');if(!el)return;
+ el.innerHTML=rakServerList.map(r=>'<button type="button" class="chip'+
+  (r===$('rakCheck').value.trim().toUpperCase()?' aktif':'')+'" data-rakedit="'+esc(r)+'">'+esc(r)+'</button>').join('');
+ el.querySelectorAll('[data-rakedit]').forEach(b=>b.onclick=()=>{
+  $('rakCheck').value=b.dataset.rakedit;renderRakEdit();$('btnEditRak').click()});
+}
 function renderRakServer(){
  const rakJenis=jenisAktif==='PARTIAL'?(jadwalData&&jadwalData.partial||[]):
   jenisAktif==='CUSTOMIZE'?(jadwalData&&jadwalData.customize||[]):rakServerList;
@@ -231,6 +259,9 @@ $('btnSimpanEntry').onclick=async()=>{normalisasiJenisRak();const items=ambilQty
    {konfirmasi:true,tanggal:$('tanggal').value,jenis:jenisAktif,
     rak:$('rak').value.trim(),items})});
   pesan('msgEntry','Entry tersimpan server · '+d.jumlah+' item','ok');
+  await muatMenu(true);
+  if(sudahProses){navKe('edit');pesan('msgCheck','SO sudah diproses · lanjut Edit SO','ok')}
+  else{$('rakCheck').value=$('rak').value;navKe('check');$('btnCheck').click()}
  }catch(e){pesan('msgEntry',e.message,'err')}};
 $('btnCheck').onclick=async()=>{pesan('msgCheck','Memuat...');$('btnSimpanEdit').hidden=true;
  try{const d=await api('/app/so-pda/api/check?tanggal='+$('tanggal').value+
@@ -279,26 +310,47 @@ $('btnReport').onclick=async()=>{pesan('msgReport','Memuat report...');
   $('reportTabel').innerHTML=d.baris.length?tabel(d.kolom,d.baris):'';
   pesan('msgReport',d.judul+' · '+d.totalBaris+' baris','ok');
  }catch(e){pesan('msgReport',e.message,'err')}};
-// Scan barcode kamera: BarcodeDetector bawaan browser bila mendukung.
+// Camera: bridge APK bila ada, selain itu BarcodeDetector browser.
 let scanStream=null,scanTimer=null;
 async function stopScan(){if(scanTimer)clearInterval(scanTimer);scanTimer=null;
  if(scanStream)scanStream.getTracks().forEach(t=>t.stop());scanStream=null;
- $('scanBox').hidden=true}
-$('btnScan').onclick=async()=>{
+ $('scanBox').hidden=true;$('scanBoxEdit').hidden=true}
+function hasilCamera(nilai,mode){
+ const v=String(nilai||'').trim();if(!v)return;
+ if(mode==='edit'){
+  const i=itemsEdit.findIndex(x=>String(x.barcode)===v||String(x.plu)===v.replace(/\D/g,''));
+  if(i<0){pesan('msgCheck','Barcode '+v+' tidak ada di rak ini','err');return}
+  const inp=document.querySelector('.qtyEdit[data-i="'+i+'"]');
+  if(inp){inp.scrollIntoView({behavior:'smooth',block:'center'});inp.focus();inp.select()}
+  pesan('msgCheck','Barcode terbaca: '+v,'ok');return}
+ $('q').value=v;cariItem();
+}
+async function bukaCamera(mode){
+ const msgId=mode==='edit'?'msgCheck':'msgEntry';
+ const bridge=window.XinzuiNative;
+ const fn=bridge&&(bridge.scanBarcode||bridge.openScanner||bridge.scan);
+ if(typeof fn==='function'){
+  try{const r=await fn.call(bridge);const v=typeof r==='string'?r:(r&&(r.barcode||r.value||r.rawValue));
+   if(v){hasilCamera(v,mode);return}}catch(e){}}
  if(!('BarcodeDetector' in window)||!navigator.mediaDevices){
-  pesan('msgEntry','Scan kamera tidak didukung browser ini','err');return}
+  pesan(msgId,'Camera tidak didukung, ketik PLU / Barcode manual','err');
+  (mode==='edit'?$('rakCheck'):$('q')).focus();return}
  try{scanStream=await navigator.mediaDevices.getUserMedia(
-   {video:{facingMode:'environment'}});
-  const video=$('scanVideo');video.srcObject=scanStream;await video.play();
-  $('scanBox').hidden=false;
+   {video:{facingMode:{ideal:'environment'}},audio:false});
+  const box=mode==='edit'?$('scanBoxEdit'):$('scanBox');
+  const video=mode==='edit'?$('scanVideoEdit'):$('scanVideo');
+  video.srcObject=scanStream;await video.play();box.hidden=false;
+  box.scrollIntoView({behavior:'smooth',block:'center'});
   let det;try{det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39','qr_code']})}
   catch(e){det=new BarcodeDetector()}
   scanTimer=setInterval(async()=>{try{const codes=await det.detect(video);
-   if(codes&&codes.length&&codes[0].rawValue){$('q').value=codes[0].rawValue;
-    await stopScan();cariItem()}}catch(e){}},300);
- }catch(e){pesan('msgEntry','Kamera tidak bisa dibuka','err')}};
-$('btnScanStop').onclick=stopScan;
-$('btnMenu').onclick=muatMenu;$('btnCari').onclick=cariItem;$('btnAutoEntry').onclick=autoEntry;
+   if(codes&&codes.length&&codes[0].rawValue){const v=codes[0].rawValue;
+    await stopScan();hasilCamera(v,mode)}}catch(e){}},300);
+ }catch(e){pesan(msgId,'Camera tidak bisa dibuka, izinkan camera','err')}}
+$('btnScan').onclick=()=>bukaCamera('entry');
+$('btnCameraEdit').onclick=()=>bukaCamera('edit');
+$('btnScanStop').onclick=stopScan;$('btnScanStopEdit').onclick=stopScan;
+$('btnMenu').onclick=()=>muatMenu(true);$('btnCari').onclick=cariItem;$('btnAutoEntry').onclick=autoEntry;
 $('tanggal').value=new Date(Date.now()+7*3600000).toISOString().slice(0,10);
 window.addEventListener('beforeinstallprompt',e=>e.preventDefault());
 const sheet=$('sheet'),backdrop=$('sheetBackdrop');
@@ -317,9 +369,15 @@ function tampilLayar(nama){
  if(nama==='edit')$('checkJudul').textContent='EDIT SO';
  $('btnBack').style.visibility=tumpukan.length>1?'visible':'hidden';
  document.querySelectorAll('#drawer [data-nav]').forEach(b=>b.classList.toggle('aktif',b.dataset.nav===nama));
+ document.querySelectorAll('#stepBar [data-step]').forEach(el=>{
+  const aktif=el.dataset.step===nama||(nama==='check'&&el.dataset.step==='entry')||(nama==='checkdata'&&el.dataset.step==='entry')||(nama==='utility'&&el.dataset.step==='report');
+  el.classList.toggle('aktif',aktif)});
  window.scrollTo(0,0);
 }
 function navKe(nama){
+ if(sudahProses&&MENU_TERKUNCI.includes(nama)){
+  tampilLayar('menu');tutupDrawer();
+  pesan('statusMenu','SO sudah diproses · menu Edit dan seterusnya','err');return}
  if(tumpukan[tumpukan.length-1]!==nama){tumpukan.push(nama);history.pushState({layar:nama},'',location.pathname+'#'+nama)}
  tampilLayar(nama);tutupDrawer();
 }
@@ -338,8 +396,12 @@ window.addEventListener('popstate',e=>{
 function tutupDrawer(){$('drawer').hidden=true;$('drawerBackdrop').hidden=true}
 $('btnDrawer').onclick=()=>{const b=$('drawer').hidden;$('drawer').hidden=!b;$('drawerBackdrop').hidden=!b};
 $('drawerBackdrop').onclick=tutupDrawer;
-document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>navKe(b.dataset.nav));
-$('tanggal').addEventListener('change',()=>{$('tglLbl').textContent=$('tanggal').value});
+document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{
+ if(b.disabled)return;navKe(b.dataset.nav);
+ if(b.dataset.nav==='entry'&&jenisAktif&&$('rak').value.trim()&&!itemsEntry.length)autoEntry();
+ if(b.dataset.nav==='edit'){renderRakEdit();
+  if(rakServerList.length&&!$('rakCheck').value){$('rakCheck').value=rakServerList[0];renderRakEdit()}}});
+$('tanggal').addEventListener('change',()=>{$('tglLbl').textContent=$('tanggal').value;jenisAktif='';itemsEntry=[];muatMenu(true)});
 history.replaceState({layar:'tanggal'},'',location.pathname+'#tanggal');
 tampilLayar('tanggal');
 $('tglLbl').textContent=$('tanggal').value;
