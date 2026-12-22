@@ -93,18 +93,20 @@ async function detail(plu){const hit=cacheDetail.get('plu:'+plu);
 async function tampilDetail(x){const msg=$('msg');msg.className='msg';msg.textContent='Memuat...';
  try{
  $('detailCard').hidden=false;$('dNama').textContent=x.nama||'Detail';
- const harga1=(x.hargaJual&&x.hargaJual[0])?rp(x.hargaJual[0].harga):'-';
+ const harga1=x.hargaJual?((x.hargaJual[0])?rp(x.hargaJual[0].harga):'-'):'Memuat...';
  const info=[['Barcode',x.barcode],['PLU',x.plu],['Description',x.nama],['Stock',x.oh],
  ['RH',x.returnDay],['Umur',x.umurProduct],['Subdept',x.subdept],['Category',x.category],
- ['Tag',x.tag],['Supplier',x.supplier],['HPP',rp2(x.hpp)||'-'],['Harga',harga1],
+ ['Tag',x.tag],['Supplier',x.supplier],['HPP',x.hpp==null?'Memuat...':(rp2(x.hpp)||'-')],['Harga',harga1],
  ['Planogram',(x.rak&&x.rak.length?x.rak.join(', '):(x.planogram||'Memuat...'))]];
  let h='<div class="item-card"><div class="item-img">'+(x.gambar?
    '<img src="'+esc(x.gambar)+'" alt="'+esc(x.nama||'')+'" fetchpriority="high" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add(\'muat\')" onerror="this.parentNode.innerHTML=\'<span class=&quot;img-ph&quot;>Tidak ada gambar</span>\'">'
    :'<span class="img-ph">Tidak ada gambar</span>')+'</div><div class="item-info">'+
-   info.map(([k,v])=>'<div class="kv2"><span>'+esc(k)+'</span><b>'+esc(v??'-')+'</b></div>').join('')+'</div></div>';
+   info.map(([k,v])=>'<div class="kv2" data-k="'+esc(k)+'"><span>'+esc(k)+'</span><b>'+esc(v??'-')+'</b></div>').join('')+'</div></div>';
  h+='<div id="hargaBeliBox"></div>';
- h+='<h2 style="margin-top:18px">Ringkasan Mutasi</h2>'+tabelHtml(['Tanggal','Awal','Terima','Retur','Koreksi','Jual','Akhir','Diff'],
-   x.mutasi.map(r=>[r.tanggal,r.awal,r.terima,r.retur,r.koreksi,r.jual,r.akhir,r.diff]));
+ h+='<h2 style="margin-top:18px">Ringkasan Mutasi</h2><div id="mutasiBox">'+
+   (x.mutasi?tabelHtml(['Tanggal','Awal','Terima','Retur','Koreksi','Jual','Akhir','Diff'],
+   x.mutasi.map(r=>[r.tanggal,r.awal,r.terima,r.retur,r.koreksi,r.jual,r.akhir,r.diff]))
+   :'<div class="msg">Memuat...</div>')+'</div>';
  h+='<h2 style="margin-top:18px">Kontainer</h2><div id="kontainerBox">'+
    (x.kontainer?tabelHtml(['Tiba','Kontainer'],x.kontainer.map(r=>[r.tiba,r.kontainer])):'<div class="msg">Memuat...</div>')+'</div>';
  $('detail').innerHTML=h;msg.textContent='';
@@ -117,6 +119,13 @@ async function muatLanjutan(x){
  try{const d=await api('/app/inventory/api/detail-lanjutan?plu='+encodeURIComponent(x.plu));
   const kb=$('kontainerBox');
   if(kb)kb.innerHTML=tabelHtml(['Tiba','Kontainer'],(d.kontainer||[]).map(r=>[r.tiba,r.kontainer]));
+  const mb=$('mutasiBox');
+  if(mb)mb.innerHTML=tabelHtml(['Tanggal','Awal','Terima','Retur','Koreksi','Jual','Akhir','Diff'],
+   (d.mutasi||[]).map(r=>[r.tanggal,r.awal,r.terima,r.retur,r.koreksi,r.jual,r.akhir,r.diff]));
+  const setInfo=(k,v)=>{const el=document.querySelector('.item-info .kv2[data-k="'+k+'"] b');
+   if(el)el.textContent=v};
+  if(d.hargaJual)setInfo('Harga',d.hargaJual[0]?rp(d.hargaJual[0].harga):'-');
+  if('hpp' in d)setInfo('HPP',rp2(d.hpp)||'-');
   if(d.rak&&d.rak.length){const sel=document.querySelectorAll('.item-info .kv2 b');
    // Baris terakhir info = Planogram
    if(sel.length)sel[sel.length-1].textContent=d.rak.join(', ')}
@@ -126,7 +135,8 @@ async function muatLanjutan(x){
     ['Disc 1',d.hargaBeli.disc1],['Disc 2',d.hargaBeli.disc2],['Disc 5',d.hargaBeli.disc5]]
    .map(([k,v])=>'<div class="kv"><b>'+esc(k)+'</b><span>'+esc(v??'-')+'</span></div>').join('')+'</div>'
    :'<div class="msg">-</div>')}
- }catch(e){const kb=$('kontainerBox');if(kb)kb.innerHTML='<div class="msg">Tidak ada data</div>'}
+ }catch(e){const kb=$('kontainerBox');if(kb)kb.innerHTML='<div class="msg">Tidak ada data</div>';
+  const mb=$('mutasiBox');if(mb)mb.innerHTML='<div class="msg">Tidak ada data</div>'}
 }
 let scanStream=null,scanTimer=null,scanToken=0;
 function stopScan(){scanToken++;if(scanTimer)clearInterval(scanTimer);scanTimer=null;

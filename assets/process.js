@@ -34,12 +34,14 @@
         'border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}' +
         'button,.btn{border-radius:999px}' +
         'table{background:rgba(255,255,255,.45)}th{background:rgba(255,255,255,.65)}' +
-        '@media(max-width:900px){.topbar{position:sticky;top:0;z-index:60;' +
+        '@media(max-width:900px){body{background-attachment:scroll}' +
+        '.card,.panel,.sheet,.modal-card{backdrop-filter:blur(8px) saturate(140%);-webkit-backdrop-filter:blur(8px) saturate(140%)}' +
+        '.topbar{position:sticky;top:0;z-index:60;' +
         'padding-top:calc(env(safe-area-inset-top,0px) + 14px)!important;' +
         'transition:padding .25s ease,background .25s ease,box-shadow .25s ease}' +
         'body.xz-scrolled .topbar{padding-top:calc(env(safe-area-inset-top,0px) + 6px)!important;' +
         'padding-bottom:6px!important;background:rgba(255,255,255,.55)!important;' +
-        'backdrop-filter:blur(20px) saturate(165%);-webkit-backdrop-filter:blur(20px) saturate(165%);' +
+        'backdrop-filter:blur(10px) saturate(145%);-webkit-backdrop-filter:blur(10px) saturate(145%);' +
         'box-shadow:0 10px 28px rgba(28,33,40,.14)}' +
         'body.xz-scrolled .topbar img{transform:scale(.82)}' +
         '.topbar img{transition:transform .25s ease}}' +
