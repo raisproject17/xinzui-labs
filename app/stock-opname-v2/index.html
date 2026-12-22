@@ -63,6 +63,9 @@ table.tbl-selisih td.neg,table.tbl-selisih td.pos{color:#000;font-weight:400}
 table.tbl-selisih tbody tr.subtotal-rak td{background:#eef4ff!important;font-weight:800}
 table.tbl-selisih tfoot td{font-weight:700}
 table.tbl-selisih tfoot td.neg,table.tbl-selisih tfoot td.pos{color:#000;font-weight:700}
+table.tbl-selisih.kelompok tbody td{border-top:0;border-bottom:0}
+table.tbl-selisih.kelompok tbody tr.subtotal-rak td{border-top:2px solid #000;border-bottom:2px solid #000}
+table.tbl-selisih.kelompok tfoot td{border-top:2px solid #000}
 .manual{margin-top:12px;border-top:1px dashed #cfdbee;padding-top:12px}
 .rak-list{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
 @media(max-width:560px){.rak-list{grid-template-columns:1fr}}
@@ -824,7 +827,7 @@ $('fSelisih').onsubmit=async e=>{
    }
   });
   const total=['','','','TOTAL','','',d.total.fisik,'',d.total.qtySo,d.total.rp];
-  $('hasil').innerHTML='<div class="tblwrap"><table class="tbl-selisih">'+colgroup+'<thead><tr>'+
+  $('hasil').innerHTML='<div class="tblwrap"><table class="tbl-selisih'+(d.jenis==='allrak'?' kelompok':'')+'">'+colgroup+'<thead><tr>'+
    kolom.map((k,i)=>'<th class="'+(i>=6&&i!==7?'num ':'')+(i===7?'cari':'')+'">'+esc(k).replace(/\n/g,'<br>')+'</th>').join('')+
    '</tr></thead><tbody>'+
    baris.map(r=>'<tr'+(r.subtotal?' class="subtotal-rak"':'')+'>'+r.sel.map(selHtml).join('')+'</tr>').join('')+
@@ -909,9 +912,15 @@ function renderPngSelisih(d){
  // Garis vertikal antar kolom
  let vx=x0;
  for(let c=0;c<lebar.length-1;c++){vx+=lebar[c];ctx.moveTo(vx,yTop);ctx.lineTo(vx,yEnd)}
- // Garis horizontal antar baris data
+ // Garis horizontal: mode kelompok rak hanya batas TOTAL RAK,
+ // bukan setiap baris item.
  if(rowH>=3.2){
-  for(let i=1;i<rows.length;i++){const hy=yTop+headerH+i*rowH;ctx.moveTo(x0,hy);ctx.lineTo(x0+tableW,hy)}
+  rows.forEach((r,i)=>{
+   if(d.jenis==='allrak'&&!r.subtotal)return;
+   if(i===0)return;
+   const hy=yTop+headerH+i*rowH;ctx.moveTo(x0,hy);ctx.lineTo(x0+tableW,hy);
+   if(r.subtotal){const hy2=hy+rowH;ctx.moveTo(x0,hy2);ctx.lineTo(x0+tableW,hy2)}
+  });
  }
  ctx.stroke();
  // Header multi-baris bold
