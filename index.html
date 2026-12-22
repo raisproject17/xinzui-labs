@@ -13,7 +13,7 @@
 // -> Beranda langsung tampil dari paint pertama, landing/login tidak
 // sempat muncul. /me tetap jadi penentu akhir di init.
 try{
- window.__XZ_VERSI_FITUR=190;
+ window.__XZ_VERSI_FITUR=191;
  // Update fitur paksa logout: sesi dari versi lama dibersihkan
  // hint-nya (device/S&K/FCM tidak disentuh), server menolak token
  // lama, user login ulang di tampilan terbaru.
@@ -778,7 +778,7 @@ function simpanSesiUi(){
   nik:me.nik,nama:me.nama,jabatan:me.jabatan,kodeToko:me.kodeToko,
   namaToko:me.namaToko,kodeBranch:me.kodeBranch,namaBranch:me.namaBranch,
   branch:me.branch,aktif:!!me.aktif,free:!!me.free,taskForce:!!me.taskForce,crew:!!me.crew,
-  userKhusus:!!me.userKhusus,semuaToko:!!me.semuaToko,clerkAkses:!!me.clerkAkses,ohAkses:!!me.ohAkses,
+  userKhusus:!!me.userKhusus,semuaToko:!!me.semuaToko,perbantuan:!!me.perbantuan,clerkAkses:!!me.clerkAkses,ohAkses:!!me.ohAkses,
   menuDisable:me.menuDisable||[],entitlements:me.entitlements||{},
   masaAktif:me.masaAktif||null,jumlahDevice:me.jumlahDevice||0,
   maxDevice:me.maxDevice||1,sesiBerakhir:me.sesiBerakhir||null,testAdmin:!!me.testAdmin,
@@ -885,7 +885,10 @@ function renderApps(){
  if(!apps.length){$('appGrid').innerHTML='<div class="card">Memuat aplikasi…</div>';return}
  const masuk=!!(me&&me.loggedIn);
  const CREW_APPS=['planogram','report-23-24','jadwal-so','daily-performance','music-mp3','forum','inventory'];
- const daftar=me&&me.crew?apps.filter(a=>CREW_APPS.includes(a.id)):apps;
+ const PERBANTUAN_APPS=['inventory','planogram','mutasi-per-plu','stock-opname-v2','report-39','so-pda','music-mp3','forum'];
+ const daftar=me&&me.crew?apps.filter(a=>CREW_APPS.includes(a.id))
+  :me&&me.perbantuan?apps.filter(a=>PERBANTUAN_APPS.includes(a.id))
+   .sort((a,b)=>PERBANTUAN_APPS.indexOf(a.id)-PERBANTUAN_APPS.indexOf(b.id)):apps;
  $('appGrid').innerHTML=daftar.map(a=>({a,i:apps.indexOf(a)})).filter(x=>x.a.status!=='nonaktif').map(({a,i})=>{
   const kunci=masuk&&appPremiumWajib(a)&&!aksesApp(a);
   const kuning=['coming-soon','akses-cctv','stock-opname','so-pda'].includes(a.id)||a.status==='coming-soon';
@@ -1426,9 +1429,9 @@ function renderPaket(){
   (payPkg&&String(p.id)===String(payPkg.id)?' terpilih':'')+'" data-pkg="'+i+
   '" aria-pressed="'+(payPkg&&String(p.id)===String(payPkg.id))+'"><b>'+esc(p.nama)+'</b>'+rp(p.harga)+
   '<br><span>'+esc(p.hari)+' hari \u00b7 '+(p.maxDevice||1)+' device \u00b7 '+
-  esc(p.semuaToko?(p.keterangan||'Akses Semua Toko / Switch Toko'):'1 Toko')+
+  esc(p.semuaToko?(p.keterangan||'semua toko / switch toko'):'1 Toko')+
   (p.keterangan&&!p.semuaToko?' \u00b7 '+esc(p.keterangan):'')+
-  ((p.menuDisable||[]).length?' \u00b7 tidak bisa akses - '+
+  (!p.semuaToko&&(p.menuDisable||[]).length?' \u00b7 tidak bisa akses - '+
    (p.menuDisable||[]).map(id=>id==='clerk'?'Clerk 0rp':((apps||[]).find(a=>a.id===id)||{}).nama||id).join(', '):
    (/premium/i.test(p.nama||'')?' \u00b7 Clerk 0rp device pertama':''))+
   '</span></button>').join('');
@@ -1439,9 +1442,9 @@ function renderPaket(){
   const disable=(payPkg.menuDisable||[]).map(id=>namaMenu[id]||id);
   $('payNominal').textContent=payPkg.nama+' \u00b7 '+payPkg.hari+' hari \u00b7 '+rp(payPkg.harga)+
    ' \u00b7 '+(payPkg.maxDevice||1)+' device \u00b7 '+
-   (payPkg.semuaToko?(payPkg.keterangan||'Akses Semua Toko / Switch Toko'):'1 Toko')+
+   (payPkg.semuaToko?(payPkg.keterangan||'semua toko / switch toko'):'1 Toko')+
    (payPkg.keterangan&&!payPkg.semuaToko?' \u00b7 '+payPkg.keterangan:'')+
-   (disable.length?' \u00b7 tidak bisa akses - '+
+   (!payPkg.semuaToko&&disable.length?' \u00b7 tidak bisa akses - '+
     disable.map(x=>/clerk/i.test(x)?'Clerk 0rp':x).join(', '):
     (/premium/i.test(payPkg.nama||'')?' \u00b7 Clerk 0rp device pertama':''));
   if(payPkg.qrDinamis){const gambarQr=()=>{try{const q=qrcode(0,'M');
@@ -2065,7 +2068,7 @@ function sidikPortal(m,c){
   me:m?{nik:m.nik,nama:m.nama,jabatan:m.jabatan,kodeToko:m.kodeToko,
    namaToko:m.namaToko,kodeBranch:m.kodeBranch,namaBranch:m.namaBranch,
    aktif:m.aktif,free:m.free,taskForce:m.taskForce,
-   userKhusus:m.userKhusus,semuaToko:m.semuaToko,clerkAkses:m.clerkAkses,ohAkses:m.ohAkses,
+   userKhusus:m.userKhusus,semuaToko:m.semuaToko,perbantuan:m.perbantuan,clerkAkses:m.clerkAkses,ohAkses:m.ohAkses,
    menuDisable:m.menuDisable||[],entitlements:m.entitlements||{},
    masaAktif:m.masaAktif,jumlahDevice:m.jumlahDevice,
    maxDevice:m.maxDevice,clerkTrial:m.clerkTrial,soTrial:m.soTrial,
