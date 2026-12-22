@@ -864,7 +864,17 @@ function renderPngSelisih(d){
  const lebar0=[34,40,72,150,38,30,44,52,44,72];
  const totalL=lebar0.reduce((a,b)=>a+b,0);
  const lebar=lebar0.map(w=>w*(tableW/totalL));
- const rows=(d.rows||[]).map(r=>[r.subdept,r.plu,r.barcode,r.deskripsi,r.kemasan,r.rak,r.fisik,'',r.qtySo,r.rp]);
+ const subtotalPng=new Map((d.kelompokRak||[]).map(g=>[String(g.rak),g]));
+ const rows=[];
+ (d.rows||[]).forEach((r,i)=>{
+  rows.push({sel:[r.subdept,r.plu,r.barcode,r.deskripsi,r.kemasan,r.rak,r.fisik,'',r.qtySo,r.rp]});
+  const rakIni=String(r.rak||'-');
+  const rakBerikut=i+1<d.rows.length?String(d.rows[i+1].rak||'-'):null;
+  if(d.jenis==='allrak'&&rakBerikut!==rakIni&&subtotalPng.has(rakIni)){
+   const g=subtotalPng.get(rakIni);
+   rows.push({subtotal:true,sel:['','','','TOTAL RAK '+g.rak+' ('+g.item+' item)','',g.rak,g.fisik,'',g.qtySo,g.rp]});
+  }
+ });
  const total=['','','','TOTAL','','',d.total?d.total.fisik:'','',d.total?d.total.qtySo:'',d.total?d.total.rp:''];
  const headerLines=kolom.map(k=>String(k).split('\n'));
  const headerMaks=Math.max(1,...headerLines.map(l=>l.length));
@@ -879,7 +889,7 @@ function renderPngSelisih(d){
  ctx.font='bold 14px '+FAM;
  ctx.fillText('Selisih Stock Opname',x0,30);
  ctx.font='9px '+FAM;
- const sub='Toko '+((d.toko&&d.toko.kodeToko)||'')+' '+((d.toko&&d.toko.namaToko)||'')+' - Tanggal SO '+(d.dateSo||'')+' - DC '+(d.dcId||'-')+' - '+rows.length+' item selisih';
+ const sub='Toko '+((d.toko&&d.toko.kodeToko)||'')+' '+((d.toko&&d.toko.namaToko)||'')+' - Tanggal SO '+(d.dateSo||'')+' - DC '+(d.dcId||'-')+' - '+((d.rows||[]).length)+' item selisih';
  ctx.fillText(fit(sub,tableW),x0,45);
  const yTop=54,yBot=PH-22,availH=yBot-yTop;
  const totalUnit=headerMaks+rows.length+1;
@@ -929,7 +939,7 @@ function renderPngSelisih(d){
    cx+=lebar[c];
   });
  };
- rows.forEach((r,i)=>gambarBaris(r,yTop+headerH+i*rowH,false));
+ rows.forEach((r,i)=>gambarBaris(r.sel,yTop+headerH+i*rowH,!!r.subtotal));
  gambarBaris(total,yTotal,true);
  return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Gagal membuat gambar PNG')),'image/png'));
 }
