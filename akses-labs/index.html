@@ -309,11 +309,10 @@ label.check input{width:auto;height:auto}
 <div id="userForm" hidden>
 <div id="userEditDetail"></div>
 <div class="user-edit-grid"><label>NIK<input id="uNik" placeholder="NIK" aria-label="NIK"></label>
-<label>Aplikasi<select id="uApp" aria-label="Aplikasi"><option value="all">SEMUA APLIKASI</option><option value="clerk">CLERK 0 RP</option><option value="check-oh">OH / STOCK OPNAME</option></select></label>
-<label>Hari<input id="uHari" type="number" value="30" aria-label="Hari"></label>
-<label>Device<input id="uDevice" type="number" value="1" aria-label="Device"></label>
+<label>Paket<select id="uPaket" aria-label="Paket"></select></label>
+<label>Masa Aktif<input id="uSampai" type="date" aria-label="Masa Aktif"></label>
 <label>Kode Toko<input id="uScope" placeholder="Kode Toko" aria-label="Kode Toko" style="text-transform:uppercase"></label></div>
-<div class="actions"><button id="btnGrant">AKTIFKAN</button><button class="red" id="btnRevoke">CABUT</button>
+<div class="actions"><button id="btnGrant">SIMPAN PAKET</button><button class="red" id="btnRevoke">CABUT</button>
 <button class="ghost" id="btnResetDevice">RESET DEVICE</button><button class="ghost" id="btnSwitchToko">SWITCH TOKO</button></div>
 <div class="actions"><button class="ghost" id="btnUserKhusus">USER KHUSUS</button>
 <button class="red" id="btnBlokir">BLOKIR</button><button class="ghost" id="btnBukaBlokir">BUKA BLOKIR</button></div>
@@ -1127,8 +1126,8 @@ async function adminAction(body){
   if(window.toastAdmin)toastAdmin(d.pesan||'Berhasil');
   loadStatRingkas(true);loadOverview(true);
   return d}catch(e){alert(e.message)}}
-const uBody=()=>({nik:$('uNik').value,app:$('uApp').value,hari:Number($('uHari').value),maxDevice:Number($('uDevice').value),tokoScope:$('uScope').value});
-$('btnGrant').onclick=()=>adminAction({aksi:'grant',...uBody()});
+const uBody=()=>({nik:$('uNik').value,app:'all',paketId:$('uPaket').value,berlakuSampai:$('uSampai').value,tokoScope:$('uScope').value});
+$('btnGrant').onclick=()=>adminAction({aksi:'user-paket',...uBody()});
 $('btnRevoke').onclick=async()=>{if(await konfirmasiCard('Cabut akses user ini?'))adminAction({aksi:'revoke',...uBody()})};
 $('btnResetDevice').onclick=async()=>{if(await konfirmasiCard('Reset device user ini?'))adminAction({aksi:'reset-device',...uBody()})};
 $('btnUserKhusus').onclick=()=>adminAction({aksi:'user-khusus',nik:$('uNik').value,aktif:true});
@@ -2198,6 +2197,22 @@ if(document.body.classList.contains('authed')&&!$('chatCard').hidden)
     $('userForm').hidden = true;
     $('uNik').value = u.nik;
     if (u.kodeToko) $('uScope').value = u.kodeToko;
+    var daftarPaket = (overview && (overview.priceList ||
+      (overview.catalog && overview.catalog.portal))) || [];
+    $('uPaket').innerHTML = daftarPaket.map(function (p) {
+      return '<option value="' + esc(p.id) + '">' + esc(p.nama) +
+        ' · Rp' + Number(p.harga || 0).toLocaleString('id-ID') +
+        ' · ' + esc(p.maxDevice || 1) + ' device</option>';
+    }).join('');
+    var entAll = u.ent.find(function (r) { return r.app === 'all'; });
+    var paketKini = daftarPaket.find(function (p) {
+      return entAll && p.id === entAll.paket_id;
+    }) || daftarPaket.find(function (p) {
+      return entAll && Number(p.maxDevice) === Number(entAll.max_device) &&
+        Number(p.maxDevice) > 1;
+    }) || daftarPaket[1] || daftarPaket[0];
+    if (paketKini) $('uPaket').value = paketKini.id;
+    $('uSampai').value = u.sampai ? String(u.sampai).slice(0, 10) : '';
     var ent = u.ent.length ? u.ent.map(function (r) {
       return esc(r.app === 'all' ? 'SEMUA APLIKASI' : r.app) + ' · ' +
         (aktifSampai(r) ? 'AKTIF' : 'NONAKTIF') +
@@ -2222,7 +2237,8 @@ if(document.body.classList.contains('authed')&&!$('chatCard').hidden)
           var model = [d.merk, d.model].filter(Boolean).join(' ');
           return '<div style="border:1px solid #dbe4f5;border-radius:12px;' +
             'padding:10px;margin:6px 0">' +
-            '<div><b>ID DEVICE</b> ' + esc(d.idPendek || '-') + '</div>' +
+            '<div><b>ID DEVICE</b> ' + esc(d.idPendek || '-') +
+            (d.clerk ? ' · <b>CLERK</b>' : '') + '</div>' +
             '<div><b>SUMBER</b> ' + esc(sumber) +
             (model ? ' · <b>MODEL</b> ' + esc(model) : '') +
             (d.android ? ' · <b>ANDROID</b> ' + esc(d.android) : '') +
@@ -2250,6 +2266,7 @@ if(document.body.classList.contains('authed')&&!$('chatCard').hidden)
       '<div><b>Toko</b>' + esc([u.kodeToko, u.namaToko].filter(Boolean).join(' | ') || '-') + '</div>' +
       '<div><b>Branch</b>' + esc([u.kodeBranch, u.namaBranch].filter(Boolean).join(' ') || '-') + '</div>' +
       '<div><b>Status</b>' + esc(kategoriTeks) + '</div>' +
+      '<div><b>Paket</b>' + esc(paketKini ? paketKini.nama : '-') + '</div>' +
       '<div><b>Aktif Sampai</b>' + esc(u.sampai ? String(u.sampai).slice(0, 10) : '-') + '</div>' +
       '<div><b>Used Device</b>' + (dev ? dev.jumlah : 0) + ' / ' + limitDev + '</div>' +
       '</div>' +

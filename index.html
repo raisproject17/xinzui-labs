@@ -13,7 +13,7 @@
 // -> Beranda langsung tampil dari paint pertama, landing/login tidak
 // sempat muncul. /me tetap jadi penentu akhir di init.
 try{
- window.__XZ_VERSI_FITUR=187;
+ window.__XZ_VERSI_FITUR=188;
  // Update fitur paksa logout: sesi dari versi lama dibersihkan
  // hint-nya (device/S&K/FCM tidak disentuh), server menolak token
  // lama, user login ulang di tampilan terbaru.
@@ -1073,7 +1073,7 @@ $('btnSnkPaham').onclick=()=>{
 };
 function renderPaketTerbatas(){
  const paketTerbatas=((catalog&&catalog.portal)||[])
-  .find(p=>/terbatas/i.test(p.nama||''));
+  .find(p=>/basic/i.test(p.nama||''));
  const list=(paketTerbatas&&paketTerbatas.menuDisable&&paketTerbatas.menuDisable.length)
   ?paketTerbatas.menuDisable
   :((catalog&&catalog.appTerbatas)||['clerk']);
@@ -1419,7 +1419,7 @@ $('btnAdminKeluar').onclick=()=>{
 function renderPaket(){
  const list=(catalog&&catalog.portal)||[];
  if(!payPkg||!list.some(p=>String(p.id)===String(payPkg.id))){
-  payPkg=list.find(p=>/all acces/i.test(p.nama||'')&&Number(p.hari)===30)||
+  payPkg=list.find(p=>/premium/i.test(p.nama||'')&&Number(p.hari)===30)||
    list.find(p=>Number(p.hari)===30&&Number(p.harga)===30000)||list[0]||null;
  }else payPkg=list.find(p=>String(p.id)===String(payPkg.id));
  $('pkgs').innerHTML=list.map((p,i)=>'<button type="button" class="pkg'+
@@ -1427,7 +1427,8 @@ function renderPaket(){
   '" aria-pressed="'+(payPkg&&String(p.id)===String(payPkg.id))+'"><b>'+esc(p.nama)+'</b>'+rp(p.harga)+
   '<br><span>'+esc(p.hari)+' hari \u00b7 '+(p.maxDevice||1)+' device \u00b7 1 Toko'+
   ((p.menuDisable||[]).length?' \u00b7 tidak bisa akses - '+
-   (p.menuDisable||[]).map(id=>id==='clerk'?'Clerk 0rp':id).join(', '):'')+
+   (p.menuDisable||[]).map(id=>id==='clerk'?'Clerk 0rp':((apps||[]).find(a=>a.id===id)||{}).nama||id).join(', '):
+   (/premium/i.test(p.nama||'')?' \u00b7 Clerk 0rp device pertama':''))+
   '</span></button>').join('');
  document.querySelectorAll('[data-pkg]').forEach(el=>el.onclick=()=>{
   payPkg=list[Number(el.dataset.pkg)];renderPaket();});
@@ -1437,7 +1438,8 @@ function renderPaket(){
   $('payNominal').textContent=payPkg.nama+' \u00b7 '+payPkg.hari+' hari \u00b7 '+rp(payPkg.harga)+
    ' \u00b7 '+(payPkg.maxDevice||1)+' device \u00b7 1 Toko'+
    (disable.length?' \u00b7 tidak bisa akses - '+
-    disable.map(x=>/clerk/i.test(x)?'Clerk 0rp':x).join(', '):'');
+    disable.map(x=>/clerk/i.test(x)?'Clerk 0rp':x).join(', '):
+    (/premium/i.test(payPkg.nama||'')?' \u00b7 Clerk 0rp device pertama':''));
   if(payPkg.qrDinamis){const gambarQr=()=>{try{const q=qrcode(0,'M');
      q.addData(payPkg.qrDinamis);q.make();
      $('qrBox').innerHTML=q.createSvgTag({cellSize:6,margin:12,scalable:true});
