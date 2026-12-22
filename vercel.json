@@ -126,6 +126,10 @@
       "destination": "/akses-labs/index.html"
     },
     {
+      "source": "/xinzui-labs/app/features-apps/",
+      "destination": "/app/features-apps/index.html"
+    },
+    {
       "source": "/xinzui-labs/app/inventory/",
       "destination": "/app/inventory/index.html"
     },

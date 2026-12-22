@@ -418,7 +418,8 @@ label.check input{width:auto;height:auto}
 <button class="ghost" data-maint="lpb-pda" data-kat="aplikasi">MAINTENANCE LPB PDA</button>
 <button class="ghost" data-maint="report-39" data-kat="aplikasi">MAINTENANCE REPORT 39</button>
 <button class="ghost" data-maint="penjualan-kasir-sementara" data-kat="aplikasi">MAINTENANCE PENJUALAN KASIR SEMENTARA</button>
-<button class="ghost" data-maint="so-pda" data-kat="aplikasi">MAINTENANCE SO PDA</button></div>
+<button class="ghost" data-maint="so-pda" data-kat="aplikasi">MAINTENANCE SO PDA</button>
+<button class="ghost" data-maint="features-apps" data-kat="aplikasi">MAINTENANCE FEATURES APPS</button></div>
 <div id="maintStatus" class="muted" style="margin-top:10px"></div></section>
 <section class="card" id="layoutCard" hidden><div class="chipbar" data-chipbar="layoutCard"></div>
 <div id="layoutList"></div>
@@ -1075,7 +1076,7 @@ function renderLayoutApps(){
  if(!apps.length){box.innerHTML='<div class="muted">Belum ada data.</div>';return}
  layoutUrutan=apps.map(a=>a.id);
  box.innerHTML=apps.map((a,i)=>{
-  const kunci=a.id==='forum'||a.id==='coming-soon';
+  const kunci=a.id==='forum'||a.id==='coming-soon'||a.id==='features-apps';
   return '<div class="item" data-layout-row="'+esc(a.id)+'"'+(kunci?'':' draggable="true"')+'>'+
   '<div style="display:flex;align-items:center;gap:10px;padding:10px 12px">'+
   '<b style="min-width:28px">'+(i+1)+'</b><span style="flex:1"><b>'+esc(a.nama)+'</b>'+
@@ -1086,7 +1087,7 @@ function renderLayoutApps(){
  const geser=(id,arah)=>{
   const i=layoutUrutan.indexOf(id),j=i+arah;
   if(i<0||j<0||j>=layoutUrutan.length)return;
-  if(layoutUrutan[j]==='forum'||layoutUrutan[j]==='coming-soon')return;
+  if(layoutUrutan[j]==='forum'||layoutUrutan[j]==='coming-soon'||layoutUrutan[j]==='features-apps')return;
   [layoutUrutan[i],layoutUrutan[j]]=[layoutUrutan[j],layoutUrutan[i]];
   layoutDirty=true;
   const nama={};apps.forEach(a=>nama[a.id]=a);

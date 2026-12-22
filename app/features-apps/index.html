@@ -1,0 +1,118 @@
+<!doctype html><html lang="id"><head>
+<script src="/xinzui-labs/assets/pages-api.js?v=102"></script><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FEATURES APPS | XINZUI.LABS</title><link rel="icon" href="/xinzui-labs/assets/features-apps.svg"><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1c2128;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px));background:radial-gradient(1100px 620px at -10% -5%,rgba(255,214,190,.85),transparent 60%),radial-gradient(900px 600px at 110% 8%,rgba(190,242,220,.8),transparent 60%),radial-gradient(1000px 700px at 50% 115%,rgba(191,219,254,.85),transparent 62%),linear-gradient(160deg,#f6efe9,#eef4f1 48%,#e9eff7);background-attachment:fixed}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.55);backdrop-filter:blur(20px) saturate(165%);-webkit-backdrop-filter:blur(20px) saturate(165%);border-bottom:1px solid rgba(255,255,255,.8);padding:14px 16px;display:flex;align-items:center;gap:12px}
+.topbar img{width:44px;height:44px;border-radius:12px}.topbar h1{font-size:19px;margin:0;letter-spacing:.3px}.topbar .toko{font-size:12px;color:#5b6572;font-weight:700}.topbar .portal-brand{font-size:12px;font-weight:900;letter-spacing:.02em;color:#1c2128}
+.wrap{width:min(980px,100%);margin:0 auto;padding:16px 12px}
+.point{--c:#2563eb;--soft:#dbeafe;--border:#bfdbfe;position:relative;border:1.5px solid var(--border);border-left:8px solid var(--c);border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.72) 42%,var(--soft));backdrop-filter:blur(16px) saturate(155%);-webkit-backdrop-filter:blur(16px) saturate(155%);box-shadow:0 12px 28px rgba(28,33,40,.10),inset 0 1px 0 rgba(255,255,255,.95);padding:16px 16px 14px;margin-bottom:14px;overflow:hidden}
+.point::before{content:"";position:absolute;top:0;left:18%;right:18%;height:3px;border-radius:0 0 99px 99px;background:var(--c);opacity:.65}
+.point .kepala{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.point .nomor{flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--c);color:#fff;font-size:19px;font-weight:900;box-shadow:0 8px 18px rgba(28,33,40,.22),inset 0 1.5px 0 rgba(255,255,255,.5)}
+.point h2{margin:0;font-size:18px;letter-spacing:.02em;color:var(--c)}
+.point .label{display:inline-block;margin:8px 0 4px;padding:3px 10px;border-radius:99px;background:var(--c);color:#fff;font-size:11px;font-weight:900;letter-spacing:.06em}
+.point p{margin:2px 0 6px;font-size:14.5px;line-height:1.55;color:#2b3852}
+.point ol{margin:4px 0 4px;padding-left:22px;font-size:14.5px;line-height:1.65;color:#2b3852}
+.point ol li::marker{color:var(--c);font-weight:900}
+.p-clerk{--c:#ea580c;--soft:#ffedd5;--border:#fed7aa}
+.p-sov2{--c:#16a34a;--soft:#dcfce7;--border:#bbf7d0}
+.p-lpb{--c:#0891b2;--soft:#cffafe;--border:#a5f3fc}
+.p-po{--c:#2563eb;--soft:#dbeafe;--border:#bfdbfe}
+.p-sopda{--c:#7c3aed;--soft:#ede9fe;--border:#ddd6fe}
+#portalBar{position:fixed;left:14px;right:14px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:9999;display:flex;gap:3px;background:rgba(255,255,255,.58);backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);border:1px solid rgba(255,255,255,.72);border-radius:20px;box-shadow:0 10px 28px rgba(16,55,110,.16);padding:4px;contain:layout paint;max-width:1076px;margin:0 auto}
+#portalBar a,#portalBar button,#portalBar .pb-app{flex:1 1 0;min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-align:center;text-decoration:none;font:700 12px system-ui,sans-serif;color:#64748b;padding:4px 2px;border:0;border-radius:16px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:transparent;white-space:nowrap;cursor:pointer}
+#portalBar .pb-ico{font-size:19px;line-height:1}#portalBar .pb-lbl{font-size:10px;line-height:1.15;white-space:normal;text-align:center}
+#portalBar .pb-app{background:linear-gradient(160deg,#343b44,#14181d);color:#fff}
+#sheetBackdrop{position:fixed;inset:0;background:rgba(10,20,40,.35);z-index:9997}
+#sheet{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:9998;background:#fff;border:1px solid #dbe7f5;border-radius:20px;padding:14px;box-shadow:0 18px 48px rgba(20,26,46,.28);max-width:1076px;margin:0 auto}
+#sheet .ps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#sheet a.kuning{background:#fff7d6!important;border:1px solid #f2d06b;color:#7a5600}
+#sheet a{min-height:52px;display:flex;align-items:center;justify-content:center;text-align:center;background:#eef4ff;color:#14213d;border-radius:14px;text-decoration:none;font-weight:800;font-size:12px;padding:6px}
+@media(max-width:430px){.topbar h1{font-size:16px}.point h2{font-size:16px}}
+</style></head><body>
+<header class="topbar"><img src="/xinzui-labs/assets/icon-192.png" alt="Logo XINZUI.LABS"><div><div class="portal-brand">PORTAL XINZUI.LABS 2026 V1.1.3</div><h1>FEATURES APPS</h1><div class="toko">Detail fungsi aplikasi dan cara penggunaannya</div></div></header>
+<main class="wrap">
+<section class="point p-clerk">
+<div class="kepala"><span class="nomor">1</span><h2>CLERK 0 RP</h2></div>
+<span class="label">FUNGSI</span>
+<p>Hitung setoran kasir otomatis, selisih clerk langsung ketahuan.</p>
+<span class="label">CARA KERJA</span>
+<ol>
+<li>Login pakai NIK + PIN SIS</li>
+<li>Pilih kasir, klik PROSES</li>
+<li>Yang Harus di Clerk dihitung otomatis: Uang Tunai + Donasi-Ku + Non Commerce + Pelunasan</li>
+<li>MINUS CLERK diisi manual bila ada</li>
+<li>Cek hasil, koreksi sebelum simpan final</li>
+<li>Clerk SIS final tidak bisa diedit/dibatalkan</li>
+<li>Periode proses bebas wajar: 06.00–08.00, 13.45–16.00, 21.30–23.30 WIB. Di luar periode maks 1x per jam</li>
+<li>Paket Premium: Clerk 0 hanya device pertama login</li>
+</ol>
+</section>
+<section class="point p-sov2">
+<div class="kepala"><span class="nomor">2</span><h2>STOCK OPNAME V2</h2></div>
+<span class="label">FUNGSI</span>
+<p>Persiapan dan cetak selisih SO tanpa hitung manual.</p>
+<span class="label">CARA KERJA</span>
+<ol>
+<li>Rak Khusus: Syncron Stock dulu, pilih/tambah rak, item rak tampil otomatis</li>
+<li>PRA SO Grand: Load Database → Input Rak → Pilih Rak → PROSES, item sesuai planogram</li>
+<li>Rak utama OH tampil qty polos, rak lanjutan tampil qty/RAK-UTAMA biar tidak input dobel</li>
+<li>Cetak Selisih: pilih Semua / All by Rak / Per Rak / SO Terakhir, urut PLU terkecil ke terbesar</li>
+<li>Bagikan Gambar/PDF/Excel A4 portrait, judul file lengkap</li>
+</ol>
+</section>
+<section class="point p-lpb">
+<div class="kepala"><span class="nomor">3</span><h2>LPB PDA</h2></div>
+<span class="label">FUNGSI</span>
+<p>Cek faktur dan kontainer LPB langsung dari HP.</p>
+<span class="label">CARA KERJA</span>
+<ol>
+<li>Cari faktur</li>
+<li>Klik kontainer</li>
+<li>Detail item tampil</li>
+<li>Export PNG: Tanggal faktur, No Faktur, No Kontener, Qty PO</li>
+</ol>
+</section>
+<section class="point p-po">
+<div class="kepala"><span class="nomor">4</span><h2>PURCHASE ORDER</h2></div>
+<span class="label">FUNGSI</span>
+<p>Buat PO dan hapus PO dari portal.</p>
+<span class="label">CARA KERJA</span>
+<ol>
+<li>BUAT PO: cari supplier → klik supplier → item tampil → edit qty → SIMPAN PO</li>
+<li>HAPUS PO: search faktur/supplier/tanggal → centang multi select → HAPUS TERPILIH</li>
+<li>Hasil hapus diverifikasi ulang ke server</li>
+</ol>
+</section>
+<section class="point p-sopda">
+<div class="kepala"><span class="nomor">5</span><h2>SO PDA</h2></div>
+<span class="label">FUNGSI</span>
+<p>Entry SO ala PDA, auto entry sesuai OH.</p>
+<span class="label">CARA KERJA</span>
+<ol>
+<li>Pilih Tanggal → CHECK</li>
+<li>Pilih menu Partial / Grand / Utilitas / Laporan</li>
+<li>ENTRY: klik rak, item auto entry qty sesuai OH</li>
+<li>Cek qty, SIMPAN ENTRY</li>
+<li>Sesudah SO diproses, menu sebelumnya terkunci, lanjut EDIT SO → CETAK SELISIH</li>
+<li>Scan diganti Camera</li>
+</ol>
+</section>
+</main>
+<div id="sheetBackdrop" hidden></div>
+<div id="sheet" role="dialog" aria-label="Menu aplikasi" hidden><div class="ps-grid"><a href="/xinzui-labs/app/inventory/">INVENTORY</a><a href="/xinzui-labs/app/planogram/">PLANOGRAM</a><a href="/xinzui-labs/app/jadwal-so/">JADWAL SO</a><a href="/xinzui-labs/app/daily-performance/">DAILY PERFORMANCE</a><a href="/xinzui-labs/app/stock-opname-v2/">STOCK OPNAME V2</a><a href="/xinzui-labs/app/report-23-24/">REPORT 23 &amp; 24</a><a href="/xinzui-labs/app/mutasi-per-plu/">MUTASI PER PLU</a><a href="/xinzui-labs/app/clerk/">CLERK 0 RP</a><a href="/xinzui-labs/app/penjualan-kasir-sementara/">PENJUALAN KASIR SEMENTARA</a><a href="/xinzui-labs/app/lpb-pda/">LPB PDA</a><a href="/xinzui-labs/app/report-39/">REPORT 39</a><a href="/xinzui-labs/app/music-mp3/">MUSIC MP3</a><a href="/xinzui-labs/app/purchase-order/">PURCHASE ORDER (PO)</a><a href="/xinzui-labs/app/features-apps/">FEATURES APPS</a><a class="kuning" href="#" data-popup-judul="SO PDA" data-popup-teks="COMING SOON">SO PDA<br><small>COMING SOON</small></a><a class="kuning" href="#" data-popup-judul="STOCK OPNAME V1" data-popup-teks="maintenance">STOCK OPNAME V1<br><small>maintenance</small></a><a class="kuning" href="#" data-popup-judul="AKSES CCTV" data-popup-teks="COMING SOON">AKSES CCTV<br><small>COMING SOON</small></a><a href="/xinzui-labs/app/forum/">FORUM DISKUSI</a><a class="kuning" href="#" data-popup-judul="COMING SOON" data-popup-teks="COMING SOON">COMING SOON<br><small>COMING SOON</small></a></div></div>
+<nav id="portalBar" aria-label="Navigasi aplikasi">
+<button type="button" id="menuBtn"><span class="pb-ico">&#9776;</span><span class="pb-lbl">Menu</span></button>
+<a href="/xinzui-labs/#chat"><span class="pb-ico">&#128172;</span><span class="pb-lbl">Live Chat</span></a><a href="/xinzui-labs/app/forum/" style="position:relative"><span class="pb-ico">&#128101;</span><span class="pb-lbl">Forum</span><span id="forumBadgeBar" hidden style="position:absolute;top:2px;left:calc(50% + 2px);min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:#e11d48;color:#fff;font:800 10px/18px system-ui,sans-serif;text-align:center">0</span></a>
+<span class="pb-app" aria-current="page"><span class="pb-ico">&#9733;</span><span class="pb-lbl">FEATURES APPS</span></span>
+<a href="/xinzui-labs/#beranda"><span class="pb-ico">&#8962;</span><span class="pb-lbl">Beranda</span></a></nav>
+<script>
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault()});
+var sheet=document.getElementById('sheet'),backdrop=document.getElementById('sheetBackdrop');
+document.getElementById('menuBtn').onclick=function(){var buka=sheet.hidden;sheet.hidden=!buka;backdrop.hidden=!buka};
+backdrop.onclick=function(){sheet.hidden=true;backdrop.hidden=true};
+fetch('/app/features-apps/api/ping',{credentials:'include',headers:{Accept:'application/json'}}).catch(function(){});
+</script>
+<script src="/xinzui-labs/assets/process.js?v=103"></script></body></html>
