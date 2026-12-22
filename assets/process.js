@@ -1000,7 +1000,7 @@
     };
     var errShare = '';
     try {
-      var resShare = parseHasil(bridge.shareFile(base64, nama, mime));
+      var resShare = parseHasil(await bridge.shareFile(base64, nama, mime));
       if (resShare && resShare.ok) return 'share-native';
       errShare = (resShare && resShare.error) || 'Gagal membagikan file';
     } catch (e) {
@@ -1009,7 +1009,7 @@
     if (typeof bridge.saveFile === 'function') {
       var errSave = '';
       try {
-        var resSave = parseHasil(bridge.saveFile(base64, nama, mime));
+        var resSave = parseHasil(await bridge.saveFile(base64, nama, mime));
         if (resSave && resSave.ok) return 'download-native';
         errSave = (resSave && resSave.error) || 'Gagal menyimpan file';
       } catch (e) {
