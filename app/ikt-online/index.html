@@ -12,7 +12,7 @@ label{display:block;font-size:12px;font-weight:900;letter-spacing:.06em;margin:1
 input,select{width:100%;padding:13px 14px;border:1.5px solid #cbd5e1;border-radius:14px;font-size:16px;background:rgba(255,255,255,.85)}
 button{width:100%;margin-top:14px;padding:14px;border:0;border-radius:99px;background:#14181d;color:#fff;font-size:15px;font-weight:900;cursor:pointer}
 button:disabled{opacity:.55}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:14px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:14px}
 .tabs button{margin:0;padding:12px 2px;background:rgba(255,255,255,.7);color:#475569;font-size:13px}
 .tabs button.aktif{background:#14181d;color:#fff}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
@@ -41,12 +41,10 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:rgba(25
 </section>
 <nav class="tabs">
 <button type="button" data-tab="ikt" class="aktif">IKT</button>
-<button type="button" data-tab="opr">OPR</button>
 <button type="button" data-tab="kpi">KPI</button>
 <button type="button" data-tab="nearest">NEAREST STORE</button>
 </nav>
 <section id="panelIkt"></section>
-<section id="panelOpr" hidden></section>
 <section id="panelKpi" hidden><div class="grid" id="kpiGrid"></div></section>
 <section id="panelNearest" hidden>
 <div class="card">
@@ -106,7 +104,7 @@ function panelData(el,judul,hasil){
 document.querySelectorAll('.tabs button').forEach(function(b){
  b.addEventListener('click',function(){
   document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('aktif',x===b)});
-  ['Ikt','Opr','Kpi','Nearest'].forEach(function(n){
+  ['Ikt','Kpi','Nearest'].forEach(function(n){
    document.getElementById('panel'+n).hidden=b.dataset.tab!==n.toLowerCase()});
  });
 });
@@ -126,7 +124,6 @@ document.getElementById('btnTarik').addEventListener('click',async function(){
   document.getElementById('namaToko').value=(j.toko.kode?j.toko.kode+' | ':'')+(j.toko.nama_toko||'-');
   document.getElementById('tokoLabel').textContent=(j.toko.kode||'')+' | '+(j.toko.nama_toko||'')+(j.toko.kode_branch?' | '+j.toko.kode_branch:'');
   panelIkt(j.ikt);renderKpi(j.ikt);
-  panelData(document.getElementById('panelOpr'),'OPR',j.info.terbaca?j.info:j.level);
   st.className='status '+(j.dataTerbaca?'ok':'err');
   st.textContent=j.dataTerbaca?'Login SSO sukses, data IKT terbaca':'Login SSO sukses, data IKT belum terbaca: '+((j.ikt&&j.ikt.pesan)||'');
  }catch(e){st.className='status err';st.textContent=e.message}
