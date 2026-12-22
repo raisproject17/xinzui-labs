@@ -517,16 +517,20 @@ button:disabled{background:#aab3bd;box-shadow:none}
 <div class="collapse" id="perbantuanDetail"><div class="collapse-inner">
 <div class="detail-isi">
 <div style="display:grid;gap:10px;max-width:520px;margin:0 auto">
-<div class="actions" style="margin:0">
-<button type="button" id="btnPerbModeLogin">LOGIN</button>
-<button type="button" class="ghost" id="btnPerbModeDaftar">DAFTAR</button>
-</div>
 <div id="perbLoginBox" style="display:grid;gap:10px">
 <input id="perbNik" inputmode="numeric" maxlength="8" placeholder="NIK" aria-label="NIK Perbantuan">
 <div class="pw-wrap"><input id="perbPassword" type="password" autocomplete="current-password" maxlength="64" placeholder="PASSWORD LOGIN" aria-label="Password Login Perbantuan"><button type="button" class="pw-eye" data-pw="perbPassword" aria-label="Lihat password" aria-pressed="false" title="Lihat password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/><line class="pw-slash" x1="3" y1="21" x2="21" y2="3"/></svg></button></div>
 <button type="button" id="btnPerbLogin">LOGIN PERBANTUAN</button>
 </div>
-<div id="perbDaftarBox" hidden style="display:grid;gap:10px">
+<div class="msg" id="perbMsg"></div>
+</div>
+</div></div></div>
+</section>
+
+<section class="card" id="perbantuanRegisterCard" hidden style="padding:20px">
+<div style="display:grid;gap:10px;max-width:520px;margin:0 auto">
+<div class="judul" style="font-size:20px;font-weight:900">REGISTER PERBANTUAN</div>
+<div id="perbDaftarBox" style="display:grid;gap:10px">
 <input id="perbDaftarNik" inputmode="numeric" maxlength="8" placeholder="NIK" aria-label="NIK Daftar Perbantuan">
 <input id="perbNama" maxlength="80" placeholder="NAMA" aria-label="Nama Perbantuan" style="text-transform:uppercase">
 <input id="perbKodeToko" maxlength="4" placeholder="KODE TOKO" aria-label="Kode Toko Perbantuan" style="text-transform:uppercase">
@@ -536,9 +540,9 @@ button:disabled{background:#aab3bd;box-shadow:none}
 <input id="perbBukti" type="file" accept="image/*" aria-label="Bukti bayar Perbantuan" style="padding:12px 14px;height:auto">
 <button type="button" id="btnPerbDaftar">PROSES</button>
 </div>
-<div class="msg" id="perbMsg"></div>
+<button type="button" class="ghost" id="btnPerbKembali">KEMBALI KE LOGIN</button>
+<div class="msg" id="perbRegMsg"></div>
 </div>
-</div></div></div>
 </section>
 
 <div id="testBanner" class="test-banner" hidden><span>TEST LOGIN USER</span><button type="button" id="btnTestKeluar">KELUAR TEST</button></div>
@@ -816,7 +820,7 @@ function simpanSesiUi(){
   nik:me.nik,nama:me.nama,jabatan:me.jabatan,kodeToko:me.kodeToko,
   namaToko:me.namaToko,kodeBranch:me.kodeBranch,namaBranch:me.namaBranch,
   branch:me.branch,aktif:!!me.aktif,free:!!me.free,taskForce:!!me.taskForce,crew:!!me.crew,
-  userKhusus:!!me.userKhusus,semuaToko:!!me.semuaToko,perbantuan:!!me.perbantuan,clerkAkses:!!me.clerkAkses,ohAkses:!!me.ohAkses,
+  userKhusus:!!me.userKhusus,semuaToko:!!me.semuaToko,perbantuan:!!me.perbantuan,perbantuanAkun:!!me.perbantuanAkun,perbantuanPending:!!me.perbantuanPending,clerkAkses:!!me.clerkAkses,ohAkses:!!me.ohAkses,
   menuDisable:me.menuDisable||[],entitlements:me.entitlements||{},
   paketNama:me.paketNama||'',clerkDeviceOk:me.clerkDeviceOk!==false,
   clerkDevicePesan:me.clerkDevicePesan||'',
@@ -930,12 +934,13 @@ function renderApps(){
  const CREW_APPS=['planogram','report-23-24','jadwal-so','daily-performance','music-mp3','forum','inventory'];
  const PERBANTUAN_APPS=['inventory','planogram','mutasi-per-plu','stock-opname-v2','report-39','so-pda','music-mp3','forum'];
  const daftar=me&&me.crew?apps.filter(a=>CREW_APPS.includes(a.id))
-  :me&&me.perbantuan?apps.filter(a=>PERBANTUAN_APPS.includes(a.id))
+  :me&&(me.perbantuan||me.perbantuanAkun)?apps.filter(a=>PERBANTUAN_APPS.includes(a.id))
    .sort((a,b)=>PERBANTUAN_APPS.indexOf(a.id)-PERBANTUAN_APPS.indexOf(b.id)):apps;
  $('appGrid').innerHTML=daftar.map(a=>({a,i:apps.indexOf(a)})).filter(x=>x.a.status!=='nonaktif').map(({a,i})=>{
-  const kunci=masuk&&appPremiumWajib(a)&&!aksesApp(a);
+  const pending=!!(me&&me.perbantuanPending);
+  const kunci=masuk&&(pending||(appPremiumWajib(a)&&!aksesApp(a)));
   const kuning=['coming-soon','akses-cctv','stock-opname','so-pda'].includes(a.id)||a.status==='coming-soon';
-  const ket=a.id==='stock-opname'?'maintenance':(kuning?'COMING SOON':'');
+  const ket=pending?'MENUNGGU VALIDASI':a.id==='stock-opname'?'maintenance':(kuning?'COMING SOON':'');
   const warna=APP_WARNA[a.id]||APP_WARNA.inventory;
   const gaya=' style="--app:'+warna[0]+';--app-soft:'+warna[1]+';--app-border:'+warna[2]+'"';
   const isi=(a.id==='forum'?'<span class="app-badge" id="forumBadgeApp" hidden>0</span>':'')+'<span class="top">'+
@@ -1139,6 +1144,7 @@ function appPremiumWajib(a){return APP_PREMIUM_WAJIB.includes(a.id)||
  a.terbatas||(me&&me.menuDisable||[]).includes(a.id)}
 function aksesApp(a){
  if(!me)return false;
+ if(me.perbantuanPending)return false;
  if(me.crew)return ['planogram','report-23-24','jadwal-so','daily-performance','music-mp3','forum','inventory'].includes(a.id);
  if(me.adminPortal)return a.id!=='stock-opname';
  if(me.taskForce)return true;
@@ -1162,6 +1168,9 @@ function sesiClerkHidup(){
 }
 async function klikApp(a){
  if(me&&me.loggedIn){
+  if(me.perbantuanPending){
+   popupCard({judul:'PERBANTUAN',
+    teks:'Menunggu validasi admin. Aplikasi Perbantuan/TaskForce terkunci sampai validasi selesai, konfirmasi validasi dikirim via Live Chat.'});return}
   // Premium device ke-2/berikutnya klik Clerk: popup pemberitahuan
   // spesifik, bukan modal LANGGANAN (langganannya aktif).
   if(a.id==='clerk'&&me.clerkDeviceOk===false){
@@ -1413,7 +1422,7 @@ function renderBeranda(pertahankanView=false){
    kodeBranch:me.kodeBranch,namaBranch:me.namaBranch}));
   if(!sesiSementara)simpanSesiUi();
  }catch(e){}
- $('landing').hidden=true;$('perbantuanCard').hidden=true;
+ $('landing').hidden=true;$('perbantuanCard').hidden=true;$('perbantuanRegisterCard').hidden=true;
  $('snkCardLanding').hidden=true;$('saluranCardLanding').hidden=true;$('listAppCard').hidden=true;
  $('featureCard').hidden=true;
  if(!me.userKhusus&&!me.taskForce&&me.kodeToko){
@@ -1423,10 +1432,10 @@ function renderBeranda(pertahankanView=false){
   .map(r=>'<div>'+esc(r.filter(Boolean).join(' | '))+'</div>').join('');
  // Bottom bar seperti biasa, shortcut sesuai role: TaskForce
  // Forum tampil, Live Chat sembunyi (tidak ada di list TF).
- $('navChat').hidden=!!(me.taskForce||me.perbantuan);
+ $('navChat').hidden=!!me.taskForce;
  $('navForum').hidden=false;
  $('chatToggle').hidden=!!me.taskForce;
- $('btnPerpanjang').hidden=!!(me.taskForce||me.crew);
+ $('btnPerpanjang').hidden=!!(me.taskForce||me.crew||me.perbantuanAkun);
  sinkronWaChannelDariMe();
  document.querySelector('.feature-beranda').hidden=false;
  document.querySelector('.bottombar').style.gridTemplateColumns=
@@ -1883,13 +1892,28 @@ document.querySelectorAll('.pw-eye').forEach(btn=>{
   input.focus();
  };
 });
-// PERBANTUAN NIK khusus: login manual / daftar auto langganan.
-let perbPaket=null;
-function perbMode(daftar){
- $('perbLoginBox').hidden=!!daftar;$('perbDaftarBox').hidden=!daftar;
- $('btnPerbModeLogin').className=daftar?'ghost':'';
- $('btnPerbModeDaftar').className=daftar?'':'ghost';
- if(daftar)perbMuatQr();
+// PERBANTUAN NIK khusus: tanpa menu DAFTAR, auto detect NIK.
+// NIK belum terdeteksi -> auto masuk card REGISTER (landing baru).
+// Sesudah upload + PROSES -> auto close balik menu login.
+let perbPaket=null,perbDetectNik='',perbDetectJalan=false;
+function perbBukaRegister(nik){
+ if(nik)$('perbDaftarNik').value=nik;
+ $('landing').hidden=true;$('perbantuanCard').hidden=true;
+ $('snkCardLanding').hidden=true;$('saluranCardLanding').hidden=true;
+ $('featureCard').hidden=true;$('listAppCard').hidden=true;
+ $('perbantuanRegisterCard').hidden=false;
+ window.scrollTo(0,0);perbMuatQr();
+ const nama=$('perbNama');if(nama)nama.focus();
+}
+function perbTutupRegister(){
+ $('perbantuanRegisterCard').hidden=true;
+ $('landing').hidden=false;$('perbantuanCard').hidden=false;
+ $('featureCard').hidden=false;$('listAppCard').hidden=false;
+ renderSnkUI();renderSaluranWa(true);
+ const panel=$('perbantuanDetail');
+ if(panel&&!panel.classList.contains('open'))
+  toggleCollapse('btnPerbantuan','perbantuanDetail');
+ window.scrollTo(0,0);
 }
 function perbGambarQr(){
  const box=$('perbQrBox');box.innerHTML='';
@@ -1919,8 +1943,26 @@ function perbPopupTolak(e){
   'Layanan khusus Perbantuan. NIK terdata toko tidak bisa daftar/login Perbantuan, login lewat menu utama.'});
 }
 $('btnPerbantuan').onclick=()=>toggleCollapse('btnPerbantuan','perbantuanDetail');
-$('btnPerbModeLogin').onclick=()=>perbMode(false);
-$('btnPerbModeDaftar').onclick=()=>perbMode(true);
+$('btnPerbKembali').onclick=()=>perbTutupRegister();
+// Auto detect: NIK 8 digit terisi -> cek server sekali per NIK.
+// Terdaftar: tetap login. Belum terdeteksi: auto card register.
+// Terdata toko: popup layanan khusus Perbantuan.
+$('perbNik').addEventListener('input',()=>{
+ const nik=$('perbNik').value.replace(/\D/g,'');
+ if(!/^\d{8}$/.test(nik)){perbDetectNik='';return}
+ if(nik===perbDetectNik||perbDetectJalan)return;
+ perbDetectNik=nik;perbDetectJalan=true;
+ api('/api/portal/perbantuan/cek',{method:'POST',
+  body:JSON.stringify({nik})}).then(d=>{
+  if($('perbNik').value.replace(/\D/g,'')!==nik)return;
+  if(d&&d.langganan){if(d.paket)perbPaket=d.paket;perbBukaRegister(nik)}
+ }).catch(e=>{
+  if($('perbNik').value.replace(/\D/g,'')!==nik)return;
+  if(e.data&&e.data.perbantuanTolak)perbPopupTolak(e);
+  else if(e.data&&e.data.langganan){
+   if(e.data.paket)perbPaket=e.data.paket;perbBukaRegister(nik)}
+ }).finally(()=>{perbDetectJalan=false});
+});
 $('btnPerbLogin').onclick=async()=>{
  const msg=$('perbMsg');msg.className='msg';msg.textContent='';
  const nik=$('perbNik').value.replace(/\D/g,'');
@@ -1947,19 +1989,19 @@ $('btnPerbLogin').onclick=async()=>{
   localStorage.setItem('xz_versi_fitur',String(window.__XZ_VERSI_FITUR||0));
   localStorage.setItem('portal_last_activity',String(Date.now()));
   daftarFcmNative();renderCatalog();renderBeranda();setSlug('beranda');
+  if(d.perbantuanPending)popupCard({judul:'PERBANTUAN',
+   teks:'Menunggu validasi admin. Aplikasi Perbantuan/TaskForce terkunci sampai validasi selesai, konfirmasi validasi dikirim via Live Chat.'});
  }catch(e){
   if(e.data&&e.data.perbantuanTolak){perbPopupTolak(e);return}
   if(e.data&&e.data.langganan){
-   // NIK belum terdata: auto ke langganan/registrasi.
+   // NIK belum terdeteksi: auto masuk card register landing baru.
    if(e.data.paket)perbPaket=e.data.paket;
-   $('perbDaftarNik').value=nik;perbMode(true);
-   msg.textContent='NIK belum terdaftar, lengkapi registrasi Perbantuan';
-   msg.className='msg err';return}
+   perbBukaRegister(nik);return}
   msg.textContent=e.message;msg.className='msg err';
  }finally{$('btnPerbLogin').disabled=false}
 };
 $('btnPerbDaftar').onclick=async()=>{
- const msg=$('perbMsg');msg.className='msg';msg.textContent='';
+ const msg=$('perbRegMsg');msg.className='msg';msg.textContent='';
  try{
   const nik=$('perbDaftarNik').value.replace(/\D/g,'');
   if(!/^\d{8}$/.test(nik))throw new Error('NIK tidak valid, isi 8 digit NIK');
@@ -1974,9 +2016,14 @@ $('btnPerbDaftar').onclick=async()=>{
    body:JSON.stringify({nik,nama:$('perbNama').value.trim(),
     kodeToko:$('perbKodeToko').value.trim().toUpperCase(),
     password:$('perbDaftarPassword').value,bukti:await fileDataUrl(f)})});
-  $('perbDaftarPassword').value='';
-  msg.textContent=d.pesan;msg.className='msg ok';
-  $('perbNik').value=nik;perbMode(false);
+  $('perbDaftarPassword').value='';$('perbBukti').value='';
+  perbDetectNik=nik;
+  // Auto close register -> balik menu login + popup sukses.
+  $('perbNik').value=nik;$('perbPassword').value='';
+  perbTutupRegister();
+  await popupCard({judul:'PERBANTUAN',
+   teks:d.pesan||'Selamat Proses Registrasi Sukses, silahkan lakukan login sesuai data'});
+  $('perbPassword').focus();
  }catch(e){
   if(e.data&&e.data.perbantuanTolak){perbPopupTolak(e);return}
   msg.textContent=e.message;msg.className='msg err';
@@ -1994,7 +2041,7 @@ $('btnOrder').onclick=async()=>{
  }catch(e){msg.textContent=e.message;msg.className='msg err'}
 };
 const CHAT_MAX=700*1024;
-function bisaChat(){return !!(me&&me.loggedIn&&me.nik&&!me.taskForce&&!me.perbantuan)}
+function bisaChat(){return !!(me&&me.loggedIn&&me.nik&&!me.taskForce)}
 function setNavAktif(nama){navAktif=nama;
  const urutan=['beranda','aplikasi','chat','profil'];
  document.querySelector('.bottombar').style.setProperty('--nav-i',
@@ -2031,7 +2078,7 @@ function tampilView(nama){
   }
  });
  $('langganan').hidden=true;
- $('landing').hidden=true;$('perbantuanCard').hidden=true;$('snkCardLanding').hidden=true;
+ $('landing').hidden=true;$('perbantuanCard').hidden=true;$('perbantuanRegisterCard').hidden=true;$('snkCardLanding').hidden=true;
  $('featureCard').hidden=true;$('listAppCard').hidden=true;
  if(nama!=='chat'){$('chatPanel').hidden=true;chatTerbuka=false}
  if(nama==='profil')renderProfil();
@@ -2228,7 +2275,7 @@ function sidikPortal(m,c){
   me:m?{nik:m.nik,nama:m.nama,jabatan:m.jabatan,kodeToko:m.kodeToko,
    namaToko:m.namaToko,kodeBranch:m.kodeBranch,namaBranch:m.namaBranch,
    aktif:m.aktif,free:m.free,taskForce:m.taskForce,
-   userKhusus:m.userKhusus,semuaToko:m.semuaToko,perbantuan:m.perbantuan,clerkAkses:m.clerkAkses,ohAkses:m.ohAkses,
+   userKhusus:m.userKhusus,semuaToko:m.semuaToko,perbantuan:m.perbantuan,perbantuanAkun:m.perbantuanAkun,perbantuanPending:m.perbantuanPending,clerkAkses:m.clerkAkses,ohAkses:m.ohAkses,
    menuDisable:m.menuDisable||[],entitlements:m.entitlements||{},
    paketNama:m.paketNama||'',clerkDeviceOk:m.clerkDeviceOk!==false,
    clerkDevicePesan:m.clerkDevicePesan||'',
@@ -2490,7 +2537,7 @@ function sesiMati(){
  document.body.classList.remove('logged-in');
  try{localStorage.removeItem('portal_logged_in');
   localStorage.removeItem('portal_sesi_ui')}catch(e){}
- $('landing').hidden=false;$('perbantuanCard').hidden=false;$('beranda').hidden=true;
+ $('landing').hidden=false;$('perbantuanCard').hidden=false;$('perbantuanRegisterCard').hidden=true;$('beranda').hidden=true;
  $('profilCard').hidden=true;$('langganan').hidden=true;
  $('appListDetail').hidden=false;$('appListDetail').classList.remove('open');
  $('snkCardLanding').hidden=false;renderSaluranWa(true);$('featureCard').hidden=false;
