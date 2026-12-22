@@ -70,6 +70,12 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .pw-eye svg{width:24px;height:24px;pointer-events:none}
 .pw-eye .pw-slash{display:none}
 .pw-eye[aria-pressed="true"] .pw-slash{display:block}
+/* Password register <6: garis merah di field + notif di dalam card
+   tepat di bawah password (bukan di bawah tombol PROSES). */
+.pw-wrap.err input{border:2px solid #d32f2f;
+ box-shadow:inset 0 -3px 0 #d32f2f,0 0 0 3px rgba(211,47,47,.16)}
+.pw-wrap.err .pw-eye{color:#d32f2f}
+.pw-notif{margin-top:0}
 input,textarea{width:100%;border:1px solid #e1e7f0;border-radius:12px;background:#eef2f7;padding:0 14px;font-size:16px;color:#141a2e}
 input{height:52px}textarea{padding:12px 14px;min-height:76px}
 button{cursor:pointer;border:0;border-radius:12px;background:#1565c0;color:#fff;font-weight:800;padding:0 22px;min-height:48px}
@@ -551,6 +557,7 @@ button:disabled{background:#aab3bd;box-shadow:none}
 <input id="perbDaftarNik" inputmode="numeric" maxlength="8" placeholder="NIK" aria-label="NIK Daftar Perbantuan">
 <input id="perbNama" maxlength="80" placeholder="NAMA" aria-label="Nama Perbantuan" style="text-transform:uppercase">
 <div class="pw-wrap"><input id="perbDaftarPassword" type="password" autocomplete="new-password" maxlength="64" placeholder="PASSWORD LOGIN" aria-label="Password Login Daftar Perbantuan"><button type="button" class="pw-eye" data-pw="perbDaftarPassword" aria-label="Lihat password" aria-pressed="false" title="Lihat password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/><line class="pw-slash" x1="3" y1="21" x2="21" y2="3"/></svg></button></div>
+<div class="msg err pw-notif" id="perbPasswordMsg" role="alert" hidden>PASSWORD LOGIN minimal 6 karakter</div>
 <div id="perbQrBox"></div>
 <div class="muted" id="perbNominal" style="text-align:center"></div>
 <input id="perbBukti" type="file" accept="image/*" aria-label="Bukti bayar Perbantuan" style="padding:12px 14px;height:auto">
@@ -2067,14 +2074,29 @@ $('btnPerbLogin').onclick=async()=>{
   msg.textContent=e.message;msg.className='msg err';
  }finally{$('btnPerbLogin').disabled=false}
 };
+// Password register minimal 6: notif di dalam card tepat di bawah
+// field password + garis merah, auto kembali (scroll+focus) ke password.
+function perbPasswordErr(tampil){
+ const input=$('perbDaftarPassword'),wrap=input.closest('.pw-wrap');
+ if(wrap)wrap.classList.toggle('err',!!tampil);
+ input.setAttribute('aria-invalid',tampil?'true':'false');
+ $('perbPasswordMsg').hidden=!tampil;
+ if(tampil){
+  input.scrollIntoView({behavior:'smooth',block:'center'});
+  setTimeout(()=>input.focus({preventScroll:true}),350);
+ }
+}
+$('perbDaftarPassword').addEventListener('input',()=>{
+ if($('perbDaftarPassword').value.length>=6)perbPasswordErr(false);
+});
 $('btnPerbDaftar').onclick=async()=>{
  const msg=$('perbRegMsg');msg.className='msg';msg.textContent='';
  try{
   const nik=$('perbDaftarNik').value.replace(/\D/g,'');
   if(!/^\d{8}$/.test(nik))throw new Error('NIK tidak valid, isi 8 digit NIK');
   if($('perbNama').value.trim().length<3)throw new Error('NAMA wajib diisi');
-  if($('perbDaftarPassword').value.length<6)
-   throw new Error('PASSWORD LOGIN minimal 6 karakter');
+  if($('perbDaftarPassword').value.length<6){perbPasswordErr(true);return}
+  perbPasswordErr(false);
   const f=$('perbBukti').files[0];if(!f)throw new Error('Upload bukti bayar');
   $('btnPerbDaftar').disabled=true;
   const d=await api('/api/portal/perbantuan/daftar',{method:'POST',timeoutMs:30000,
@@ -2090,6 +2112,7 @@ $('btnPerbDaftar').onclick=async()=>{
   $('perbLoginKodeToko').focus();
  }catch(e){
   if(e.data&&e.data.perbantuanTolak){perbPopupTolak(e);return}
+  if(/minimal 6 karakter/i.test(e.message||'')){perbPasswordErr(true);return}
   msg.textContent=e.message;msg.className='msg err';
  }finally{$('btnPerbDaftar').disabled=false}
 };
