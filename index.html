@@ -519,8 +519,9 @@ button:disabled{background:#aab3bd;box-shadow:none}
 <div style="display:grid;gap:10px;max-width:520px;margin:0 auto">
 <div id="perbLoginBox" style="display:grid;gap:10px">
 <input id="perbNik" inputmode="numeric" maxlength="8" placeholder="NIK" aria-label="NIK Perbantuan">
-<input id="perbLoginKodeToko" maxlength="4" placeholder="KODE TOKO" aria-label="Kode Toko Login Perbantuan" style="text-transform:uppercase">
 <div class="pw-wrap"><input id="perbPassword" type="password" autocomplete="current-password" maxlength="64" placeholder="PASSWORD LOGIN" aria-label="Password Login Perbantuan"><button type="button" class="pw-eye" data-pw="perbPassword" aria-label="Lihat password" aria-pressed="false" title="Lihat password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/><line class="pw-slash" x1="3" y1="21" x2="21" y2="3"/></svg></button></div>
+<input id="perbLoginKodeToko" maxlength="4" placeholder="KODE TOKO TUJUAN" aria-label="Kode Toko Tujuan Login Perbantuan" style="text-transform:uppercase">
+<input id="perbNamaToko" readonly placeholder="NAMA TOKO" aria-label="Nama Toko Perbantuan">
 <button type="button" id="btnPerbLogin">LOGIN PERBANTUAN</button>
 </div>
 <div class="msg" id="perbMsg"></div>
@@ -1959,7 +1960,7 @@ async function popupPerbantuanReguler(nik,pesan){
  if(panel&&!panel.classList.contains('open'))
   toggleCollapse('btnPerbantuan','perbantuanDetail');
  $('perbantuanCard').scrollIntoView({behavior:'smooth'});
- setTimeout(()=>$('perbLoginKodeToko').focus(),350);
+ setTimeout(()=>$('perbPassword').focus(),350);
 }
 function perbPopupTolak(e){
  popupCard({judul:'PERBANTUAN',teks:(e&&e.message)||
@@ -1986,14 +1987,38 @@ $('perbNik').addEventListener('input',()=>{
    if(e.data.paket)perbPaket=e.data.paket;perbBukaRegister(nik)}
  }).finally(()=>{perbDetectJalan=false});
 });
+// Nama toko otomatis: kode toko tujuan 4 karakter -> lookup server
+// (SAT), nama toko terisi readonly. Debounce + abaikan hasil basi.
+let perbTokoTimer=null,perbTokoKode='';
+$('perbLoginKodeToko').addEventListener('input',()=>{
+ const kode=$('perbLoginKodeToko').value.trim().toUpperCase();
+ if(!/^[A-Z0-9]{4}$/.test(kode)){
+  perbTokoKode='';$('perbNamaToko').value='';return}
+ if(kode===perbTokoKode&&$('perbNamaToko').value)return;
+ clearTimeout(perbTokoTimer);
+ perbTokoTimer=setTimeout(()=>{
+  api('/api/portal/perbantuan/toko',{method:'POST',
+   body:JSON.stringify({kodeToko:kode})}).then(d=>{
+   if($('perbLoginKodeToko').value.trim().toUpperCase()!==kode)return;
+   perbTokoKode=kode;$('perbNamaToko').value=d.namaToko||'';
+   if($('perbMsg').textContent==='Kode toko tidak ditemukan'){
+    $('perbMsg').textContent='';$('perbMsg').className='msg'}
+  }).catch(e=>{
+   if($('perbLoginKodeToko').value.trim().toUpperCase()!==kode)return;
+   perbTokoKode='';$('perbNamaToko').value='';
+   $('perbMsg').textContent=(e&&e.message)||'Kode toko tidak ditemukan';
+   $('perbMsg').className='msg err';
+  });
+ },350);
+});
 $('btnPerbLogin').onclick=async()=>{
  const msg=$('perbMsg');msg.className='msg';msg.textContent='';
  const nik=$('perbNik').value.replace(/\D/g,'');
  try{
   if(!/^\d{8}$/.test(nik))throw new Error('NIK tidak valid, isi 8 digit NIK');
-  if(!/^[A-Z0-9]{4}$/.test($('perbLoginKodeToko').value.trim().toUpperCase()))
-   throw new Error('Input KODE TOKO dulu');
   if(!$('perbPassword').value)throw new Error('PASSWORD LOGIN wajib diisi');
+  if(!/^[A-Z0-9]{4}$/.test($('perbLoginKodeToko').value.trim().toUpperCase()))
+   throw new Error('Input KODE TOKO TUJUAN dulu');
   $('btnPerbLogin').disabled=true;
   const lokasi=await lokasiWajib();
   const kp=await kunciDevice();
