@@ -918,6 +918,8 @@ function simpanSesiUi(){
   adminPortal:!!me.adminPortal,adminLabel:me.adminLabel||'',
   clerkTrial:me.clerkTrial||null,soTrial:me.soTrial||null,
   requestResetDevice:me.requestResetDevice||null,
+  private2027Mode:me.private2027Mode||'',
+  private2027SudahLihat:!!me.private2027SudahLihat,
   jumatFreeClerk:me.jumatFreeClerk||null}));}catch(e){}
 }
 function bacaSesiUi(){
@@ -1820,10 +1822,27 @@ async function popupDevicePenuh(data,pin){
 let private2027Timer=null,private2027Selesai=null;
 function popupPrivate2027(){
  // Pengumuman hanya sampai pergantian 1 Januari 2027 WIB.
+ // Aturan: NIK free tampil setiap login, NIK langganan hanya 1x
+ // (penanda server per NIK), NIK Crew tidak ada popup.
  if(Date.now()>=Date.UTC(2026,11,31,17,0,0))return Promise.resolve();
- if(me&&(me.adminPortal||me.testAdmin))return Promise.resolve();
+ if(!me||me.adminPortal||me.testAdmin||me.crew||
+  String(me.statusUser||me.jabatan||'').toUpperCase()==='CREW'||
+  me.private2027Mode==='tidak')return Promise.resolve();
+ const langganan=me.private2027Mode==='sekali'||
+  (!me.private2027Mode&&me.aktif&&!me.free);
+ const kunciLokal='xz_private2027_dilihat:'+(me.nik||'');
+ let sudahLokal=false;
+ try{sudahLokal=!!localStorage.getItem(kunciLokal)}catch(e){}
+ if(langganan&&(me.private2027SudahLihat||sudahLokal))
+  return Promise.resolve();
  const el=$('private2027Popup');if(!el)return Promise.resolve();
  if(private2027Selesai)return private2027Selesai;
+ if(langganan){
+  me.private2027SudahLihat=true;
+  try{localStorage.setItem(kunciLokal,'1')}catch(e){}
+  api('/api/portal/private2027-dilihat',{method:'POST',body:'{}'})
+   .catch(()=>null);
+ }
  el.classList.remove('keluar');el.hidden=false;
  const bar=el.querySelector('.private2027-bar i');
  if(bar){bar.style.animation='none';void bar.offsetWidth;bar.style.animation=''}
@@ -2476,6 +2495,8 @@ function sidikPortal(m,c){
    masaAktif:m.masaAktif,jumlahDevice:m.jumlahDevice,
    maxDevice:m.maxDevice,clerkTrial:m.clerkTrial,soTrial:m.soTrial,
    requestResetDevice:m.requestResetDevice,
+   private2027Mode:m.private2027Mode||'',
+   private2027SudahLihat:!!m.private2027SudahLihat,
    jumatFreeClerk:m.jumatFreeClerk,testAdmin:m.testAdmin,
    adminPortal:m.adminPortal,
    waChannelSeen:!!m.waChannelSeen,
