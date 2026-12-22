@@ -614,11 +614,15 @@
 
   var IDLE_MS = 10 * 60 * 1000;
   var aktivitasTerakhir = Date.now();
+  var aktivitasTulisTerakhir = 0;
   var pingTerakhir = 0;
   var pingBerjalan = false;
   function catatAktivitas() {
     aktivitasTerakhir = Date.now();
-    try { localStorage.setItem('portal_last_activity', String(aktivitasTerakhir)); } catch (e) {}
+    if (aktivitasTerakhir - aktivitasTulisTerakhir >= 5000) {
+      aktivitasTulisTerakhir = aktivitasTerakhir;
+      try { localStorage.setItem('portal_last_activity', String(aktivitasTerakhir)); } catch (e) {}
+    }
     if (location.pathname.indexOf('/akses-labs') >= 0) return;
     var exp = 0;
     try { exp = Number(localStorage.getItem('portal_exp') || 0); } catch (e) {}
@@ -869,7 +873,7 @@
   function cekGpsSekali() {
     if (!navigator.geolocation || !sesiPortalJalan()) return;
     navigator.geolocation.getCurrentPosition(function (pos) { catatGpsSukses(pos); },
-      catatGpsError, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
+      catatGpsError, { enableHighAccuracy: false, timeout: 10000, maximumAge: 30000 });
   }
   function catatGpsError(err) {
     if (!sesiPortalJalan() || gpsSedangLogout) return;
@@ -897,7 +901,7 @@
     try {
       gpsWatchId = navigator.geolocation.watchPosition(function (pos) { catatGpsSukses(pos); },
         catatGpsError,
-        { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 });
+        { enableHighAccuracy: false, maximumAge: 30000, timeout: 15000 });
     } catch (e) { catatGpsError(e); }
     if (navigator.permissions && navigator.permissions.query) {
       navigator.permissions.query({ name: 'geolocation' })
@@ -961,7 +965,7 @@
               .forEach(function (a) {
                 if (a.querySelector('small')) return;
                 var s = document.createElement('small');
-                s.textContent = '\u2713 PREMIUM \u00b7 MIN. BASIC';
+                s.textContent = 'basic';
                 a.appendChild(s);
               });
           });

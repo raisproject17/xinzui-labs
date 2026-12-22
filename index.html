@@ -991,7 +991,7 @@ function renderApps(){
   const kunci=masuk&&(pending||(appPremiumWajib(a)&&!aksesApp(a)));
   const kuning=['coming-soon','akses-cctv','stock-opname','so-pda'].includes(a.id)||a.status==='coming-soon';
   const ket=pending?'MENUNGGU VALIDASI':a.id==='stock-opname'?'maintenance':(kuning?'COMING SOON':
-   (APP_CHECK_OH_PREMIUM.includes(a.id)&&!(me&&me.crew)?'\u2713 PREMIUM \u00b7 MIN. BASIC':''));
+   (APP_CHECK_OH_PREMIUM.includes(a.id)&&!(me&&me.crew)?'basic':''));
   const warna=APP_WARNA[a.id]||APP_WARNA.inventory;
   const gaya=' style="--app:'+warna[0]+';--app-soft:'+warna[1]+';--app-border:'+warna[2]+'"';
   const isi=(a.id==='forum'?'<span class="app-badge" id="forumBadgeApp" hidden>0</span>':'')+'<span class="top">'+

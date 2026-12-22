@@ -84,7 +84,12 @@ const sheet=$('sheet'),backdrop=$('sheetBackdrop');
 $('menuBtn').onclick=()=>{const buka=sheet.hidden;sheet.hidden=!buka;backdrop.hidden=!buka};
 backdrop.onclick=()=>{sheet.hidden=true;backdrop.hidden=true};
 
-async function detail(plu){const d=await api('/app/inventory/api/detail?plu='+encodeURIComponent(plu));await tampilDetail(d.detail)}
+const cacheDetail=new Map();
+async function detail(plu){const hit=cacheDetail.get('plu:'+plu);
+ if(hit&&Date.now()-hit.pada<45000){await tampilDetail(hit.detail);return}
+ const d=await api('/app/inventory/api/detail?plu='+encodeURIComponent(plu));
+ cacheDetail.set('plu:'+plu,{pada:Date.now(),detail:d.detail});
+ await tampilDetail(d.detail)}
 async function tampilDetail(x){const msg=$('msg');msg.className='msg';msg.textContent='Memuat...';
  try{
  $('detailCard').hidden=false;$('dNama').textContent=x.nama||'Detail';
@@ -92,23 +97,37 @@ async function tampilDetail(x){const msg=$('msg');msg.className='msg';msg.textCo
  const info=[['Barcode',x.barcode],['PLU',x.plu],['Description',x.nama],['Stock',x.oh],
  ['RH',x.returnDay],['Umur',x.umurProduct],['Subdept',x.subdept],['Category',x.category],
  ['Tag',x.tag],['Supplier',x.supplier],['HPP',rp2(x.hpp)||'-'],['Harga',harga1],
- ['Planogram',(x.rak&&x.rak.length?x.rak.join(', '):x.planogram)]];
+ ['Planogram',(x.rak&&x.rak.length?x.rak.join(', '):(x.planogram||'Memuat...'))]];
  let h='<div class="item-card"><div class="item-img">'+(x.gambar?
    '<img src="'+esc(x.gambar)+'" alt="'+esc(x.nama||'')+'" fetchpriority="high" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add(\'muat\')" onerror="this.parentNode.innerHTML=\'<span class=&quot;img-ph&quot;>Tidak ada gambar</span>\'">'
    :'<span class="img-ph">Tidak ada gambar</span>')+'</div><div class="item-info">'+
    info.map(([k,v])=>'<div class="kv2"><span>'+esc(k)+'</span><b>'+esc(v??'-')+'</b></div>').join('')+'</div></div>';
- if('hargaBeli' in x&&!x.hargaBeli){h+='<h2 style="margin-top:18px">Harga Beli</h2><div class="msg">-</div>'}
- if(x.hargaBeli){h+='<h2 style="margin-top:18px">Harga Beli</h2><div class="grid">'+
-   [['Cost',rp(x.hargaBeli.cost)],['Future Cost',rp(x.hargaBeli.futureCost)],
-    ['Disc 1',x.hargaBeli.disc1],['Disc 2',x.hargaBeli.disc2],['Disc 5',x.hargaBeli.disc5]]
-   .map(([k,v])=>'<div class="kv"><b>'+esc(k)+'</b><span>'+esc(v??'-')+'</span></div>').join('')+'</div>'}
+ h+='<div id="hargaBeliBox"></div>';
  h+='<h2 style="margin-top:18px">Ringkasan Mutasi</h2>'+tabelHtml(['Tanggal','Awal','Terima','Retur','Koreksi','Jual','Akhir','Diff'],
    x.mutasi.map(r=>[r.tanggal,r.awal,r.terima,r.retur,r.koreksi,r.jual,r.akhir,r.diff]));
- h+='<h2 style="margin-top:18px">Kontainer</h2>'+tabelHtml(['Tiba','Kontainer'],
-   x.kontainer.map(r=>[r.tiba,r.kontainer]));
- $('detail').innerHTML=h;msg.textContent='';$('detailCard').scrollIntoView({behavior:'smooth'});
+ h+='<h2 style="margin-top:18px">Kontainer</h2><div id="kontainerBox">'+
+   (x.kontainer?tabelHtml(['Tiba','Kontainer'],x.kontainer.map(r=>[r.tiba,r.kontainer])):'<div class="msg">Memuat...</div>')+'</div>';
+ $('detail').innerHTML=h;msg.textContent='';
+ // Scroll instan, bukan smooth: animasi scroll di HP terasa patah-patah.
+ $('detailCard').scrollIntoView({behavior:'auto',block:'start'});
+ if(x.lanjutan)muatLanjutan(x);
  }catch(e){msg.className='msg err';msg.textContent=e.message}}
 
+async function muatLanjutan(x){
+ try{const d=await api('/app/inventory/api/detail-lanjutan?plu='+encodeURIComponent(x.plu));
+  const kb=$('kontainerBox');
+  if(kb)kb.innerHTML=tabelHtml(['Tiba','Kontainer'],(d.kontainer||[]).map(r=>[r.tiba,r.kontainer]));
+  if(d.rak&&d.rak.length){const sel=document.querySelectorAll('.item-info .kv2 b');
+   // Baris terakhir info = Planogram
+   if(sel.length)sel[sel.length-1].textContent=d.rak.join(', ')}
+  const hb=$('hargaBeliBox');
+  if(hb&&'hargaBeli' in d){hb.innerHTML='<h2 style="margin-top:18px">Harga Beli</h2>'+(d.hargaBeli?
+   '<div class="grid">'+[['Cost',rp(d.hargaBeli.cost)],['Future Cost',rp(d.hargaBeli.futureCost)],
+    ['Disc 1',d.hargaBeli.disc1],['Disc 2',d.hargaBeli.disc2],['Disc 5',d.hargaBeli.disc5]]
+   .map(([k,v])=>'<div class="kv"><b>'+esc(k)+'</b><span>'+esc(v??'-')+'</span></div>').join('')+'</div>'
+   :'<div class="msg">-</div>')}
+ }catch(e){const kb=$('kontainerBox');if(kb)kb.innerHTML='<div class="msg">Tidak ada data</div>'}
+}
 let scanStream=null,scanTimer=null,scanToken=0;
 function stopScan(){scanToken++;if(scanTimer)clearInterval(scanTimer);scanTimer=null;
  if(scanStream)scanStream.getTracks().forEach(t=>t.stop());scanStream=null;
@@ -151,8 +170,12 @@ $('btnScan').onclick=async()=>{
 $('fCari').onsubmit=async e=>{e.preventDefault();const q=$('q').value.trim();const msg=$('msg');
  if(!q){msg.className='msg err';msg.textContent='Isi PLU, barcode, atau nama';return}
  await detailQ(q)};
-async function detailQ(q){const msg=$('msg');msg.className='msg';msg.textContent='Memuat...';
+async function detailQ(q){const msg=$('msg');msg.className='msg';
+ const hit=cacheDetail.get('q:'+q.toLowerCase());
+ if(hit&&Date.now()-hit.pada<45000){await tampilDetail(hit.detail);return}
+ msg.textContent='Memuat...';
  try{const d=await api('/app/inventory/api/detail?q='+encodeURIComponent(q));
+  cacheDetail.set('q:'+q.toLowerCase(),{pada:Date.now(),detail:d.detail});
   await tampilDetail(d.detail);
   if(d.barcodeScan)$('msg').textContent='Barcode diperbaiki: '+d.barcodeScan.input+' → '+d.barcodeScan.dipakai;
  }catch(err){
