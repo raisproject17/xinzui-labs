@@ -13,7 +13,7 @@
 // -> Beranda langsung tampil dari paint pertama, landing/login tidak
 // sempat muncul. /me tetap jadi penentu akhir di init.
 try{
- window.__XZ_VERSI_FITUR=188;
+ window.__XZ_VERSI_FITUR=189;
  // Update fitur paksa logout: sesi dari versi lama dibersihkan
  // hint-nya (device/S&K/FCM tidak disentuh), server menolak token
  // lama, user login ulang di tampilan terbaru.
@@ -778,7 +778,7 @@ function simpanSesiUi(){
   nik:me.nik,nama:me.nama,jabatan:me.jabatan,kodeToko:me.kodeToko,
   namaToko:me.namaToko,kodeBranch:me.kodeBranch,namaBranch:me.namaBranch,
   branch:me.branch,aktif:!!me.aktif,free:!!me.free,taskForce:!!me.taskForce,crew:!!me.crew,
-  userKhusus:!!me.userKhusus,clerkAkses:!!me.clerkAkses,ohAkses:!!me.ohAkses,
+  userKhusus:!!me.userKhusus,semuaToko:!!me.semuaToko,clerkAkses:!!me.clerkAkses,ohAkses:!!me.ohAkses,
   menuDisable:me.menuDisable||[],entitlements:me.entitlements||{},
   masaAktif:me.masaAktif||null,jumlahDevice:me.jumlahDevice||0,
   maxDevice:me.maxDevice||1,sesiBerakhir:me.sesiBerakhir||null,testAdmin:!!me.testAdmin,
@@ -1246,7 +1246,7 @@ async function renderProfil(){
  const sisa=Math.max(0,Math.ceil((exp-Date.now())/1000));
  const sesi=sisa?Math.floor(sisa/60)+':'+String(sisa%60).padStart(2,'0'):'-';
  let tokoAktif=me.tokoAktif||me.kodeToko||'';
- const bisaSemuaToko=!!(me.userKhusus||me.taskForce||me.adminPortal);
+ const bisaSemuaToko=!!(me.semuaToko||me.userKhusus||me.taskForce||me.adminPortal);
  try{if(bisaSemuaToko){const cu=JSON.parse(localStorage.getItem('clerk_user')||'null');
   tokoAktif=(cu&&cu.storeId)||localStorage.getItem('cekexp_store')||tokoAktif}
   else if(me.kodeToko)localStorage.setItem('cekexp_store',me.kodeToko)}catch(e){}
@@ -1425,7 +1425,9 @@ function renderPaket(){
  $('pkgs').innerHTML=list.map((p,i)=>'<button type="button" class="pkg'+
   (payPkg&&String(p.id)===String(payPkg.id)?' terpilih':'')+'" data-pkg="'+i+
   '" aria-pressed="'+(payPkg&&String(p.id)===String(payPkg.id))+'"><b>'+esc(p.nama)+'</b>'+rp(p.harga)+
-  '<br><span>'+esc(p.hari)+' hari \u00b7 '+(p.maxDevice||1)+' device \u00b7 1 Toko'+
+  '<br><span>'+esc(p.hari)+' hari \u00b7 '+(p.maxDevice||1)+' device \u00b7 '+
+  esc(p.semuaToko?(p.keterangan||'Akses Semua Toko / Switch Toko'):'1 Toko')+
+  (p.keterangan&&!p.semuaToko?' \u00b7 '+esc(p.keterangan):'')+
   ((p.menuDisable||[]).length?' \u00b7 tidak bisa akses - '+
    (p.menuDisable||[]).map(id=>id==='clerk'?'Clerk 0rp':((apps||[]).find(a=>a.id===id)||{}).nama||id).join(', '):
    (/premium/i.test(p.nama||'')?' \u00b7 Clerk 0rp device pertama':''))+
@@ -1436,7 +1438,9 @@ function renderPaket(){
  if(payPkg){const namaMenu={};(catalog.menuDisableOptions||[]).forEach(o=>namaMenu[o.id]=o.nama);
   const disable=(payPkg.menuDisable||[]).map(id=>namaMenu[id]||id);
   $('payNominal').textContent=payPkg.nama+' \u00b7 '+payPkg.hari+' hari \u00b7 '+rp(payPkg.harga)+
-   ' \u00b7 '+(payPkg.maxDevice||1)+' device \u00b7 1 Toko'+
+   ' \u00b7 '+(payPkg.maxDevice||1)+' device \u00b7 '+
+   (payPkg.semuaToko?(payPkg.keterangan||'Akses Semua Toko / Switch Toko'):'1 Toko')+
+   (payPkg.keterangan&&!payPkg.semuaToko?' \u00b7 '+payPkg.keterangan:'')+
    (disable.length?' \u00b7 tidak bisa akses - '+
     disable.map(x=>/clerk/i.test(x)?'Clerk 0rp':x).join(', '):
     (/premium/i.test(payPkg.nama||'')?' \u00b7 Clerk 0rp device pertama':''));
@@ -2061,7 +2065,7 @@ function sidikPortal(m,c){
   me:m?{nik:m.nik,nama:m.nama,jabatan:m.jabatan,kodeToko:m.kodeToko,
    namaToko:m.namaToko,kodeBranch:m.kodeBranch,namaBranch:m.namaBranch,
    aktif:m.aktif,free:m.free,taskForce:m.taskForce,
-   userKhusus:m.userKhusus,clerkAkses:m.clerkAkses,ohAkses:m.ohAkses,
+   userKhusus:m.userKhusus,semuaToko:m.semuaToko,clerkAkses:m.clerkAkses,ohAkses:m.ohAkses,
    menuDisable:m.menuDisable||[],entitlements:m.entitlements||{},
    masaAktif:m.masaAktif,jumlahDevice:m.jumlahDevice,
    maxDevice:m.maxDevice,clerkTrial:m.clerkTrial,soTrial:m.soTrial,

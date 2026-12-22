@@ -940,7 +940,9 @@ try{overview=await api('/api/portal/admin/overview'+(fresh?'?fresh=1&_='+Date.no
   return '<div class="item" data-kat="'+(p.aktif?'aktif':'nonaktif')+'" data-price-row="'+esc(p.id)+'">'+
   '<button type="button" class="item-head" data-item-head aria-expanded="false"><span class="grow">'+
   '<span class="judul"><span class="pill '+(p.aktif?'on':'off')+'">'+(p.aktif?'AKTIF':'DISABLE')+'</span> '+esc(p.nama)+' · '+rp(p.harga)+'</span>'+
-  '<span class="ringkas" style="display:block">'+p.hari+' hari · '+p.maxDevice+' device · 1 Toko · '+(p.aktif?'AKTIF':'DISABLE')+esc(disableTeks)+'</span></span>'+
+  '<span class="ringkas" style="display:block">'+p.hari+' hari · '+p.maxDevice+' device · '+
+  esc(p.semuaToko?(p.keterangan||'Akses Semua Toko / Switch Toko'):'1 Toko')+
+  (p.keterangan&&!p.semuaToko?' · '+esc(p.keterangan):'')+' · '+(p.aktif?'AKTIF':'DISABLE')+esc(disableTeks)+'</span></span>'+
   '<span class="chev" aria-hidden="true">⌄</span></button>'+
   '<div class="price-actions">'+
   '<button type="button" class="ghost" data-price-edit="'+esc(p.id)+'">EDIT</button>'+
