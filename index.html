@@ -780,6 +780,8 @@ function simpanSesiUi(){
   branch:me.branch,aktif:!!me.aktif,free:!!me.free,taskForce:!!me.taskForce,crew:!!me.crew,
   userKhusus:!!me.userKhusus,semuaToko:!!me.semuaToko,perbantuan:!!me.perbantuan,clerkAkses:!!me.clerkAkses,ohAkses:!!me.ohAkses,
   menuDisable:me.menuDisable||[],entitlements:me.entitlements||{},
+  paketNama:me.paketNama||'',clerkDeviceOk:me.clerkDeviceOk!==false,
+  clerkDevicePesan:me.clerkDevicePesan||'',
   masaAktif:me.masaAktif||null,jumlahDevice:me.jumlahDevice||0,
   maxDevice:me.maxDevice||1,sesiBerakhir:me.sesiBerakhir||null,testAdmin:!!me.testAdmin,
   adminPortal:!!me.adminPortal,adminLabel:me.adminLabel||'',
@@ -1119,6 +1121,11 @@ function sesiClerkHidup(){
 }
 async function klikApp(a){
  if(me&&me.loggedIn){
+  // Premium device ke-2/berikutnya klik Clerk: popup pemberitahuan
+  // spesifik, bukan modal LANGGANAN (langganannya aktif).
+  if(a.id==='clerk'&&me.clerkDeviceOk===false){
+   popupCard({judul:'CLERK 0 RP',teks:me.clerkDevicePesan||
+    'Paket Premium: Clerk 0 hanya bisa diakses dari device pertama login. Device ini bukan device pertama, jadi Clerk 0 terkunci di device ini. App lain tetap bisa digunakan. Mau pindah device Clerk? Reset device di Profil, lalu device yang login pertama berikutnya yang jadi device Clerk.'});return}
   if(appPremiumWajib(a)&&!aksesApp(a)){bukaModal(a,'LANGGANAN');return}
   if(a.id==='forum'&&'Notification' in window&&Notification.permission==='default')
    Notification.requestPermission().catch(()=>{});
@@ -2070,6 +2077,8 @@ function sidikPortal(m,c){
    aktif:m.aktif,free:m.free,taskForce:m.taskForce,
    userKhusus:m.userKhusus,semuaToko:m.semuaToko,perbantuan:m.perbantuan,clerkAkses:m.clerkAkses,ohAkses:m.ohAkses,
    menuDisable:m.menuDisable||[],entitlements:m.entitlements||{},
+   paketNama:m.paketNama||'',clerkDeviceOk:m.clerkDeviceOk!==false,
+   clerkDevicePesan:m.clerkDevicePesan||'',
    masaAktif:m.masaAktif,jumlahDevice:m.jumlahDevice,
    maxDevice:m.maxDevice,clerkTrial:m.clerkTrial,soTrial:m.soTrial,
    requestResetDevice:m.requestResetDevice,
