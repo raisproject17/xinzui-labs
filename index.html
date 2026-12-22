@@ -13,7 +13,7 @@
 // -> Beranda langsung tampil dari paint pertama, landing/login tidak
 // sempat muncul. /me tetap jadi penentu akhir di init.
 try{
- window.__XZ_VERSI_FITUR=194;
+ window.__XZ_VERSI_FITUR=195;
  // Update fitur paksa logout: sesi dari versi lama dibersihkan
  // hint-nya (device/S&K/FCM tidak disentuh), server menolak token
  // lama, user login ulang di tampilan terbaru.
@@ -64,6 +64,12 @@ header .brand-portal span{font-size:17px;font-weight:900;letter-spacing:.02em}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .card{border:1px solid #e1e7f0;border-radius:20px;padding:20px;background:#fff}
 .check{display:grid;grid-template-columns:1fr;gap:10px;max-width:560px;margin:24px auto 0}
+.pw-wrap{position:relative}
+.pw-wrap input{padding-right:52px}
+.pw-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;min-height:44px;padding:0;background:transparent;color:#5a6478;display:flex;align-items:center;justify-content:center}
+.pw-eye svg{width:24px;height:24px;pointer-events:none}
+.pw-eye .pw-slash{display:none}
+.pw-eye[aria-pressed="true"] .pw-slash{display:block}
 input,textarea{width:100%;border:1px solid #e1e7f0;border-radius:12px;background:#eef2f7;padding:0 14px;font-size:16px;color:#141a2e}
 input{height:52px}textarea{padding:12px 14px;min-height:76px}
 button{cursor:pointer;border:0;border-radius:12px;background:#1565c0;color:#fff;font-weight:800;padding:0 22px;min-height:48px}
@@ -491,7 +497,7 @@ button:disabled{background:#aab3bd;box-shadow:none}
 <div class="check">
 <input id="nik" inputmode="numeric" maxlength="8" placeholder="NIK" aria-label="NIK">
 <input id="checkKodeToko" maxlength="4" placeholder="KODE TOKO" aria-label="Kode Toko" style="text-transform:uppercase">
-<input id="pin" type="password" inputmode="text" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="64" placeholder="PASSWORD SIS" aria-label="Password SIS">
+<div class="pw-wrap"><input id="pin" type="password" inputmode="text" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="64" placeholder="PASSWORD SIS" aria-label="Password SIS"><button type="button" class="pw-eye" data-pw="pin" aria-label="Lihat password" aria-pressed="false" title="Lihat password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/><line class="pw-slash" x1="3" y1="21" x2="21" y2="3"/></svg></button></div>
 <button id="btnCheck">LOGIN</button>
 <div class="login-tahap" id="loginTahap" hidden role="status" aria-live="polite">
 <div class="lt-spin" id="ltSpin" aria-hidden="true"></div>
@@ -517,14 +523,14 @@ button:disabled{background:#aab3bd;box-shadow:none}
 </div>
 <div id="perbLoginBox" style="display:grid;gap:10px">
 <input id="perbNik" inputmode="numeric" maxlength="8" placeholder="NIK" aria-label="NIK Perbantuan">
-<input id="perbPassword" type="password" autocomplete="current-password" maxlength="64" placeholder="PASSWORD LOGIN" aria-label="Password Login Perbantuan">
+<div class="pw-wrap"><input id="perbPassword" type="password" autocomplete="current-password" maxlength="64" placeholder="PASSWORD LOGIN" aria-label="Password Login Perbantuan"><button type="button" class="pw-eye" data-pw="perbPassword" aria-label="Lihat password" aria-pressed="false" title="Lihat password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/><line class="pw-slash" x1="3" y1="21" x2="21" y2="3"/></svg></button></div>
 <button type="button" id="btnPerbLogin">LOGIN PERBANTUAN</button>
 </div>
 <div id="perbDaftarBox" hidden style="display:grid;gap:10px">
 <input id="perbDaftarNik" inputmode="numeric" maxlength="8" placeholder="NIK" aria-label="NIK Daftar Perbantuan">
 <input id="perbNama" maxlength="80" placeholder="NAMA" aria-label="Nama Perbantuan" style="text-transform:uppercase">
 <input id="perbKodeToko" maxlength="4" placeholder="KODE TOKO" aria-label="Kode Toko Perbantuan" style="text-transform:uppercase">
-<input id="perbDaftarPassword" type="password" autocomplete="new-password" maxlength="64" placeholder="PASSWORD LOGIN" aria-label="Password Login Daftar Perbantuan">
+<div class="pw-wrap"><input id="perbDaftarPassword" type="password" autocomplete="new-password" maxlength="64" placeholder="PASSWORD LOGIN" aria-label="Password Login Daftar Perbantuan"><button type="button" class="pw-eye" data-pw="perbDaftarPassword" aria-label="Lihat password" aria-pressed="false" title="Lihat password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/><line class="pw-slash" x1="3" y1="21" x2="21" y2="3"/></svg></button></div>
 <div id="perbQrBox"></div>
 <div class="muted" id="perbNominal" style="text-align:center"></div>
 <input id="perbBukti" type="file" accept="image/*" aria-label="Bukti bayar Perbantuan" style="padding:12px 14px;height:auto">
@@ -1865,6 +1871,18 @@ function fileDataUrl(file){return new Promise((res,rej)=>{const img=new Image();
  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
  URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',0.82))};
  img.onerror=rej;img.src=url})}
+// Password view/hide landing: PASSWORD SIS + Perbantuan.
+document.querySelectorAll('.pw-eye').forEach(btn=>{
+ btn.onclick=()=>{
+  const input=$(btn.dataset.pw);if(!input)return;
+  const lihat=input.type==='password';
+  input.type=lihat?'text':'password';
+  btn.setAttribute('aria-pressed',String(lihat));
+  btn.setAttribute('aria-label',lihat?'Sembunyikan password':'Lihat password');
+  btn.title=lihat?'Sembunyikan password':'Lihat password';
+  input.focus();
+ };
+});
 // PERBANTUAN NIK khusus: login manual / daftar auto langganan.
 let perbPaket=null;
 function perbMode(daftar){
