@@ -20,6 +20,26 @@ button:disabled{opacity:.55}
 .kpi h3{margin:0 0 8px;font-size:14px}.kpi .baris{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0;color:#475569}.kpi .baris b{color:#1c2128}
 .status{font-size:14px;font-weight:800;line-height:1.5}.status.err{color:#b91c1c}.status.ok{color:#15803d}
 pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:rgba(255,255,255,.7);border-radius:14px;padding:12px;max-height:50dvh;overflow:auto}
+.dashboard h2{margin:0 0 12px;font-size:20px}
+.dash-tools{display:flex;gap:8px;align-items:stretch}
+.dash-tools input{flex:1 1 auto;min-width:0;padding:11px 12px;font-size:14px}
+.dash-tools button{flex:0 0 auto;width:auto;margin:0;padding:11px 14px;font-size:13px}
+.bulan-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0}
+.bulan-tabs button{margin:0;padding:11px 4px;background:rgba(255,255,255,.72);color:#475569;font-size:13px}
+.bulan-tabs button.aktif{background:#14181d;color:#fff}
+.panel-dashboard{border:1.5px solid rgba(148,163,184,.45);border-radius:16px;overflow:hidden;background:rgba(255,255,255,.72)}
+.panel-head{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px;background:rgba(241,245,249,.82);border-bottom:1px solid rgba(148,163,184,.35)}
+.panel-head h3{margin:0;font-size:14px;letter-spacing:.02em}.panel-head b{font-size:13px;white-space:nowrap}
+.tabel-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.dashboard-tabel{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.dashboard-tabel th,.dashboard-tabel td{padding:10px 7px;border-bottom:1px solid rgba(148,163,184,.28);vertical-align:middle}
+.dashboard-tabel th{background:rgba(226,232,240,.72);font-size:11px;letter-spacing:.04em;text-align:right;white-space:nowrap}
+.dashboard-tabel th:first-child{text-align:left}
+.dashboard-tabel td{text-align:right;white-space:nowrap;font-weight:700}
+.dashboard-tabel td:first-child{text-align:left;white-space:normal;font-weight:900;line-height:1.3}
+.dashboard-tabel tbody tr:last-child td{border-bottom:0}
+.dashboard-tabel td.pct-merah{color:#dc2626}.dashboard-tabel td.pct-hitam{color:#1c2128}
+@media(max-width:430px){.dashboard-tabel{font-size:11.5px}.dashboard-tabel th,.dashboard-tabel td{padding:9px 5px}.panel-head{padding:11px 9px}.panel-head h3{font-size:13px}}
 #portalBar{position:fixed;left:14px;right:14px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:9999;display:flex;gap:3px;background:rgba(255,255,255,.58);backdrop-filter:blur(14px) saturate(150%);border:1px solid rgba(255,255,255,.72);border-radius:20px;box-shadow:0 10px 28px rgba(16,55,110,.16);padding:4px;max-width:1076px;margin:0 auto}
 #portalBar a,#portalBar .pb-app{flex:1 1 0;min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-align:center;text-decoration:none;font:700 12px system-ui,sans-serif;color:#64748b;padding:4px 2px;border-radius:16px;white-space:nowrap}
 #portalBar .pb-ico{font-size:19px;line-height:1}#portalBar .pb-lbl{font-size:10px;line-height:1.15}
@@ -44,7 +64,29 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:rgba(25
 <button type="button" data-tab="kpi">KPI</button>
 <button type="button" data-tab="nearest">NEAREST STORE</button>
 </nav>
-<section id="panelIkt"></section>
+<section id="panelIkt">
+<div class="card dashboard">
+<h2>IKT Dashboard</h2>
+<div class="dash-tools">
+<input id="searchTitle" type="search" placeholder="Search by title" autocomplete="off">
+<button id="btnShowHide" type="button">Show/Hide</button>
+</div>
+<div class="bulan-tabs">
+<button id="tabBulanLalu" type="button">Bulan Lalu</button>
+<button id="tabBulanIni" type="button" class="aktif">Bulan Ini</button>
+</div>
+<div class="panel-dashboard" id="dashboardPanel">
+<div class="panel-head"><h3 id="dashboardJudul">STORE</h3><b id="dashboardJhk">JHK (-)</b></div>
+<div id="dashboardIsi">
+<div class="tabel-wrap"><table class="dashboard-tabel">
+<thead><tr><th>INDICATOR</th><th>TARGET</th><th>ACTUAL</th><th>% ACV</th></tr></thead>
+<tbody id="dashboardBody"></tbody>
+</table></div>
+</div>
+</div>
+<p class="status" id="dashboardStatus"></p>
+</div>
+</section>
 <section id="panelKpi" hidden><div class="grid" id="kpiGrid"></div></section>
 <section id="panelNearest" hidden>
 <div class="card">
@@ -64,7 +106,10 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:rgba(25
 </nav>
 <script>
 var KPI=['NETSALES','MARGIN','TRX ELOAD','TRX ONLINE','NSB','EAT'];
-var dataTerakhir=null;
+var INDIKATOR_DASHBOARD=[
+ ['net_sales','NET SALES (MIDR)'],['gm','GM %'],
+ ['eload','EVOUCHER (MIDR)'],['nbh','STRUK MEMBER %'],['eat','EAT (MIDR)']];
+var dataTerakhir=null,periodeAktif='ini',isiDashboardTampil=true,tokenPeriode=0;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function kartuKpi(k){
  return '<article class="kpi"><h3>'+esc(k.nama)+'</h3>'+
@@ -77,14 +122,103 @@ function renderKpi(ikt){
  var daftar=(ikt&&ikt.kpi)||KPI.map(function(n){return{nama:n,target:'-',actual:'-',weight:'-',pct:'-'}});
  document.getElementById('kpiGrid').innerHTML=daftar.map(kartuKpi).join('');
 }
-function panelIkt(ikt){
- var el=document.getElementById('panelIkt');
- if(!ikt||!ikt.terbaca){el.innerHTML='<div class="card"><h3>IKT</h3><p class="status err">'+esc((ikt&&ikt.pesan)||'Data belum terbaca')+'</p></div>';return}
- var nol=!(ikt.skor>0);
- el.innerHTML='<div class="card"><h3>IKT'+(ikt.ldate?' · Max Data: '+esc(ikt.ldate):'')+'</h3>'+
- (nol?'<p class="status err">Data IKT masih 0 dari server, coba login SSO lagi</p>':'')+
- '<div class="grid">'+(ikt.kpi||[]).map(kartuKpi).join('')+'</div></div>';
+function tanggalWib(){
+ try{
+  var p={};new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'})
+   .formatToParts(new Date()).forEach(function(x){p[x.type]=Number(x.value)});
+  return{y:p.year,m:p.month,d:p.day};
+ }catch(e){var n=new Date();return{y:n.getFullYear(),m:n.getMonth()+1,d:n.getDate()}}
 }
+function labelBulan(dashboard){
+ var nama=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+ var t=tanggalWib(),lalu=new Date(Date.UTC(t.y,t.m-2,1));
+ document.getElementById('tabBulanLalu').textContent=
+  'Bulan Lalu ('+((dashboard&&dashboard.tabLalu)||nama[lalu.getUTCMonth()])+')';
+ document.getElementById('tabBulanIni').textContent=
+  'Bulan Ini ('+((dashboard&&dashboard.tabIni)||nama[t.m-1])+')';
+}
+function jhkDashboard(periode,ikt){
+ var t=tanggalWib();
+ if(periode==='lalu')return new Date(Date.UTC(t.y,t.m-1,0)).getUTCDate();
+ if(ikt&&ikt.dashboard&&ikt.dashboard.jhk!=null)return ikt.dashboard.jhk;
+ var s=String((ikt&&ikt.ldate)||''),m=s.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+ if(m&&Number(m[1])===t.y&&Number(m[2])===t.m)return Number(m[3]);
+ m=s.match(/(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+ if(m&&Number(m[3])===t.y&&Number(m[2])===t.m)return Number(m[1]);
+ return Math.max(0,t.d-1);
+}
+function judulPanelDashboard(ikt){
+ if(ikt&&ikt.dashboard&&ikt.dashboard.judulPanel)return ikt.dashboard.judulPanel;
+ var toko=dataTerakhir&&dataTerakhir.toko;
+ if(!toko||!toko.kode)return 'STORE';
+ var nama=String(toko.nama_toko||'').replace(/^SAT\s+/i,'').trim();
+ return 'STORE '+toko.kode+(nama?' - '+nama:'');
+}
+function barisDashboard(ikt){
+ var kosong=INDIKATOR_DASHBOARD.map(function(x){
+  return{indikator:x[1],target:'-',actual:'-',pct:'-'}});
+ if(!ikt)return kosong;
+ var perKunci={};(ikt.kpi||[]).forEach(function(k){perKunci[k.kunci]=k});
+ var baris=INDIKATOR_DASHBOARD.map(function(x){
+  var k=perKunci[x[0]]||{};
+  return{indikator:x[1],target:k.target||'-',actual:k.actual||'-',pct:k.pct||'-'};
+ });
+ var dash=ikt.dashboard;
+ if(dash&&dash.rows&&dash.rows.length&&
+    (!ikt.terbaca||!(ikt.skor>0)||dash.skor>=(ikt.skor||0))){
+  var perIndikator={};dash.rows.forEach(function(r){perIndikator[r.indikator]=r});
+  baris=baris.map(function(r){return perIndikator[r.indikator]||r});
+ }
+ return baris;
+}
+function angkaPersen(v){
+ var s=String(v==null?'':v).replace('%','').replace(/\s/g,'');
+ if(s.indexOf(',')>=0)s=s.replace(/\./g,'').replace(',','.');
+ var n=parseFloat(s);return Number.isFinite(n)?n:0;
+}
+function renderDashboard(ikt){
+ var lalu=periodeAktif==='lalu';
+ var sumber=lalu?(dataTerakhir&&dataTerakhir.iktLalu):ikt;
+ labelBulan(ikt&&ikt.dashboard);
+ document.getElementById('tabBulanLalu').classList.toggle('aktif',lalu);
+ document.getElementById('tabBulanIni').classList.toggle('aktif',!lalu);
+ var judul=judulPanelDashboard(ikt);
+ document.getElementById('dashboardJudul').textContent=judul;
+ document.getElementById('dashboardJhk').textContent=
+  'JHK ('+jhkDashboard(periodeAktif,sumber||ikt)+')';
+ document.getElementById('dashboardBody').innerHTML=barisDashboard(sumber).map(function(r){
+  return '<tr><td>'+esc(r.indikator)+'</td><td>'+esc(r.target)+'</td><td>'+esc(r.actual)+
+   '</td><td class="'+(angkaPersen(r.pct)>=100?'pct-hitam':'pct-merah')+'">'+esc(r.pct)+'</td></tr>';
+ }).join('');
+ var q=document.getElementById('searchTitle').value.trim().toLowerCase();
+ document.getElementById('dashboardPanel').hidden=Boolean(q&&judul.toLowerCase().indexOf(q)<0);
+ document.getElementById('dashboardIsi').hidden=!isiDashboardTampil;
+ var st=document.getElementById('dashboardStatus');
+ if(lalu&&!sumber){st.className='status err';st.textContent='Data bulan lalu belum terbaca'}
+ else if(!lalu&&ikt&&!ikt.terbaca&&!(ikt.dashboard&&ikt.dashboard.rows)){
+  st.className='status err';st.textContent=ikt.pesan||'Data belum terbaca'}
+ else if(sumber&&sumber.terbaca&&!(sumber.skor>0)&&
+         !(sumber.dashboard&&sumber.dashboard.skor>0)){
+  st.className='status err';st.textContent='Data IKT masih 0 dari server, coba login SSO lagi'}
+ else{st.className='status';st.textContent=''}
+}
+function panelIkt(ikt){renderDashboard(ikt)}
+document.getElementById('searchTitle').addEventListener('input',function(){
+ renderDashboard(dataTerakhir&&dataTerakhir.ikt)});
+document.getElementById('btnShowHide').addEventListener('click',function(){
+ isiDashboardTampil=!isiDashboardTampil;
+ renderDashboard(dataTerakhir&&dataTerakhir.ikt)});
+[['tabBulanLalu','lalu'],['tabBulanIni','ini']].forEach(function(x){
+ document.getElementById(x[0]).addEventListener('click',function(){
+  if(periodeAktif===x[1])return;
+  periodeAktif=x[1];var token=++tokenPeriode;
+  renderDashboard(dataTerakhir&&dataTerakhir.ikt);
+  var st=document.getElementById('dashboardStatus');
+  st.className='status';st.textContent='Loading...';
+  setTimeout(function(){
+   if(token===tokenPeriode)renderDashboard(dataTerakhir&&dataTerakhir.ikt)},250);
+ });
+});
 function barisObjek(obj,depth){
  if(!obj||typeof obj!=='object'||depth>2)return '';
  return Object.keys(obj).map(function(k){
@@ -119,7 +253,8 @@ document.getElementById('btnTarik').addEventListener('click',async function(){
   var r=await fetch('/app/ikt-online/api/sso',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nik:nik,pin:pin,otp:otp})});
   var j=await r.json();
   if(!j.ok)throw new Error(j.pesan||'Gagal');
-  dataTerakhir=j;
+  dataTerakhir=j;periodeAktif='ini';isiDashboardTampil=true;
+  document.getElementById('searchTitle').value='';
   document.getElementById('pin').value='';document.getElementById('otp').value='';
   document.getElementById('namaToko').value=(j.toko.kode?j.toko.kode+' | ':'')+(j.toko.nama_toko||'-');
   document.getElementById('tokoLabel').textContent=(j.toko.kode||'')+' | '+(j.toko.nama_toko||'')+(j.toko.kode_branch?' | '+j.toko.kode_branch:'');
@@ -150,6 +285,7 @@ document.getElementById('btnNearest').addEventListener('click',function(){
  },function(){st.className='status err';st.textContent='GPS belum diizinkan';btn.disabled=false},
  {enableHighAccuracy:false,maximumAge:30000,timeout:15000});
 });
+panelIkt();
 renderKpi();
 fetch('/app/ikt-online/api/ping').catch(function(){});
 </script></body></html>
