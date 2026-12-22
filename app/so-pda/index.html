@@ -60,21 +60,43 @@ body{padding-bottom:16px}
 <header class="menubar"><button type="button" id="btnBack" aria-label="Kembali">&#8592; Kembali</button><div class="judul" id="judulLayar">SO PDA</div><span class="tgl" id="tglLbl"></span><button type="button" id="btnDrawer" aria-label="Menu">&#9776;</button></header>
 <header class="topbar" hidden><img src="/xinzui-labs/assets/icon-192.png" alt="Logo XINZUI.LABS"><div><div class="portal-brand">PORTAL XINZUI.LABS 2026 V1.1.3</div><h1>SO PDA</h1><div class="toko" id="tokoLbl">Stock Opname</div></div></header>
 <main class="wrap">
-<div class="stepbar" id="stepBar"><span data-step="tanggal">1 TANGGAL</span><span data-step="menu">2 TIPE SO</span><span data-step="entry">3 ENTRY</span><span data-step="edit">4 EDIT</span><span data-step="report">5 CETAK</span></div>
-<section class="screen aktif" data-layar="tanggal" data-judul="Tanggal Stock Opname"><div class="card"><h2>Tanggal Stock Opname</h2>
-<div class="row"><input type="date" id="tanggal"><button type="button" id="btnMenu">PILIH TIPE SO</button></div>
+<div class="stepbar" id="stepBar"><span data-step="tanggal">1 TANGGAL</span><span data-step="utama">2 MENU</span><span data-step="entry">3 ENTRY</span><span data-step="edit">4 EDIT</span><span data-step="cetak">5 CETAK</span></div>
+<section class="screen aktif" data-layar="tanggal" data-judul="Pilih Tanggal"><div class="card"><h2>Pilih Tanggal</h2>
+<div class="row"><input type="date" id="tanggal"><button type="button" id="btnMenu">CHECK</button></div>
 <div class="msg" id="statusMenu"></div>
-<div class="menu" id="menuJenis"></div></div></section>
+</div></section>
 
-<section class="screen" data-layar="menu" data-judul="SO - MENU"><div class="card"><h2 id="menuUtamaJudul">PILIH TIPE SO</h2><div class="menuapk">
-<button type="button" data-nav="entry">ENTRY<small>&#8250;</small></button>
-<button type="button" data-nav="check">CEK ENTRY<small>&#8250;</small></button>
-<button type="button" data-nav="checkdata">CEK DATA ENTRY<small>&#8250;</small></button>
-<button type="button" data-nav="edit">EDIT SO<small>&#8250;</small></button>
-<button type="button" data-nav="report">CETAK SELISIH<small>PREVIEW</small></button>
-<button type="button" data-nav="utility">Utilitas<small>&#8250;</small></button>
-<button type="button" data-nav="report">Laporan<small>&#8250;</small></button>
+<section class="screen" data-layar="utama" data-judul="Stock Opname V2"><div class="card"><h2>Tanggal Stock Opname</h2>
+<div class="menu" id="menuUtama">
+<button type="button" data-utama="PARTIAL">Partial<small data-sub="PARTIAL"></small></button>
+<button type="button" data-utama="GRAND">Grand<small data-sub="GRAND"></small></button>
+<button type="button" data-utama="UTILITY">Utilitas<small>&#8250;</small></button>
+<button type="button" data-utama="SERAH_TERIMA_SHIFT">Shift ST<small>&#8250;</small></button>
+<button type="button" data-utama="ITEM_NON_SALES">No Sales<small>&#8250;</small></button>
+<button type="button" data-utama="REPORT">Laporan<small>&#8250;</small></button>
+<button type="button" data-utama="IC">IC<small>&#8250;</small></button>
+<button type="button" data-utama="OPR">OPR<small>&#8250;</small></button>
+<button type="button" data-utama="GRAND_NON_FRESH">Grand Non Fresh<small>&#8250;</small></button>
+</div><div class="msg" id="msgUtama"></div></div></section>
+
+<section class="screen" data-layar="ic" data-judul="SO IC"><div class="card"><h2>SO IC</h2>
+<div class="menu">
+<button type="button" data-utama="PARTIAL">Partial<small data-sub="PARTIAL"></small></button>
+<button type="button" data-utama="GRAND">Grand<small data-sub="GRAND"></small></button>
+<button type="button" data-utama="ITEM_NON_SALES">No Sales<small>&#8250;</small></button>
+<button type="button" data-utama="CUSTOMIZE">Kustomisasi<small data-sub="CUSTOMIZE"></small></button>
 </div></div></section>
+
+<section class="screen" data-layar="menu" data-judul="SO - MENU"><div class="card"><h2 id="menuUtamaJudul">Pilih Menu SO</h2><div class="menuapk">
+<button type="button" data-nav="entry">ENTRY<small>&#8250;</small></button>
+<button type="button" data-nav="checkdata">CEK DATA ENTRY<small>&#8250;</small></button>
+<button type="button" data-nav="check">CEK ENTRY<small>&#8250;</small></button>
+<button type="button" data-nav="proceed">PROCEED SO<small>&#8250;</small></button>
+<button type="button" data-nav="edit">EDIT SO<small>&#8250;</small></button>
+<button type="button" data-nav="cetak">CETAK SELISIH<small>PREVIEW</small></button>
+<button type="button" data-nav="persentase">PERSENTASE SO<small>&#8250;</small></button>
+<button type="button" data-nav="fixed">FIXED SO<small>&#8250;</small></button>
+</div><div class="msg" id="msgMenuSo"></div></div></section>
 <section class="screen" data-layar="entry" data-judul="SO - ENTRY"><div class="card" id="entryCard"><h2 id="entryJudul">Entry SO</h2>
 <div class="row"><input id="rak" placeholder="Rak" autocomplete="off">
 <input id="q" placeholder="PLU / Barcode / Nama" autocomplete="off">
@@ -99,10 +121,21 @@ body{padding-bottom:16px}
 <button type="button" id="btnSimpanEdit" hidden>SIMPAN EDIT</button></div></section>
 
 <section class="screen" data-layar="utility" data-judul="Utilitas"><div class="card"><h2>Utilitas</h2>
-<div class="row"><button type="button" id="btnJadwal">Jadwal SO</button></div>
+<div class="menuapk">
+<button type="button" id="btnJadwal">Jadwal SO<small>&#8250;</small></button>
+<button type="button" data-nonaktif="Hapus SO">Hapus SO<small>&#8250;</small></button>
+<button type="button" data-nonaktif="Kirim SO">Kirim SO<small>&#8250;</small></button>
+</div>
 <div class="msg" id="msgJadwal"></div><div id="jadwalHasil"></div></div></section>
 
-<section class="screen" data-layar="report" data-judul="Laporan"><div class="card"><h2>Pilih Laporan</h2>
+<section class="screen" data-layar="report" data-judul="Laporan"><div class="card"><h2>Laporan</h2>
+<div class="menuapk" style="margin-bottom:12px">
+<button type="button" data-report="report_rak_tidak_ada_jadwal">Rak tidak ada di jadwal SO<small>&#8250;</small></button>
+<button type="button" data-report="report_plu_tidak_ada_planogram">PLU tidak ada di planogram<small>&#8250;</small></button>
+<button type="button" data-report="item_no_sales">Item No Sales<small>&#8250;</small></button>
+<button type="button" data-report="item_aktif_vs_item_sudah_so">Bandingkan item aktif vs item yang sudah dilakukan SO Partial<small>&#8250;</small></button>
+<button type="button" data-report="jadwal_so_vs_sudah_so">Jadwal SO vs Rak yang sudah dilakukan SO<small>&#8250;</small></button>
+</div>
 <div class="row"><select id="reportVarian">
 <option value="selisih">Preview Cetak Selisih</option>
 <option value="prosentase_so">Prosentase SO</option>
@@ -118,12 +151,17 @@ body{padding-bottom:16px}
 <div class="msg" id="msgReport"></div><div id="reportTabel"></div></div></section>
 </main>
 <div id="drawerBackdrop" hidden></div><nav id="drawer" aria-label="Menu SO PDA" hidden><h3>SO PDA</h3>
-<button type="button" data-nav="tanggal">Tanggal Stock Opname</button>
+<button type="button" data-nav="tanggal">Pilih Tanggal</button>
+<button type="button" data-nav="utama">Menu Utama</button>
 <button type="button" data-nav="menu">SO - MENU</button>
 <button type="button" data-nav="entry">ENTRY</button>
-<button type="button" data-nav="check">CEK ENTRY</button>
 <button type="button" data-nav="checkdata">CEK DATA ENTRY</button>
+<button type="button" data-nav="check">CEK ENTRY</button>
+<button type="button" data-nav="proceed">PROCEED SO</button>
 <button type="button" data-nav="edit">EDIT SO</button>
+<button type="button" data-nav="cetak">CETAK SELISIH</button>
+<button type="button" data-nav="persentase">PERSENTASE SO</button>
+<button type="button" data-nav="fixed">FIXED SO</button>
 <button type="button" data-nav="utility">Utilitas</button>
 <button type="button" data-nav="report">Laporan</button>
 <a href="/xinzui-labs/#beranda">Kembali ke Beranda</a></nav>
@@ -137,8 +175,13 @@ body{padding-bottom:16px}
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const JENIS={GRAND:'SO Grand',PARTIAL:'SO Partial',CUSTOMIZE:'SO Customize',ITEM_NON_SALES:'Item Non Sales',SERAH_TERIMA_SHIFT:'Serah Terima Shift'};
-let jenisAktif='',itemsEntry=[],itemsEdit=[],jadwalData=null,rakServerList=[],sudahProses=false;const MENU_TERKUNCI=['entry','check','checkdata'];
+// Label menu persis APK SOPDA (resources IDN + layout activity_main/
+// activity_menu_check/menu_utility/menu_report/dialog_menuicac).
+const JENIS={GRAND:'Grand',PARTIAL:'Partial',CUSTOMIZE:'Kustomisasi',ITEM_NON_SALES:'No Sales',SERAH_TERIMA_SHIFT:'Shift ST'};
+let jenisAktif='',labelJenis='',itemsEntry=[],itemsEdit=[],jadwalData=null,rakServerList=[],sudahProses=false;
+// Sesudah SO diproses: menu sebelum EDIT SO terkunci (ENTRY,
+// CEK DATA ENTRY, CEK ENTRY, PROCEED SO); EDIT SO dan seterusnya bisa.
+const MENU_TERKUNCI=['entry','checkdata','check','proceed'];
 function tokoParam(){try{return localStorage.getItem('cekexp_store')||''}catch(e){return ''}}
 function withToko(path){const t=tokoParam();return path+(t?(path.includes('?')?'&':'?')+'toko='+encodeURIComponent(t):'')}
 async function api(path,opts){const r=await fetch(withToko(path),Object.assign({headers:{Accept:'application/json','Content-Type':'application/json'}},opts||{}));
@@ -154,7 +197,7 @@ function pesan(id,teks,kelas=''){const m=$(id);m.className='msg '+kelas;m.textCo
 function normalisasiJenisRak(){const rak=$('rak').value.trim().toUpperCase();
  if(jenisAktif==='CUSTOMIZE'&&rak==='979'){jenisAktif='PARTIAL';
   $('entryJudul').textContent='Entry '+JENIS.PARTIAL;
-  document.querySelectorAll('[data-jenis]').forEach(b=>b.classList.toggle('aktif',b.dataset.jenis==='PARTIAL'))}
+  document.querySelectorAll('[data-utama]').forEach(b=>b.classList.toggle('aktif',b.dataset.utama==='PARTIAL'))}
  return jenisAktif}
 function tabel(kolom,baris){return '<div class="tblwrap"><table><thead><tr>'+kolom.map(k=>'<th>'+esc(k)+'</th>').join('')+'</tr></thead><tbody>'+
  baris.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v??'-')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
@@ -162,24 +205,24 @@ function tabelItem(items,kelasQty){
  return '<div class="tblwrap"><table><thead><tr><th>PLU</th><th>Barcode</th><th>Deskripsi</th><th>Rak</th><th>Qty Fisik</th></tr></thead><tbody>'+
  items.map((x,i)=>'<tr><td>'+esc(x.plu)+'</td><td>'+esc(x.barcode||'-')+'</td><td>'+esc(x.deskripsi)+'</td><td>'+esc(x.rak||'-')+'</td><td><input class="'+kelasQty+'" data-i="'+i+'" type="number" min="0" step="any" value="'+esc(x.qty??'')+'" placeholder="Qty"></td></tr>').join('')+
  '</tbody></table></div>'}
-async function muatMenu(segar){pesan('statusMenu','Memuat...');
+async function muatMenu(segar,keUtama){pesan('statusMenu','Memuat...');
  try{const d=await api('/app/so-pda/api/menu?tanggal='+$('tanggal').value+(segar?'&segar=1':''));
   sudahProses=!!d.sudahProses;terapkanTahap();
   jadwalData=d.jadwal;rakServerList=(d.rakHariIni||[]).map(x=>x.rak);renderRakServer();
   const m=d.menu||{};
   pesan('statusMenu',(sudahProses?'SO sudah diproses · menu Edit dan seterusnya · ':'')+'Jenis SO server: '+(m.jenisSo??'-')+' · Entry: '+(m.entryProcess??'-')+
    (d.jenisServer&&d.jenisServer.length?' · '+d.jenisServer.map(x=>x.soName).join(', '):''),'ok');
-  $('menuJenis').innerHTML=Object.keys(JENIS).map(k=>{
-   let sub='';
-   if(k==='PARTIAL')sub=(d.jadwal.partial||[]).join(', ');
-   if(k==='CUSTOMIZE')sub=(d.jadwal.customize||[]).join(', ');
-   if(k==='GRAND')sub=(d.rakHariIni||[]).map(x=>x.rak).join(', ');
-   return '<button type="button" data-jenis="'+k+'" class="'+(k===jenisAktif?'aktif':'')+'">'+esc(JENIS[k])+(sub?'<small>'+esc(sub)+'</small>':'')+'</button>'}).join('');
-  document.querySelectorAll('[data-jenis]').forEach(b=>b.onclick=()=>pilihJenis(b.dataset.jenis));
+  const sub={PARTIAL:(d.jadwal.partial||[]).join(', '),
+   CUSTOMIZE:(d.jadwal.customize||[]).join(', '),
+   GRAND:(d.rakHariIni||[]).map(x=>x.rak).join(', ')};
+  document.querySelectorAll('[data-sub]').forEach(el=>{
+   el.textContent=sub[el.dataset.sub]||'\u203a'});
+  if(keUtama)navKe('utama');
  }catch(e){pesan('statusMenu',e.message,'err')}}
-async function pilihJenis(k){jenisAktif=k;
- $('entryJudul').textContent='Entry '+JENIS[k];
- document.querySelectorAll('[data-jenis]').forEach(b=>b.classList.toggle('aktif',b.dataset.jenis===k));
+async function pilihJenis(k,label){jenisAktif=k;labelJenis=label||JENIS[k];
+ $('entryJudul').textContent='Entry '+labelJenis;
+ $('menuUtamaJudul').textContent=labelJenis+' · Pilih Menu SO';
+ document.querySelectorAll('[data-utama]').forEach(b=>b.classList.toggle('aktif',b.dataset.utama===k));
  if(jadwalData){const rak=k==='PARTIAL'?jadwalData.partial:k==='CUSTOMIZE'?jadwalData.customize:[];
   if(rak&&rak.length)$('rak').value=rak[0];
   else if(k==='CUSTOMIZE'&&$('rak').value.trim().toUpperCase()==='979')$('rak').value=''}
@@ -195,7 +238,7 @@ function terapkanTahap(){
   const kunci=sudahProses&&MENU_TERKUNCI.includes(b.dataset.nav);
   b.disabled=kunci;b.setAttribute('aria-disabled',kunci?'true':'false');
   const sm=b.querySelector('small');
-  if(sm)sm.textContent=kunci?'TERKUNCI':(b.dataset.nav==='report'&&b.closest('.menuapk')?'PREVIEW':'\u203a')});
+  if(sm)sm.textContent=kunci?'TERKUNCI':(b.dataset.nav==='cetak'?'PREVIEW':'\u203a')});
  document.querySelectorAll('#stepBar [data-step]').forEach(el=>{
   el.classList.toggle('terkunci',sudahProses&&el.dataset.step==='entry')});
  renderRakEdit();
@@ -350,18 +393,43 @@ async function bukaCamera(mode){
 $('btnScan').onclick=()=>bukaCamera('entry');
 $('btnCameraEdit').onclick=()=>bukaCamera('edit');
 $('btnScanStop').onclick=stopScan;$('btnScanStopEdit').onclick=stopScan;
-$('btnMenu').onclick=()=>muatMenu(true);$('btnCari').onclick=cariItem;$('btnAutoEntry').onclick=autoEntry;
+$('btnMenu').onclick=()=>muatMenu(true,true);$('btnCari').onclick=cariItem;$('btnAutoEntry').onclick=autoEntry;
+// Menu utama APK: Partial/Grand/Shift ST/No Sales/OPR/Grand Non
+// Fresh masuk SO-MENU; IC buka submenu SO IC; Utilitas/Laporan
+// submenu sendiri. Kustomisasi hanya di SO IC (dialog_menuicac).
+document.querySelectorAll('[data-utama]').forEach(b=>b.onclick=()=>{
+ const k=b.dataset.utama;
+ if(k==='UTILITY'){navKe('utility');return}
+ if(k==='REPORT'){navKe('report');return}
+ if(k==='IC'){navKe('ic');return}
+ if(k==='OPR'){pilihJenis('PARTIAL','OPR');return}
+ if(k==='GRAND_NON_FRESH'){pilihJenis('GRAND','Grand Non Fresh');return}
+ pilihJenis(k);
+});
+// Menu berbahaya/finalisasi APK ditampilkan persis, tapi TIDAK
+// dijalankan dari web admin test: PROCEED SO/FIXED SO/Hapus SO/
+// Kirim SO tidak memanggil proses/fixed/hapus/kirim server.
+document.querySelectorAll('[data-nonaktif]').forEach(b=>b.onclick=()=>
+ pesan('msgJadwal',b.dataset.nonaktif+' belum diaktifkan di web','err'));
+document.querySelectorAll('[data-report]').forEach(b=>b.onclick=()=>{
+ const v=b.dataset.report;
+ if(v==='item_no_sales'){pesan('msgReport','Item No Sales belum bisa ditarik','err');return}
+ $('reportVarian').value=v;$('btnReport').click()});
 $('tanggal').value=new Date(Date.now()+7*3600000).toISOString().slice(0,10);
 window.addEventListener('beforeinstallprompt',e=>e.preventDefault());
 const sheet=$('sheet'),backdrop=$('sheetBackdrop');
 $('menuBtn').onclick=()=>{const buka=sheet.hidden;sheet.hidden=!buka;backdrop.hidden=!buka};
 backdrop.onclick=()=>{sheet.hidden=true;backdrop.hidden=true};
 
-// Sistem menu bar + back persis alur APK: Tanggal -> SO-MENU -> Entry/Check/Edit/Utility/Report
-const JUDUL={tanggal:'Tanggal Stock Opname',menu:'SO - MENU',entry:'SO - ENTRY',check:'CEK ENTRY',checkdata:'CEK DATA ENTRY',edit:'EDIT SO',utility:'Utilitas',report:'Laporan'};
+// Sistem menu bar + back persis alur APK: Pilih Tanggal -> menu
+// utama -> SO-MENU (ENTRY/CEK DATA ENTRY/CEK ENTRY/PROCEED SO/
+// EDIT SO/CETAK SELISIH/PERSENTASE SO/FIXED SO) / Utilitas / Laporan.
+const JUDUL={tanggal:'Pilih Tanggal',utama:'Stock Opname V2',ic:'SO IC',menu:'SO - MENU',entry:'SO - ENTRY',check:'CEK ENTRY',checkdata:'CEK DATA ENTRY',proceed:'PROCEED SO',edit:'EDIT SO',cetak:'CETAK SELISIH',persentase:'PERSENTASE SO',fixed:'FIXED SO',utility:'Utilitas',report:'Laporan'};
 let tumpukan=['tanggal'];
 function tampilLayar(nama){
- const target=(nama==='checkdata'||nama==='edit')?'check':nama;
+ const target=(nama==='checkdata'||nama==='edit')?'check':
+  (nama==='cetak'||nama==='persentase')?'report':
+  (nama==='proceed'||nama==='fixed')?'menu':nama;
  document.querySelectorAll('.screen').forEach(el=>el.classList.toggle('aktif',el.dataset.layar===target));
  $('judulLayar').textContent=JUDUL[nama]||'SO PDA';
  if(nama==='check')$('checkJudul').textContent='CEK ENTRY';
@@ -370,7 +438,7 @@ function tampilLayar(nama){
  $('btnBack').style.visibility=tumpukan.length>1?'visible':'hidden';
  document.querySelectorAll('#drawer [data-nav]').forEach(b=>b.classList.toggle('aktif',b.dataset.nav===nama));
  document.querySelectorAll('#stepBar [data-step]').forEach(el=>{
-  const aktif=el.dataset.step===nama||(nama==='check'&&el.dataset.step==='entry')||(nama==='checkdata'&&el.dataset.step==='entry')||(nama==='utility'&&el.dataset.step==='report');
+  const aktif=el.dataset.step===nama||((nama==='check'||nama==='checkdata'||nama==='proceed')&&el.dataset.step==='entry')||((nama==='menu'||nama==='ic')&&el.dataset.step==='utama')||((nama==='persentase'||nama==='fixed'||nama==='utility'||nama==='report')&&el.dataset.step==='cetak');
   el.classList.toggle('aktif',aktif)});
  window.scrollTo(0,0);
 }
@@ -397,7 +465,15 @@ function tutupDrawer(){$('drawer').hidden=true;$('drawerBackdrop').hidden=true}
 $('btnDrawer').onclick=()=>{const b=$('drawer').hidden;$('drawer').hidden=!b;$('drawerBackdrop').hidden=!b};
 $('drawerBackdrop').onclick=tutupDrawer;
 document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{
- if(b.disabled)return;navKe(b.dataset.nav);
+ if(b.disabled)return;
+ if(b.dataset.nav==='proceed'||b.dataset.nav==='fixed'){
+  navKe('menu');
+  pesan('msgMenuSo',(b.dataset.nav==='proceed'?'PROCEED SO':'FIXED SO')+
+   ' belum diaktifkan di web','err');return}
+ if(b.dataset.nav==='cetak')$('reportVarian').value='selisih';
+ if(b.dataset.nav==='persentase')$('reportVarian').value='prosentase_so';
+ navKe(b.dataset.nav);
+ if((b.dataset.nav==='cetak'||b.dataset.nav==='persentase')&&jenisAktif)$('btnReport').click();
  if(b.dataset.nav==='entry'&&jenisAktif&&$('rak').value.trim()&&!itemsEntry.length)autoEntry();
  if(b.dataset.nav==='edit'){renderRakEdit();
   if(rakServerList.length&&!$('rakCheck').value){$('rakCheck').value=rakServerList[0];renderRakEdit()}}});
