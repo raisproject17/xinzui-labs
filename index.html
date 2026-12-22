@@ -13,7 +13,7 @@
 // -> Beranda langsung tampil dari paint pertama, landing/login tidak
 // sempat muncul. /me tetap jadi penentu akhir di init.
 try{
- window.__XZ_VERSI_FITUR=185;
+ window.__XZ_VERSI_FITUR=186;
  // Update fitur paksa logout: sesi dari versi lama dibersihkan
  // hint-nya (device/S&K/FCM tidak disentuh), server menolak token
  // lama, user login ulang di tampilan terbaru.
@@ -324,7 +324,11 @@ body.logged-in #appListDetail{transition:none}
 html{scroll-behavior:auto}
 @media(prefers-reduced-motion:reduce){.view-anim{animation:none}
  .nav-indicator,.bb-btn{transition:none}}
-.test-banner{position:sticky;top:8px;z-index:80;display:flex;gap:10px;align-items:center;justify-content:space-between;background:#b45309;color:#fff;border-radius:14px;padding:10px 14px;font-weight:900;margin:10px 0}.test-banner button{background:#fff;color:#92400e;min-height:40px}
+/* Card admin/test: statis sejajar card di bawahnya, tidak sticky
+   melayang menutupi identitas Beranda (screenshot user 22 Des). */
+.test-banner{position:relative;z-index:1;display:flex;gap:12px;align-items:center;justify-content:space-between;background:#b45309;color:#fff;border-radius:18px;padding:12px 16px;font-weight:900;margin:0 0 10px;box-shadow:0 10px 24px rgba(146,64,14,.22)}
+.test-banner>span{flex:1;min-width:0;line-height:1.35;overflow-wrap:anywhere}
+.test-banner button{flex:none;background:#fff;color:#92400e;min-height:42px;padding:8px 16px;line-height:1.2}
 
 /* UI glassmorphism (referensi user 21 Des): latar pastel mesh,
    kartu kaca blur, icon tile 3D hitam-putih. Judul+fungsi saja. */
@@ -426,7 +430,8 @@ button:disabled{background:#aab3bd;box-shadow:none}
  .collapse.open>.collapse-inner{overflow-y:auto;-webkit-overflow-scrolling:touch}
  #appListDetail.open>.collapse-inner{display:flex;overflow:hidden}
  footer{flex:none;margin-top:auto;padding-top:8px;font-size:11.5px;line-height:1.45}
- .test-banner{flex:none;margin:0 0 8px;top:calc(var(--hdr) + env(safe-area-inset-top,0px) + 8px)}
+ .test-banner{flex:none;width:100%;margin:0 0 10px;padding:11px 14px;font-size:14px;border-radius:16px}
+ .test-banner button{min-height:40px;padding:7px 13px;font-size:13px}
  #beranda{flex:1 1 auto;min-height:0;display:flex;margin-top:0}
  .welcome-card{flex:1;min-height:0;overflow-y:auto;padding:18px 16px;
   -webkit-overflow-scrolling:touch}
