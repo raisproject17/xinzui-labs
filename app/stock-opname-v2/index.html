@@ -19,8 +19,13 @@ button[disabled]{opacity:.45}
 .msg{min-height:22px;font-weight:700;margin-top:10px}.msg.err{color:#d92d20}.msg.ok{color:#128c4a}
 .menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 @media(max-width:560px){.menu-grid{grid-template-columns:repeat(2,1fr)}}
-#qrServer{display:flex;justify-content:center;margin:12px auto;padding:10px;background:#fff;border:1px solid #dbe7f5;border-radius:12px;width:fit-content}
-#linkServer{word-break:break-all;font-weight:700}
+#serverHasil{margin:12px auto;max-width:420px;text-align:center;background:#fff;border:1px solid #dbe7f5;border-radius:16px;padding:18px 16px;box-shadow:0 8px 24px rgba(20,33,61,.08)}
+#serverHasil h3{margin:0 0 4px;font-size:16px;letter-spacing:.04em}
+#serverHasil .qr-hint{margin:0 0 12px;color:#5a6478;font-size:13px;font-weight:700}
+#qrServer{display:flex;justify-content:center;align-items:center;margin:0 auto;padding:12px;background:#fff;border:2px solid #14213d;border-radius:14px;width:fit-content;max-width:100%}
+#qrServer svg{display:block;width:min(280px,72vw);height:auto;shape-rendering:crispEdges}
+#linkServer{margin-top:12px;word-break:break-all;font-weight:700;font-size:13px}
+#linkServer .btn{width:100%;margin-bottom:8px}
 .menu-card{min-height:84px;flex-direction:column;gap:4px;font-size:16px;background:#fff;color:#14213d;border:1px solid #cfdbee;text-align:left;align-items:flex-start;padding:16px}.menu-card small{color:#5a6478}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #1463ff;outline-offset:2px}
 .menu-card.aktif{outline:3px solid #1463ff;outline-offset:2px}
 .tblwrap{overflow:auto;border:1px solid #cfdbee;border-radius:8px;max-height:65dvh;background:#fff}
@@ -151,7 +156,7 @@ button.sorot{outline:4px solid #f2d06b;outline-offset:3px}
 <button type="button" class="ghost" data-export="excel" disabled>Bagikan Excel</button>
 </div>
 <div class="row" style="margin-top:10px"><button type="button" id="btnCetakServer" disabled>Print Server</button></div>
-<div class="msg" id="msg"></div><div id="serverHasil" hidden><div id="qrServer"></div><div id="linkServer"></div></div><div id="hasil"></div></section>
+<div class="msg" id="msg"></div><div id="serverHasil" hidden><h3>PRINT SERVER</h3><p class="qr-hint">Scan QR di browser komputer server</p><div id="qrServer"></div><div id="linkServer"></div></div><div id="hasil"></div></section>
 
 <section class="card view" id="viewCara" hidden>
 <button type="button" class="ghost kembali" data-kembali>← Kembali</button>
@@ -818,18 +823,19 @@ $('fSelisih').onsubmit=async e=>{
 $('btnCetakServer').onclick=async()=>{
  if(!dataSelisih)return;
  const msg=$('msg');msg.className='msg';msg.textContent='Print Server upload GDrive...';
- $('btnCetakServer').disabled=true;
+ $('btnCetakServer').disabled=true;$('serverHasil').hidden=true;
  try{
   const d=await api('/app/stock-opname-v2/api/cetak-server?'+querySelisih());
   msg.className='msg ok';msg.textContent='PDF A4 siap di GDrive. Scan QR di browser komputer server.';
   $('serverHasil').hidden=false;$('qrServer').innerHTML='';
   const qrText=d.qrText||d.webContentLink||d.webViewLink;
   if(window.qrcode&&qrText){const q=qrcode(0,'M');q.addData(qrText);q.make();
-   $('qrServer').innerHTML=q.createSvgTag({cellSize:6,margin:16,scalable:true});
-   const svg=$('qrServer').querySelector('svg');if(svg){svg.style.width='220px';svg.style.height='220px';svg.setAttribute('role','img');svg.setAttribute('aria-label','QR Cetak Server')}}
-  $('linkServer').innerHTML='<a href="'+esc(d.webViewLink)+'" target="_blank" rel="noopener noreferrer">'+esc(d.fileName)+'</a>';
+   $('qrServer').innerHTML=q.createSvgTag({cellSize:8,margin:32,scalable:true});
+   const svg=$('qrServer').querySelector('svg');if(svg){svg.setAttribute('role','img');svg.setAttribute('aria-label','QR Cetak Server')}}
+  else $('qrServer').textContent='QR tidak tampil, pakai tombol BUKA PDF.';
+  $('linkServer').innerHTML='<a class="btn" href="'+esc(d.webViewLink||qrText)+'" target="_blank" rel="noopener noreferrer">BUKA PDF</a>'+esc(d.fileName||'');
   $('serverHasil').scrollIntoView({behavior:'smooth',block:'center'});
- }catch(err){msg.className='msg err';msg.textContent=err.message}
+ }catch(err){msg.className='msg err';msg.textContent=err.message;$('serverHasil').hidden=true}
  $('btnCetakServer').disabled=false;
 };
 // Render PNG A4 landscape 1 halaman Calibri hitam/putih untuk Cetak Selisih.
