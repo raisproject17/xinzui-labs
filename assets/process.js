@@ -3,6 +3,16 @@
   if (window.__xinzuiProses) return;
   window.__xinzuiProses = true;
 
+  try {
+    var internals = window.__TAURI_INTERNALS__;
+    if (internals && typeof internals.invoke === 'function' &&
+        !(window.__TAURI__ && window.__TAURI__.core && window.__TAURI__.core.invoke)) {
+      window.__TAURI__ = { core: { invoke: function (cmd, args) {
+        return internals.invoke(cmd, args || {});
+      } } };
+    }
+  } catch (e) {}
+
   (function temaGlass() {
     try {
       if (/\/music/.test(location.pathname)) return;
@@ -965,7 +975,10 @@
   };
   window.__xzBagikanBlob = async function (blob, nama) {
     var bridge = window.XinzuiNative;
-    if (!bridge || typeof bridge.shareFile !== 'function') return null;
+    var internals = window.__TAURI_INTERNALS__;
+    var invokeRust = (internals && typeof internals.invoke === 'function')
+      ? function (cmd, args) { return internals.invoke(cmd, args); } : null;
+    if (!invokeRust && (!bridge || typeof bridge.shareFile !== 'function')) return null;
     if (!blob || !blob.size) throw new Error('File kosong');
     var ext = String(nama || '').split('.').pop().toLowerCase();
     var mimeMap = {
@@ -1000,15 +1013,23 @@
     };
     var errShare = '';
     try {
+      if (invokeRust) {
+        await invokeRust('share_file', { base64: base64, name: nama, mime: mime });
+        return 'share-native';
+      }
       var resShare = parseHasil(await bridge.shareFile(base64, nama, mime));
       if (resShare && resShare.ok) return 'share-native';
       errShare = (resShare && resShare.error) || 'Gagal membagikan file';
     } catch (e) {
       errShare = (e && e.message) || 'Gagal membagikan file';
     }
-    if (typeof bridge.saveFile === 'function') {
+    if (invokeRust || (bridge && typeof bridge.saveFile === 'function')) {
       var errSave = '';
       try {
+        if (invokeRust) {
+          await invokeRust('save_file', { base64: base64, name: nama, mime: mime });
+          return 'download-native';
+        }
         var resSave = parseHasil(await bridge.saveFile(base64, nama, mime));
         if (resSave && resSave.ok) return 'download-native';
         errSave = (resSave && resSave.error) || 'Gagal menyimpan file';

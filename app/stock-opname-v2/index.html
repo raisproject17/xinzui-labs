@@ -915,6 +915,18 @@ function renderPngSelisih(d){
  gambarBaris(total,yTotal,true);
  return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Gagal membuat gambar PNG')),'image/png'));
 }
+// Judul file Cetak Selisih lengkap: jenis + rak + toko + tanggal SO.
+function namaFileSelisih(ext){
+ const d=dataSelisih||{};
+ const labelJenis={all:'Semua',allrak:'All-by-Rak',rak:'Per-Rak',last:'SO-Terakhir'}[d.jenis]||'Semua';
+ const bersih=v=>String(v||'').trim().replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+ const bagian=['Cetak-Selisih',labelJenis];
+ if(d.jenis==='rak'&&d.rak)bagian.push(bersih(d.rak));
+ if(d.toko&&d.toko.kodeToko)bagian.push(bersih(d.toko.kodeToko));
+ if(d.toko&&d.toko.namaToko)bagian.push(bersih(d.toko.namaToko));
+ if(d.dateSo)bagian.push(bersih(d.dateSo));
+ return bagian.filter(Boolean).join('-')+'.'+ext;
+}
 const tombolExport=document.querySelectorAll('[data-export]');
 tombolExport.forEach(b=>{
  b.onclick=async()=>{if(!dataSelisih)return;
@@ -922,8 +934,8 @@ tombolExport.forEach(b=>{
   tombolExport.forEach(btn=>btn.disabled=true);
   try{const ext=b.dataset.export==='excel'?'xlsx':b.dataset.export;
    const cara=b.dataset.export==='png'
-    ?await bagikanBlob(await renderPngSelisih(dataSelisih),'Selisih.png')
-    :await bagikanFile('/app/stock-opname-v2/api/export?format='+b.dataset.export+'&'+querySelisih(),'Selisih.'+ext);
+    ?await bagikanBlob(await renderPngSelisih(dataSelisih),namaFileSelisih('png'))
+    :await bagikanFile('/app/stock-opname-v2/api/export?format='+b.dataset.export+'&'+querySelisih(),namaFileSelisih(ext));
    msg.className='msg ok';
    msg.textContent=cara==='share'?'File A4 1 page dibagikan':cara==='tab'?'File A4 1 page dibuka di tab baru':'File A4 1 page diunduh';
   }catch(err){if(err.name!=='AbortError'){msg.className='msg err';msg.textContent=err.message||'Gagal menyiapkan file'}}
