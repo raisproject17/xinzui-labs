@@ -1,0 +1,124 @@
+<!doctype html><html lang="id"><head>
+<script src="/xinzui-labs/assets/pages-api.js?v=102"></script><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>IKT ONLINE | XINZUI.LABS</title><link rel="icon" href="/xinzui-labs/assets/icon-192.png"><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1c2128;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px));background:radial-gradient(1100px 620px at -10% -5%,rgba(255,214,190,.85),transparent 60%),radial-gradient(900px 600px at 110% 8%,rgba(190,242,220,.8),transparent 60%),radial-gradient(1000px 700px at 50% 115%,rgba(191,219,254,.85),transparent 62%),linear-gradient(160deg,#f6efe9,#eef4f1 48%,#e9eff7);background-attachment:fixed}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.55);backdrop-filter:blur(20px) saturate(165%);border-bottom:1px solid rgba(255,255,255,.8);padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 14px;display:flex;align-items:center;gap:12px}
+.topbar img{width:44px;height:44px;border-radius:12px}.topbar h1{font-size:19px;margin:0}.portal-brand{font-size:12px;font-weight:900}.toko{font-size:12px;color:#5b6572;font-weight:700}
+.wrap{width:min(980px,100%);margin:0 auto;padding:16px 12px}
+.card{background:rgba(255,255,255,.62);backdrop-filter:blur(16px) saturate(155%);border:1.5px solid rgba(255,255,255,.85);border-radius:22px;box-shadow:0 12px 28px rgba(28,33,40,.10);padding:16px;margin-bottom:14px}
+label{display:block;font-size:12px;font-weight:900;letter-spacing:.06em;margin:10px 0 6px}
+input,select{width:100%;padding:13px 14px;border:1.5px solid #cbd5e1;border-radius:14px;font-size:16px;background:rgba(255,255,255,.85)}
+button{width:100%;margin-top:14px;padding:14px;border:0;border-radius:99px;background:#14181d;color:#fff;font-size:15px;font-weight:900;cursor:pointer}
+button:disabled{opacity:.55}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:14px}
+.tabs button{margin:0;padding:12px 2px;background:rgba(255,255,255,.7);color:#475569;font-size:13px}
+.tabs button.aktif{background:#14181d;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.kpi{background:rgba(255,255,255,.66);border:1.5px solid rgba(255,255,255,.9);border-radius:18px;padding:14px;min-width:0}
+.kpi h3{margin:0 0 8px;font-size:14px}.kpi .baris{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0;color:#475569}.kpi .baris b{color:#1c2128}
+.status{font-size:14px;font-weight:800;line-height:1.5}.status.err{color:#b91c1c}.status.ok{color:#15803d}
+pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:rgba(255,255,255,.7);border-radius:14px;padding:12px;max-height:50dvh;overflow:auto}
+#portalBar{position:fixed;left:14px;right:14px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:9999;display:flex;gap:3px;background:rgba(255,255,255,.58);backdrop-filter:blur(14px) saturate(150%);border:1px solid rgba(255,255,255,.72);border-radius:20px;box-shadow:0 10px 28px rgba(16,55,110,.16);padding:4px;max-width:1076px;margin:0 auto}
+#portalBar a,#portalBar .pb-app{flex:1 1 0;min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-align:center;text-decoration:none;font:700 12px system-ui,sans-serif;color:#64748b;padding:4px 2px;border-radius:16px;white-space:nowrap}
+#portalBar .pb-ico{font-size:19px;line-height:1}#portalBar .pb-lbl{font-size:10px;line-height:1.15}
+#portalBar .pb-app{background:linear-gradient(160deg,#343b44,#14181d);color:#fff}
+</style></head><body>
+<header class="topbar"><img src="/xinzui-labs/assets/icon-192.png" alt="Logo XINZUI.LABS"><div><div class="portal-brand">PORTAL XINZUI.LABS 2026 V1.1.3</div><h1>IKT ONLINE</h1><div class="toko" id="tokoLabel">TEST ADMIN</div></div></header>
+<main class="wrap">
+<section class="card">
+<label for="kodeToko">KODE TOKO</label>
+<input id="kodeToko" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="2GAH">
+<label for="namaToko">NAMA TOKO</label>
+<input id="namaToko" readonly placeholder="-">
+<button id="btnTarik" type="button">TARIK DATA</button>
+<p class="status" id="status"></p>
+</section>
+<nav class="tabs">
+<button type="button" data-tab="ikt" class="aktif">IKT</button>
+<button type="button" data-tab="opr">OPR</button>
+<button type="button" data-tab="kpi">KPI</button>
+<button type="button" data-tab="nearest">NEAREST STORE</button>
+</nav>
+<section id="panelIkt"></section>
+<section id="panelOpr" hidden></section>
+<section id="panelKpi" hidden><div class="grid" id="kpiGrid"></div></section>
+<section id="panelNearest" hidden>
+<div class="card">
+<label for="radius">RADIUS (METER)</label>
+<select id="radius"><option>1000</option><option>3000</option><option selected>5000</option><option>10000</option></select>
+<button id="btnNearest" type="button">CARI TOKO TERDEKAT</button>
+<p class="status" id="statusNearest"></p>
+<div id="hasilNearest"></div>
+</div>
+</section>
+</main>
+<nav id="portalBar">
+<a href="/xinzui-labs/#beranda"><span class="pb-ico">⌂</span><span class="pb-lbl">Beranda</span></a>
+<a href="/xinzui-labs/#aplikasi"><span class="pb-ico">▦</span><span class="pb-lbl">Aplikasi</span></a>
+<span class="pb-app"><span class="pb-ico">◉</span><span class="pb-lbl">IKT ONLINE</span></span>
+<a href="/xinzui-labs/#profil"><span class="pb-ico">◎</span><span class="pb-lbl">Profil</span></a>
+</nav>
+<script>
+var KPI=['NETSALES','MARGIN','TRX ELOAD','TRX ONLINE','NSB','EAT'];
+var dataTerakhir=null;
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function renderKpi(){
+ document.getElementById('kpiGrid').innerHTML=KPI.map(function(n){
+  return '<article class="kpi"><h3>'+n+'</h3>'+
+  ['Target','Actual','Weight','% Achievement'].map(function(k){
+   return '<div class="baris"><span>'+k+'</span><b>-</b></div>'}).join('')+'</article>'}).join('');
+}
+function panelData(el,judul,hasil){
+ if(!hasil){el.innerHTML='';return}
+ if(hasil.terbaca){el.innerHTML='<div class="card"><h3>'+judul+'</h3><pre>'+esc(JSON.stringify(hasil.data,null,2))+'</pre></div>'}
+ else{el.innerHTML='<div class="card"><h3>'+judul+'</h3><p class="status err">'+esc(hasil.pesan||'Data belum terbaca')+'</p></div>'}
+}
+document.querySelectorAll('.tabs button').forEach(function(b){
+ b.addEventListener('click',function(){
+  document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('aktif',x===b)});
+  ['Ikt','Opr','Kpi','Nearest'].forEach(function(n){
+   document.getElementById('panel'+n).hidden=b.dataset.tab!==n.toLowerCase()});
+ });
+});
+document.getElementById('btnTarik').addEventListener('click',async function(){
+ var btn=this,st=document.getElementById('status');
+ var kode=document.getElementById('kodeToko').value.trim().toUpperCase();
+ if(kode.length!==4){st.className='status err';st.textContent='Input KODE TOKO dulu';return}
+ btn.disabled=true;st.className='status';st.textContent='Menarik data '+kode+'...';
+ try{
+  var r=await fetch('/app/ikt-online/api/data',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kodeToko:kode})});
+  var j=await r.json();
+  if(!j.ok)throw new Error(j.pesan||'Gagal');
+  dataTerakhir=j;
+  document.getElementById('namaToko').value=j.toko.nama_toko||kode;
+  document.getElementById('tokoLabel').textContent=kode+' | '+(j.toko.nama_toko||'')+(j.toko.kode_branch?' | '+j.toko.kode_branch:'');
+  panelData(document.getElementById('panelIkt'),'IKT',j.ikt.terbaca?j.ikt:j.level);
+  panelData(document.getElementById('panelOpr'),'OPR',j.info);
+  st.className='status '+(j.dataTerbaca?'ok':'err');
+  st.textContent=j.dataTerbaca?'Data IKT terbaca':'Toko terbaca, data IKT belum terbaca: '+((j.ikt&&j.ikt.pesan)||'');
+ }catch(e){st.className='status err';st.textContent=e.message}
+ btn.disabled=false;
+});
+document.getElementById('btnNearest').addEventListener('click',function(){
+ var st=document.getElementById('statusNearest'),btn=this;
+ if(!navigator.geolocation){st.className='status err';st.textContent='GPS tidak tersedia';return}
+ btn.disabled=true;st.className='status';st.textContent='Membaca GPS...';
+ navigator.geolocation.getCurrentPosition(async function(pos){
+  try{
+   var r=await fetch('/app/ikt-online/api/nearest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({latitude:pos.coords.latitude,longitude:pos.coords.longitude,radius:Number(document.getElementById('radius').value)})});
+   var j=await r.json();
+   if(!j.ok)throw new Error(j.pesan||'Gagal');
+   if(j.nearest.terbaca){
+    st.className='status ok';st.textContent='Toko terdekat terbaca';
+    document.getElementById('hasilNearest').innerHTML='<pre>'+esc(JSON.stringify(j.nearest.data,null,2))+'</pre>';
+   }else{st.className='status err';st.textContent=j.nearest.pesan||'Data belum terbaca'}
+  }catch(e){st.className='status err';st.textContent=e.message}
+  btn.disabled=false;
+ },function(){st.className='status err';st.textContent='GPS belum diizinkan';btn.disabled=false},
+ {enableHighAccuracy:false,maximumAge:30000,timeout:15000});
+});
+renderKpi();
+fetch('/app/ikt-online/api/ping').catch(function(){});
+</script></body></html>

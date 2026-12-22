@@ -190,6 +190,10 @@
       "destination": "/app/purchase-order/index.html"
     },
     {
+      "source": "/xinzui-labs/app/ikt-online/",
+      "destination": "/app/ikt-online/index.html"
+    },
+    {
       "source": "/xinzui-labs/app/forum/",
       "destination": "/app/forum/index.html"
     },
