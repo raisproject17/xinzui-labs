@@ -961,7 +961,7 @@
               .forEach(function (a) {
                 if (a.querySelector('small')) return;
                 var s = document.createElement('small');
-                s.textContent = '\u2713 PREMIUM';
+                s.textContent = '\u2713 PREMIUM \u00b7 MIN. BASIC';
                 a.appendChild(s);
               });
           });
