@@ -497,16 +497,21 @@ button:disabled{background:#aab3bd;box-shadow:none}
  body:not(.logged-in) #appListDetail .app{height:auto;min-height:104px}
  /* List app sedikit (Perbantuan/TaskForce 8, Crew 7): card tidak
     melar setinggi layar, tinggi normal + isi di tengah. */
- #appListDetail .grid.grid-sedikit{flex:none;height:auto;
-  grid-auto-rows:minmax(124px,auto);align-content:start}
+ /* flex:none di parent flex-row bikin lebar grid shrink-to-fit
+    max-content -> card raksasa kepotong kanan di HP (screenshot
+    user 22 Des 18.04). Wajib width:100%+min-width:0. */
+ #appListDetail .grid.grid-sedikit{flex:1 1 auto;width:100%;min-width:0;
+  height:auto;grid-auto-rows:minmax(124px,auto);align-content:start}
  #appListDetail .grid.grid-sedikit .app{height:auto;min-height:124px;
-  padding:10px 3px}
+  min-width:0;padding:10px 3px}
  #appListDetail .grid.grid-sedikit .logo-wrap{
-  width:clamp(42px,6dvh,52px);height:clamp(42px,6dvh,52px)}
+  width:clamp(38px,5.4dvh,48px);height:clamp(38px,5.4dvh,48px)}
  #appListDetail .grid.grid-sedikit .app-icon{
-  width:clamp(24px,3.4dvh,30px);height:clamp(24px,3.4dvh,30px)}
- #appListDetail .grid.grid-sedikit .name{font-size:11px}
- #appListDetail .grid.grid-sedikit .fungsi{font-size:9px}
+  width:clamp(22px,3.2dvh,28px);height:clamp(22px,3.2dvh,28px)}
+ #appListDetail .grid.grid-sedikit .name{font-size:min(11px,2.9vw)}
+ #appListDetail .grid.grid-sedikit .fungsi{font-size:min(9px,2.4vw)}
+ #appListDetail .grid.grid-sedikit .ket{white-space:normal;
+  text-align:center;text-wrap:balance;font-size:min(7px,1.9vw)}
 }
 /* Menu login Perbantuan: line merah (perintah user 22 Des). */
 #perbantuanCard{border:2px solid #dc2626!important;
