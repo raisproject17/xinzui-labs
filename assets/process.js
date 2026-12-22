@@ -719,10 +719,32 @@
   }, true);
 
   var fetchAsli = window.fetch.bind(window);
+  function cekResponsGpsMati(r) {
+    try {
+      if (!r || r.type === 'opaque' || r.status !== 403) return;
+      var ct = (r.headers && r.headers.get && r.headers.get('Content-Type')) || '';
+      if (ct.indexOf('application/json') < 0) return;
+      r.clone().json().then(function (d) {
+        if (d && d.gpsMati === true && typeof paksaCekGpsHeartbeat === 'function') {
+          paksaCekGpsHeartbeat();
+        }
+      }).catch(function () {});
+    } catch (e) {}
+  }
   window.fetch = function (input, init) {
     var url = typeof input === 'string' ? input : (input && input.url) || '';
     var method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
-    if (!perluAnimasi(method, url)) return fetchAsli(input, init);
+    var cekGpsResp = false;
+    try {
+      var uGps = new URL(url, location.href);
+      cekGpsResp = uGps.pathname !== '/api/portal/gps' &&
+        (uGps.origin === location.origin || /^\/(api\/portal|app)\//.test(uGps.pathname));
+    } catch (e) {}
+    if (!perluAnimasi(method, url)) {
+      var pRaw = fetchAsli(input, init);
+      if (!cekGpsResp) return pRaw;
+      return pRaw.then(function (r) { cekResponsGpsMati(r); return r; });
+    }
     var body = init && 'body' in init ? init.body : null;
     var kunci = method + ' ' + url + ' ' + bodyKunci(body);
     var berjalan = aktif.get(kunci);
@@ -753,7 +775,7 @@
       if (form) delete form.dataset.xzBusy;
       selesaiOverlay(kunci, ok);
     }
-    promise.then(function (r) { beres(!!r.ok); }, function () { beres(false); });
+    promise.then(function (r) { if (cekGpsResp) cekResponsGpsMati(r); beres(!!r.ok); }, function () { beres(false); });
     return promise.then(function (r) { return r.clone(); });
   };
 
@@ -761,6 +783,8 @@
   var gpsGuardMulai = false, gpsWatchId = null, gpsIzin = null;
   var gpsSuksesTerakhir = 0, gpsErrorAwal = 0, gpsErrorCount = 0;
   var gpsSedangLogout = false, gpsCekUlangTimer = null;
+  var gpsHeartbeatTerakhir = 0, gpsHeartbeatSedang = false;
+  var GPS_HEARTBEAT_MS = 90000;
   function sesiPortalJalan() {
     if (location.pathname.indexOf('/akses-labs') >= 0) return false;
     try { if (sessionStorage.getItem('xz_sesi_belum_siap') === '1') return false; } catch (e) {}
@@ -801,14 +825,49 @@
       setTimeout(selesai, 2500);
     } catch (e) { selesai(); }
   }
-  function catatGpsSukses() {
+  function kirimHeartbeatGps(pos) {
+    if (document.hidden || !sesiPortalJalan() || gpsHeartbeatSedang) return;
+    if (!pos || !pos.coords) return;
+    var lat = Number(pos.coords.latitude);
+    var lng = Number(pos.coords.longitude);
+    if (!isFinite(lat) || !isFinite(lng) || lat < -90 || lat > 90 ||
+        lng < -180 || lng > 180 || (lat === 0 && lng === 0)) return;
+    var kini = Date.now();
+    if (gpsHeartbeatTerakhir && kini - gpsHeartbeatTerakhir < GPS_HEARTBEAT_MS) return;
+    gpsHeartbeatTerakhir = kini;
+    gpsHeartbeatSedang = true;
+    try {
+      var fn = typeof fetchAsli === 'function' ? fetchAsli : window.fetch;
+      Promise.resolve(fn('/api/portal/gps', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lat: lat, lng: lng })
+      })).then(function (r) {
+        if (!r || !r.ok) gpsHeartbeatTerakhir = 0;
+      }).catch(function () {
+        gpsHeartbeatTerakhir = 0;
+      }).then(function () {
+        gpsHeartbeatSedang = false;
+      });
+    } catch (e) {
+      gpsHeartbeatTerakhir = 0;
+      gpsHeartbeatSedang = false;
+    }
+  }
+  function paksaCekGpsHeartbeat() {
+    gpsHeartbeatTerakhir = 0;
+    cekGpsSekali();
+  }
+  function catatGpsSukses(pos) {
     gpsSuksesTerakhir = Date.now();
     gpsErrorAwal = 0; gpsErrorCount = 0;
     if (gpsCekUlangTimer) { clearTimeout(gpsCekUlangTimer); gpsCekUlangTimer = null; }
+    kirimHeartbeatGps(pos);
   }
   function cekGpsSekali() {
     if (!navigator.geolocation || !sesiPortalJalan()) return;
-    navigator.geolocation.getCurrentPosition(catatGpsSukses,
+    navigator.geolocation.getCurrentPosition(function (pos) { catatGpsSukses(pos); },
       catatGpsError, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
   }
   function catatGpsError(err) {
@@ -835,7 +894,7 @@
     gpsSuksesTerakhir = Date.now();
     cekGpsSekali();
     try {
-      gpsWatchId = navigator.geolocation.watchPosition(catatGpsSukses,
+      gpsWatchId = navigator.geolocation.watchPosition(function (pos) { catatGpsSukses(pos); },
         catatGpsError,
         { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 });
     } catch (e) { catatGpsError(e); }
