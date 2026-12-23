@@ -422,6 +422,11 @@ button:disabled{background:#aab3bd;box-shadow:none}
 .bubble{background:rgba(255,255,255,.88)}
 .pkg.terpilih{border-color:#1c2128;background:rgba(255,255,255,.78);
  box-shadow:0 0 0 1.5px #1c2128 inset,0 12px 26px rgba(28,33,40,.12)}
+/* Badge khusus paket (perintah user 23 Des): box merah bold. */
+.pkg-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pkg .pkg-badge{display:inline-block;background:#c62828;color:#fff;
+ font-weight:800;font-size:12px;line-height:1.25;padding:4px 8px;
+ border-radius:8px;box-shadow:0 4px 10px rgba(198,40,40,.28)}
 .snk-beranda-btn{background:rgba(255,255,255,.6);color:#1c2128;border-color:rgba(255,255,255,.85)}
 @media(prefers-reduced-motion:reduce){.app{transition:none}.app:active{transform:none}}
 
@@ -1586,16 +1591,24 @@ function renderPaket(){
    :list.find(p=>/premium/i.test(p.nama||'')&&Number(p.hari)===30)||
     list.find(p=>Number(p.hari)===30&&Number(p.harga)===30000))||list[0]||null;
  }else payPkg=list.find(p=>String(p.id)===String(payPkg.id));
- $('pkgs').innerHTML=list.map((p,i)=>'<button type="button" class="pkg'+
+ $('pkgs').innerHTML=list.map((p,i)=>{
+  // Badge khusus paket: keterangan pembeda tampil box merah bold,
+  // terpisah dari baris hari/device/toko.
+  const badge=[];
+  if(p.semuaToko)badge.push(p.keterangan||'semua toko / switch toko');
+  else if(p.keterangan)badge.push(p.keterangan);
+  if(!p.semuaToko&&(p.menuDisable||[]).length)
+   badge.push('tidak bisa akses - '+(p.menuDisable||[])
+    .map(id=>id==='clerk'?'Clerk 0rp':((apps||[]).find(a=>a.id===id)||{}).nama||id).join(', '));
+  else if(/premium/i.test(p.nama||''))badge.push('Clerk 0rp device pertama');
+  return '<button type="button" class="pkg'+
   (payPkg&&String(p.id)===String(payPkg.id)?' terpilih':'')+'" data-pkg="'+i+
   '" aria-pressed="'+(payPkg&&String(p.id)===String(payPkg.id))+'"><b>'+esc(p.nama)+'</b>'+rp(p.harga)+
-  '<br><span>'+esc(p.hari)+' hari \u00b7 '+(p.maxDevice||1)+' device \u00b7 '+
-  esc(p.semuaToko?(p.keterangan||'semua toko / switch toko'):'1 Toko')+
-  (p.keterangan&&!p.semuaToko?' \u00b7 '+esc(p.keterangan):'')+
-  (!p.semuaToko&&(p.menuDisable||[]).length?' \u00b7 tidak bisa akses - '+
-   (p.menuDisable||[]).map(id=>id==='clerk'?'Clerk 0rp':((apps||[]).find(a=>a.id===id)||{}).nama||id).join(', '):
-   (/premium/i.test(p.nama||'')?' \u00b7 Clerk 0rp device pertama':''))+
-  '</span></button>').join('');
+  '<br><span>'+esc(p.hari)+' hari \u00b7 '+(p.maxDevice||1)+' device'+
+  (p.semuaToko?'':' \u00b7 1 Toko')+'</span>'+
+  (badge.length?'<span class="pkg-badges">'+badge.map(x=>
+   '<span class="pkg-badge">'+esc(x)+'</span>').join('')+'</span>':'')+
+  '</button>'}).join('');
  document.querySelectorAll('[data-pkg]').forEach(el=>el.onclick=()=>{
   payPkg=list[Number(el.dataset.pkg)];renderPaket();});
  $('qrBox').innerHTML='';$('qrImg').hidden=true;
