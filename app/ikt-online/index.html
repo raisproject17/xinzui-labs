@@ -71,7 +71,7 @@ table.relay-tabel{width:100%;border-collapse:collapse;font-size:12.5px}
 <button id="btnTarik" type="button">LOGIN SSO</button>
 <p class="status" id="status"></p>
 </section>
-<section class="card" id="hasilCard" hidden>
+<section class="card" id="hasilCard">
 <div class="hasil-head">
 <h2>IKT</h2>
 <div class="hasil-aksi">
@@ -81,13 +81,13 @@ table.relay-tabel{width:100%;border-collapse:collapse;font-size:12.5px}
 </div>
 <p class="status" id="statusHasil"></p>
 <nav class="tabs">
-<button type="button" data-tab="ikt" class="aktif">IKT</button>
+<button type="button" data-tab="ikt">IKT</button>
 <button type="button" data-tab="target">TARGET</button>
-<button type="button" data-tab="relay">RELAY</button>
+<button type="button" data-tab="relay" class="aktif">RELAY</button>
 <button type="button" data-tab="kpi">KPI</button>
 <button type="button" data-tab="nearest">NEAREST STORE</button>
 </nav>
-<section id="panelIkt">
+<section id="panelIkt" hidden>
 <div class="card dashboard">
 <h2>IKT Dashboard</h2>
 <div class="dash-tools">
@@ -123,7 +123,7 @@ table.relay-tabel{width:100%;border-collapse:collapse;font-size:12.5px}
 <p class="status" id="targetStatus"></p>
 </div>
 </section>
-<section id="panelRelay" hidden>
+<section id="panelRelay">
 <div class="card dashboard">
 <h2>PORTAL SAT</h2>
 <p class="status" id="relayStatus"></p>
@@ -344,20 +344,25 @@ function panelData(el,judul,hasil){
  }
  else{el.innerHTML='<div class="card"><h3>'+judul+'</h3><p class="status err">'+esc(hasil.pesan||'Data belum terbaca')+'</p></div>'}
 }
+function pilihTab(nama){
+ document.querySelectorAll('.tabs button').forEach(function(x){
+  x.classList.toggle('aktif',x.dataset.tab===nama)});
+ ['Ikt','Target','Relay','Kpi','Nearest'].forEach(function(n){
+  document.getElementById('panel'+n).hidden=nama!==n.toLowerCase()});
+}
 document.querySelectorAll('.tabs button').forEach(function(b){
- b.addEventListener('click',function(){
-  document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('aktif',x===b)});
-  ['Ikt','Target','Relay','Kpi','Nearest'].forEach(function(n){
-   document.getElementById('panel'+n).hidden=b.dataset.tab!==n.toLowerCase()});
- });
+ b.addEventListener('click',function(){pilihTab(b.dataset.tab)});
 });
 function tampilHasil(){
  document.getElementById('formCard').hidden=true;
  document.getElementById('hasilCard').hidden=false;
+ pilihTab('ikt');
 }
 function tampilForm(pesan){
- document.getElementById('hasilCard').hidden=true;
+ // Tab RELAY tetap tampil untuk admin walau belum login SSO.
+ document.getElementById('hasilCard').hidden=false;
  document.getElementById('formCard').hidden=false;
+ pilihTab('relay');
  if(pesan){
   var st=document.getElementById('status');
   st.className='status err';st.textContent=pesan;
@@ -437,5 +442,6 @@ document.getElementById('btnNearest').addEventListener('click',function(){
 });
 panelIkt();
 renderKpi();
+muatRelay();
 fetch('/app/ikt-online/api/ping').catch(function(){});
 </script></body></html>
