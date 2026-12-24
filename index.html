@@ -1824,7 +1824,7 @@ async function popupCountdownReset(d){
 }
 async function popupDevicePenuh(data,pin){
  const pilih=await popupCard({judul:'DEVICE PENUH',
-  teks:(data&&data.pesan)||'Device penuh. Request reset device, admin reset manual.',
+  teks:(data&&data.pesan)||'Limit Device penuh. Pengajuan reset device dibatasi 1x (APK) / 2x (web) dalam 24 jam.',
   tombol:[{label:'TUTUP',nilai:false,kelas:'ghost'},
    {label:'REQUEST RESET DEVICE',nilai:true}]});
  if(!pilih)return;
@@ -2027,7 +2027,8 @@ $('btnRequestResetDevice').onclick=async()=>{
  const msg=$('profilMsg');msg.className='msg';
  const pilih=await popupCard({judul:'REQUEST RESET DEVICE',
   teks:'Device terpakai '+((me&&me.jumlahDevice)||0)+' dari limit '+
-   ((me&&me.maxDevice)||1)+' device. Kirim request reset ke admin?',
+   ((me&&me.maxDevice)||1)+' device. Pengajuan reset device dibatasi '+
+   (infoDeviceLogin().sumberDevice==='APK'?'1x':'2x')+' dalam 24 jam. Kirim request reset?',
   tombol:[{label:'BATAL',nilai:false,kelas:'ghost'},
    {label:'REQUEST RESET DEVICE',nilai:true}]});
  if(!pilih)return;
