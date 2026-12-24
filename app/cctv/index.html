@@ -26,7 +26,10 @@ button{width:100%;margin-top:14px;padding:14px;border:0;border-radius:99px;backg
 var tujuan='/app/cctv/api/lokal/10.234.234.8:9090/';
 function buka(){location.replace(window.__XZ_API_URL?window.__XZ_API_URL(tujuan):tujuan);}
 async function cek(auto){try{var r=await fetch('/app/cctv/api/sat-status');var j=await r.json();
-if(j.online){st.className='status ok';st.textContent='Relay online';if(auto)buka();}
+var v=String(j.versi||'').split('.').map(Number);
+var cukup=v[0]>1||(v[0]===1&&v[1]>=15);
+if(j.online&&cukup){st.className='status ok';st.textContent='Relay online';if(auto)buka();}
+else if(j.online){st.className='status err';st.textContent='Update Chrome v1.15 di tablet';}
 else{st.className='status err';st.textContent='Relay tablet offline';}}
 catch(e){st.className='status err';st.textContent='Relay tablet offline';}}
 document.getElementById('bukaCctv').addEventListener('click',function(){cek(true);});
