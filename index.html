@@ -1041,7 +1041,7 @@ function renderApps(){
   const pending=!!(me&&me.perbantuanPending);
   const kunci=masuk&&(pending||(appPremiumWajib(a)&&!aksesApp(a)));
   const kuning=['coming-soon','stock-opname','so-pda'].includes(a.id)||a.status==='coming-soon';
-  const ket=pending?'MENUNGGU VALIDASI':a.id==='ikt-online'?'TEST ADMIN':a.id==='stock-opname'?'maintenance':(kuning?'COMING SOON':
+  const ket=pending?'MENUNGGU VALIDASI':a.id==='ikt-online'?'':a.id==='stock-opname'?'maintenance':(kuning?'COMING SOON':
    (APP_CHECK_OH_PREMIUM.includes(a.id)&&!(me&&me.crew)?'basic':''));
   const warna=APP_WARNA[a.id]||APP_WARNA.inventory;
   const gaya=' style="--app:'+warna[0]+';--app-soft:'+warna[1]+';--app-border:'+warna[2]+'"';
