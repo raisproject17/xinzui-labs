@@ -129,7 +129,9 @@ table.relay-tabel{width:100%;border-collapse:collapse;font-size:12.5px}
 <div class="dash-tools">
 <input id="relayKodeToko" maxlength="4" placeholder="KODE TOKO" autocomplete="off">
 <button id="btnRelayRefresh" type="button">REFRESH</button>
+<button id="btnRelayPairing" type="button">KODE PAIRING TABLET</button>
 </div>
+<p class="status" id="relayPairing"></p>
 <p class="status" id="relayStatus"></p>
 <div id="relayLive" style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px"></div>
 <div id="relayIsi"></div>
@@ -375,6 +377,21 @@ async function muatRelay(){
  }catch(e){st.className='status err';st.textContent=e.message}
 }
 document.getElementById('btnRelayRefresh').addEventListener('click',muatRelay);
+document.getElementById('btnRelayPairing').addEventListener('click',async function(){
+ var st=document.getElementById('relayPairing');
+ var kode=(document.getElementById('relayKodeToko').value||'').trim().toUpperCase();
+ if(!/^[A-Z0-9]{4}$/.test(kode)){st.className='status err';st.textContent='Input kode toko dulu';return}
+ st.className='status';st.textContent='Membuat kode pairing...';
+ try{
+  var r=await fetch('/app/ikt-online/api/relay-pairing',{method:'POST',
+   headers:{'Content-Type':'application/json'},body:JSON.stringify({kodeToko:kode})});
+  var j=await r.json();
+  if(!j.ok)throw new Error(j.pesan||'Gagal');
+  st.className='status ok';
+  st.innerHTML='Kode pairing tablet '+esc(kode)+': <b style="font-size:26px;letter-spacing:4px">'
+   +esc(j.kodePairing)+'</b> · berlaku '+j.berlakuMenit+' menit, sekali pakai';
+ }catch(e){st.className='status err';st.textContent=e.message}
+});
 function panelData(el,judul,hasil){
  if(!hasil){el.innerHTML='';return}
  if(hasil.terbaca){
