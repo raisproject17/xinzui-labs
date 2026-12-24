@@ -194,6 +194,10 @@
       "destination": "/app/ikt-online/index.html"
     },
     {
+      "source": "/xinzui-labs/app/cctv/",
+      "destination": "/app/cctv/index.html"
+    },
+    {
       "source": "/xinzui-labs/app/forum/",
       "destination": "/app/forum/index.html"
     },
