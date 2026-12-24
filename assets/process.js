@@ -958,6 +958,12 @@
             !Array.isArray(me.catalog.apps)) return;
         var boleh = {};
         me.catalog.apps.forEach(function (a) { boleh[a.id] = true; });
+        if (!me.adminPortal) {
+          document.querySelectorAll(
+            '#sheet a[href="/app/cctv/"],#sheet a[href="/app/ikt-online/"],' +
+            '#menuSheet a[href="/app/cctv/"],#menuSheet a[href="/app/ikt-online/"]')
+            .forEach(function (a) { a.remove(); });
+        }
         ['inventory', 'planogram', 'mutasi-per-plu', 'lpb-pda']
           .forEach(function (id) {
             if (me.crew && (id === 'inventory' || id === 'planogram'))

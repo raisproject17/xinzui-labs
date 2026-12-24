@@ -1032,9 +1032,13 @@ function renderApps(){
  const masuk=!!(me&&me.loggedIn);
  const CREW_APPS=['planogram','report-23-24','jadwal-so','daily-performance','music-mp3','forum','inventory'];
  const PERBANTUAN_APPS=['inventory','planogram','mutasi-per-plu','stock-opname-v2','report-39','so-pda','music-mp3','forum'];
- const daftar=me&&me.crew?apps.filter(a=>CREW_APPS.includes(a.id))
+ const daftarAwal=me&&me.crew?apps.filter(a=>CREW_APPS.includes(a.id))
   :me&&(me.perbantuan||me.perbantuanAkun)?apps.filter(a=>PERBANTUAN_APPS.includes(a.id))
    .sort((a,b)=>PERBANTUAN_APPS.indexOf(a.id)-PERBANTUAN_APPS.indexOf(b.id)):apps;
+ // CCTV + IKT ONLINE hide khusus login admin (cache katalog lama
+ // di client tidak boleh menampilkan card-nya ke sesi reguler).
+ const daftar=me&&me.adminPortal?daftarAwal
+  :daftarAwal.filter(a=>!['akses-cctv','cctv','ikt-online'].includes(a.id));
  const tampilApps=daftar.filter(a=>a.status!=='nonaktif');
  $('appGrid').classList.toggle('grid-sedikit',tampilApps.length<=8);
  $('appGrid').innerHTML=daftar.map(a=>({a,i:apps.indexOf(a)})).filter(x=>x.a.status!=='nonaktif').map(({a,i})=>{
@@ -1249,6 +1253,7 @@ function aksesApp(a){
  if(me.perbantuanPending)return false;
  if(me.crew)return ['planogram','report-23-24','jadwal-so','daily-performance','music-mp3','forum','inventory'].includes(a.id);
  if(me.adminPortal)return a.id!=='stock-opname';
+ if(['akses-cctv','cctv','ikt-online'].includes(a.id))return false;
  if(me.taskForce)return true;
  if((me.menuDisable||[]).includes(a.id))return false;
  if(a.id==='clerk')return !!me.clerkAkses;
