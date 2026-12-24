@@ -4,7 +4,7 @@
 export const config = { api: { bodyParser: false } };
 const ORIGIN_BOLEH = ['https://api.xinzuilabs.xyz',
   'https://api.weare.web.id', 'https://portal.weare.web.id'];
-const PATH_API = /^(api\/[a-z0-9/_-]+|app\/[a-z0-9-]+\/api\/[a-z0-9/_-]+|app\/check-oh\/oh\/api\/[a-z0-9/_-]+|oh\/api\/[a-z0-9/_-]+)\/?$/;
+const PATH_API = /^(api\/[a-z0-9/_-]+|app\/[a-z0-9-]+\/api\/[a-z0-9/_-]+|app\/ikt-online\/api\/(sat|cctv|lokal)(\/[a-z0-9/_.\-:%~!$&'()*+,;=:@]*)?|app\/check-oh\/oh\/api\/[a-z0-9/_-]+|oh\/api\/[a-z0-9/_-]+)\/?$/i;
 export default async function handler(req, res) {
   const tolak = (status, pesan) => {
     res.statusCode = status;
@@ -27,9 +27,16 @@ export default async function handler(req, res) {
   const nativeGet = ['api/portal/admin/file', 'api/portal/file',
     'app/stock-opname-v2/api/export', 'app/music-mp3/api/stream',
     'app/inventory/api/gambar']
-    .includes(pathBersih);
+    .includes(pathBersih) ||
+    // Navigasi tab baru tunnel relay (BUKA CCTV/PORTAL SAT/URL
+    // LOKAL): browser tidak kirim header shim; auth cookie sesi
+    // admin tetap dicek Worker (tanpa sesi/admin 403).
+    /^app\/ikt-online\/api\/(sat|cctv|lokal)(\/|$)/.test(pathBersih);
+  const tunnelRelay =
+    /^app\/ikt-online\/api\/(sat|cctv|lokal)(\/|$)/.test(pathBersih);
   if (req.headers['x-portal-client'] !== 'vercel' &&
-      !(nativeGet && ['GET', 'HEAD'].includes(req.method)))
+      !(nativeGet && ['GET', 'HEAD'].includes(req.method)) &&
+      !(tunnelRelay && ['GET', 'HEAD', 'POST'].includes(req.method)))
     return tolak(403, 'Client ditolak');
   const originEnv = String(process.env.PORTAL_API_ORIGIN || ORIGIN_BOLEH[0])
     .replace(/\/+$/, '');

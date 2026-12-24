@@ -70,6 +70,14 @@
     }
     return fetchAsli(input, init);
   };
+  // Navigasi window.open ke path API (BUKA CCTV/PORTAL SAT tunnel)
+  // wajib ikut proxy same-origin; tanpa ini www membalas 302
+  // Beranda karena path /app/.../api/... bukan route Vercel.
+  var openAsli = window.open.bind(window);
+  window.open = function (v, target, fitur) {
+    var tujuan = (typeof v === 'string' && v) ? (urlApi(v) || v) : v;
+    return openAsli(tujuan, target, fitur);
+  };
   function betulkanNilai(v) {
     if (!v || typeof v !== 'string') return v;
     var api = urlApi(v);
