@@ -125,16 +125,10 @@ table.relay-tabel{width:100%;border-collapse:collapse;font-size:12.5px}
 </section>
 <section id="panelRelay" hidden>
 <div class="card dashboard">
-<h2>RELAY TOKO</h2>
-<div class="dash-tools">
-<input id="relayKodeToko" maxlength="4" placeholder="KODE TOKO" autocomplete="off">
-<button id="btnRelayRefresh" type="button">REFRESH</button>
-<button id="btnRelayPairing" type="button">KODE PAIRING TABLET</button>
-</div>
-<p class="status" id="relayPairing"></p>
+<h2>PORTAL SAT</h2>
 <p class="status" id="relayStatus"></p>
-<div id="relayLive" style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px"></div>
-<div id="relayIsi"></div>
+<a href="/app/ikt-online/api/sat/" target="_blank" rel="noopener" style="display:block;text-align:center;padding:14px;border-radius:99px;background:#14181d;color:#fff;font-weight:900;text-decoration:none">BUKA PORTAL SAT</a>
+<button id="btnRelayRefresh" type="button">REFRESH</button>
 </div>
 </section>
 <section id="panelKpi" hidden><div class="grid" id="kpiGrid"></div></section>
@@ -325,73 +319,18 @@ async function muatTargetRelay(){
  }catch(e){st.className='status err';st.textContent=e.message}
 }
 
-function kartuRelay(ch,kodeToko){
- var umur=ch.umurMenit<=1?'baru masuk':ch.umurMenit+' menit lalu';
- var isi='';
- if(ch.tipe==='gambar'){
-  isi='<img class="relay-gambar" alt="'+esc(ch.nama)+'" src="/app/ikt-online/api/relay-gambar?kodeToko='+
-   encodeURIComponent(kodeToko)+'&channel='+encodeURIComponent(ch.channel)+'&t='+encodeURIComponent(ch.diterimaPada||'')+'">';
- }else{
-  var head=(ch.headers&&ch.headers.length?ch.headers:[]).map(function(h){return '<th>'+esc(h)+'</th>'}).join('');
-  var body=(ch.rows||[]).map(function(r){
-   return '<tr>'+r.map(function(v){return '<td>'+esc(v)+'</td>'}).join('')+'</tr>'}).join('');
-  isi='<div class="tabel-wrap"><table class="relay-tabel">'+
-   (head?'<thead><tr>'+head+'</tr></thead>':'')+'<tbody>'+body+'</tbody></table></div>';
- }
- var ket=(ch.keterangan||[]).map(function(k){return '<div class="relay-meta">'+esc(k)+'</div>'}).join('');
- var slugLive=ch.jenis==='ikt'?'ikt-target':ch.channel;
- var tombolLive='<a href="/app/ikt-online/api/tunnel/'+encodeURIComponent(kodeToko)+'/'+
-  encodeURIComponent(slugLive)+'/" target="_blank" rel="noopener" '+
-  'style="display:block;text-align:center;margin-top:10px;padding:12px;border-radius:99px;'+
-  'background:#14181d;color:#fff;font-weight:900;text-decoration:none">BUKA LIVE</a>';
- return '<article class="card relay-card"><h3>'+esc(ch.nama)+'</h3>'+
-  '<div class="relay-meta">'+esc(String(ch.jenis||'').toUpperCase())+' · '+esc(waktuTarget(ch.diterimaPada))+
-  ' · '+esc(umur)+'</div>'+ket+isi+'</article>';
-}
 async function muatRelay(){
  var st=document.getElementById('relayStatus');
- var input=document.getElementById('relayKodeToko');
- var kode=(input.value||'').trim().toUpperCase();
- if(!kode&&dataTerakhir&&dataTerakhir.toko&&dataTerakhir.toko.kode){
-  kode=dataTerakhir.toko.kode;input.value=kode;
- }
- if(!/^[A-Z0-9]{4}$/.test(kode)){
-  st.className='status err';st.textContent='Input kode toko dulu';return;
- }
- st.className='status';st.textContent='Memuat relay...';
+ st.className='status';st.textContent='Memuat status relay...';
  try{
-  var r=await fetch('/app/ikt-online/api/relay?kodeToko='+encodeURIComponent(kode));
+  var r=await fetch('/app/ikt-online/api/sat-status');
   var j=await r.json();
   if(!j.ok)throw new Error(j.pesan||'Gagal');
-  document.getElementById('relayLive').innerHTML=
-   [['ikt-target','IKT LIVE'],['cctv','CCTV LIVE'],['psm','PSM LIVE'],['lain','LAINNYA LIVE']]
-   .map(function(x){return '<a target="_blank" rel="noopener" href="/app/ikt-online/api/tunnel/'+
-    encodeURIComponent(kode)+'/'+x[0]+'/" style="text-align:center;padding:12px 4px;'+
-    'border-radius:99px;background:#14181d;color:#fff;font-weight:900;'+
-    'text-decoration:none;font-size:13px">'+x[1]+'</a>'}).join('');
-  document.getElementById('relayIsi').innerHTML=
-   (j.channels||[]).map(function(ch){return kartuRelay(ch,kode)}).join('');
-  st.className='status '+((j.channels||[]).length?'ok':'err');
-  st.textContent=(j.channels||[]).length?
-   j.channels.length+' channel relay '+kode:'Snapshot relay belum masuk';
+  st.className='status '+(j.online?'ok':'err');
+  st.textContent=j.online?'Relay tablet online':'Relay tablet offline';
  }catch(e){st.className='status err';st.textContent=e.message}
 }
 document.getElementById('btnRelayRefresh').addEventListener('click',muatRelay);
-document.getElementById('btnRelayPairing').addEventListener('click',async function(){
- var st=document.getElementById('relayPairing');
- var kode=(document.getElementById('relayKodeToko').value||'').trim().toUpperCase();
- if(!/^[A-Z0-9]{4}$/.test(kode)){st.className='status err';st.textContent='Input kode toko dulu';return}
- st.className='status';st.textContent='Membuat kode pairing...';
- try{
-  var r=await fetch('/app/ikt-online/api/relay-pairing',{method:'POST',
-   headers:{'Content-Type':'application/json'},body:JSON.stringify({kodeToko:kode})});
-  var j=await r.json();
-  if(!j.ok)throw new Error(j.pesan||'Gagal');
-  st.className='status ok';
-  st.innerHTML='Kode pairing tablet '+esc(kode)+': <b style="font-size:26px;letter-spacing:4px">'
-   +esc(j.kodePairing)+'</b> · berlaku '+j.berlakuMenit+' menit, sekali pakai';
- }catch(e){st.className='status err';st.textContent=e.message}
-});
 function panelData(el,judul,hasil){
  if(!hasil){el.innerHTML='';return}
  if(hasil.terbaca){
