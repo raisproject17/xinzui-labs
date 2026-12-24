@@ -125,9 +125,13 @@ table.relay-tabel{width:100%;border-collapse:collapse;font-size:12.5px}
 </section>
 <section id="panelRelay">
 <div class="card dashboard">
-<h2>PORTAL SAT</h2>
+<h2>IKT ONLINE</h2>
 <p class="status" id="relayStatus"></p>
-<a href="/app/ikt-online/api/sat/" target="_blank" rel="noopener" style="display:block;text-align:center;padding:14px;border-radius:99px;background:#14181d;color:#fff;font-weight:900;text-decoration:none">BUKA PORTAL SAT</a>
+<label for="urlIktDirect">URL IKT</label>
+<input id="urlIktDirect" type="url" autocomplete="off" spellcheck="false" placeholder="https://portal.sat.co.id/ikt_store/public/index/...">
+<button id="btnIktDirect" type="button">BUKA IKT DIRECT</button>
+<p class="status" id="iktDirectStatus"></p>
+<a href="/app/ikt-online/api/sat/" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:14px;padding:14px;border-radius:99px;background:rgba(255,255,255,.72);color:#334155;border:1.5px solid rgba(148,163,184,.45);font-weight:900;text-decoration:none">BUKA PORTAL SAT</a>
 <button id="btnRelayRefresh" type="button">REFRESH</button>
 </div>
 </section>
@@ -331,6 +335,34 @@ async function muatRelay(){
  }catch(e){st.className='status err';st.textContent=e.message}
 }
 document.getElementById('btnRelayRefresh').addEventListener('click',muatRelay);
+// Direct IKT (24 Des 2026): URL index IKT dari portal SAT dibuka
+// apa adanya lewat tunnel relay tablet. URL berisi token bertanggal,
+// jadi hanya disimpan di sessionStorage browser admin ini, tidak
+// dikirim/disimpan ke server/repo. Kedaluwarsa = paste URL baru.
+function bukaIktDirect(){
+ var inp=document.getElementById('urlIktDirect');
+ var st=document.getElementById('iktDirectStatus');
+ var mentah=inp.value.trim();
+ var u;
+ try{u=new URL(mentah)}catch(e){
+  st.className='status err';st.textContent='URL IKT tidak valid';return}
+ if(u.protocol!=='https:'||u.hostname!=='portal.sat.co.id'||
+    u.pathname.indexOf('/ikt_store/')!==0){
+  st.className='status err';
+  st.textContent='URL harus portal.sat.co.id/ikt_store/...';return}
+ try{sessionStorage.setItem('iktUrlDirect',mentah)}catch(e){}
+ st.className='status ok';st.textContent='Membuka IKT direct...';
+ var tujuan='/app/ikt-online/api/sat'+u.pathname+u.search;
+ if(window.__XZ_API_URL)tujuan=window.__XZ_API_URL(tujuan);
+ window.open(tujuan,'_blank','noopener');
+}
+document.getElementById('btnIktDirect').addEventListener('click',bukaIktDirect);
+document.getElementById('urlIktDirect').addEventListener('keydown',function(e){
+ if(e.key==='Enter'){e.preventDefault();bukaIktDirect()}});
+try{
+ var urlIktTersimpan=sessionStorage.getItem('iktUrlDirect');
+ if(urlIktTersimpan)document.getElementById('urlIktDirect').value=urlIktTersimpan;
+}catch(e){}
 function panelData(el,judul,hasil){
  if(!hasil){el.innerHTML='';return}
  if(hasil.terbaca){
