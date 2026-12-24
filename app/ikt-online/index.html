@@ -131,6 +131,7 @@ table.relay-tabel{width:100%;border-collapse:collapse;font-size:12.5px}
 <button id="btnRelayRefresh" type="button">REFRESH</button>
 </div>
 <p class="status" id="relayStatus"></p>
+<div id="relayLive" style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px"></div>
 <div id="relayIsi"></div>
 </div>
 </section>
@@ -336,6 +337,11 @@ function kartuRelay(ch,kodeToko){
    (head?'<thead><tr>'+head+'</tr></thead>':'')+'<tbody>'+body+'</tbody></table></div>';
  }
  var ket=(ch.keterangan||[]).map(function(k){return '<div class="relay-meta">'+esc(k)+'</div>'}).join('');
+ var slugLive=ch.jenis==='ikt'?'ikt-target':ch.channel;
+ var tombolLive='<a href="/app/ikt-online/api/tunnel/'+encodeURIComponent(kodeToko)+'/'+
+  encodeURIComponent(slugLive)+'/" target="_blank" rel="noopener" '+
+  'style="display:block;text-align:center;margin-top:10px;padding:12px;border-radius:99px;'+
+  'background:#14181d;color:#fff;font-weight:900;text-decoration:none">BUKA LIVE</a>';
  return '<article class="card relay-card"><h3>'+esc(ch.nama)+'</h3>'+
   '<div class="relay-meta">'+esc(String(ch.jenis||'').toUpperCase())+' · '+esc(waktuTarget(ch.diterimaPada))+
   ' · '+esc(umur)+'</div>'+ket+isi+'</article>';
@@ -355,6 +361,12 @@ async function muatRelay(){
   var r=await fetch('/app/ikt-online/api/relay?kodeToko='+encodeURIComponent(kode));
   var j=await r.json();
   if(!j.ok)throw new Error(j.pesan||'Gagal');
+  document.getElementById('relayLive').innerHTML=
+   [['ikt-target','IKT LIVE'],['cctv','CCTV LIVE'],['psm','PSM LIVE'],['lain','LAINNYA LIVE']]
+   .map(function(x){return '<a target="_blank" rel="noopener" href="/app/ikt-online/api/tunnel/'+
+    encodeURIComponent(kode)+'/'+x[0]+'/" style="text-align:center;padding:12px 4px;'+
+    'border-radius:99px;background:#14181d;color:#fff;font-weight:900;'+
+    'text-decoration:none;font-size:13px">'+x[1]+'</a>'}).join('');
   document.getElementById('relayIsi').innerHTML=
    (j.channels||[]).map(function(ch){return kartuRelay(ch,kode)}).join('');
   st.className='status '+((j.channels||[]).length?'ok':'err');
