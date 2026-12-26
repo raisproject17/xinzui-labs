@@ -268,6 +268,7 @@ label.check input{width:auto;height:auto}
 <button class="nav" data-go="testCard" data-judul="TEST LOGIN USER" data-fungsi="Beranda portal sebagai user"><span class="ico">🧪</span><span class="lbl">TEST LOGIN USER</span></button>
 <button class="nav" data-go="directClerkCard" data-judul="DIRECT CLERK (SEMUA TOKO)" data-fungsi="Proses clerk semua toko"><span class="ico">🧮</span><span class="lbl">DIRECT CLERK (SEMUA TOKO)</span></button>
 <button class="nav" data-go="ordersCard" data-judul="TRANSAKSI" data-fungsi="Billing dan pembayaran"><span class="ico">🧾</span><span class="lbl">TRANSAKSI</span><span class="badge" id="badgeOrder"></span></button>
+<button class="nav" data-go="giveAwayCard" data-judul="MANAGE GIVE AWAY" data-fungsi="Dashboard, periode, kuota, peserta"><span class="ico">🎁</span><span class="lbl">MANAGE GIVE AWAY</span><span class="badge" id="badgeGiveAway"></span></button>
 <button class="nav" data-go="deviceCard" data-judul="REQUEST RESET DEVICE" data-fungsi="Reset device manual"><span class="ico">📱</span><span class="lbl">REQUEST RESET DEVICE</span><span class="badge" id="badgeDevice"></span></button>
 <div class="nav-group">KOMUNIKASI</div>
 <button class="nav" data-go="chatCard" data-judul="LIVE CHAT" data-fungsi="Chat member portal"><span class="ico">💬</span><span class="lbl">LIVE CHAT</span><span class="badge" id="badgeChat"></span></button>
@@ -378,6 +379,28 @@ label.check input{width:auto;height:auto}
 <div id="logAppCards" class="logapp-grid"></div>
 <div id="logAppList"><div class="muted">Pilih aplikasi.</div></div></section>
 <section class="card" id="hrmCard" hidden><div class="chipbar" data-chipbar="hrm"></div><h2 id="hrmJudulBranch" style="font-size:15px;margin-top:6px">BRANCH</h2><div id="hrmBranch" class="hrm-grid"></div><h2 id="hrmJudulToko" style="font-size:15px;margin-top:18px">TOKO</h2><div id="hrmToko" class="hrm-grid"></div><h2 id="hrmJudulJabatan" style="font-size:15px;margin-top:18px">JABATAN</h2><div id="hrmJabatan" class="hrm-grid"></div></section>
+<section class="card" id="giveAwayCard" hidden>
+<h2>DASHBOARD</h2>
+<div id="gaDash" class="stat-grid"></div>
+<h2 style="margin-top:18px">GIVE AWAY</h2>
+<div class="grid2">
+<label class="f">Aktif<select id="gaAktif" aria-label="Give Away aktif"><option value="0">NONAKTIF</option><option value="1">AKTIF</option></select></label>
+<label class="f">Kategori<input id="gaKategori" placeholder="Kategori" aria-label="Kategori Give Away"></label>
+<label class="f">Periode Mulai<input id="gaMulai" type="date" aria-label="Periode mulai Give Away"></label>
+<label class="f">Periode Selesai<input id="gaSelesai" type="date" aria-label="Periode selesai Give Away"></label>
+</div>
+<h2 style="margin-top:18px">KUOTA</h2>
+<div class="grid2">
+<label class="f">Free &gt; Basic<input id="gaKuotaFreeBasic" type="number" min="0" value="0" aria-label="Kuota Free Basic"></label>
+<label class="f">Free &gt; Medium<input id="gaKuotaFreeMedium" type="number" min="0" value="0" aria-label="Kuota Free Medium"></label>
+<label class="f">Basic/Medium &gt; Premium<input id="gaKuotaBasicMediumPremium" type="number" min="0" value="0" aria-label="Kuota Basic Medium Premium"></label>
+<label class="f">Premium &gt; Add 1 Bulan<input id="gaKuotaPremiumAdd" type="number" min="0" value="0" aria-label="Kuota Premium Add 1 Bulan"></label>
+</div>
+<div class="actions"><button id="btnGaSimpan">SIMPAN GIVE AWAY</button><button class="ghost" id="btnGaAcak">ACAK PEMENANG</button><button class="ghost" id="btnGaRefresh">REFRESH</button></div>
+<div class="msg" id="gaMsg"></div>
+<h2 style="margin-top:18px">PESERTA</h2>
+<div id="gaPeserta"><div class="muted">Belum ada data.</div></div>
+</section>
 <section class="card" id="priceCard" hidden><div class="chipbar" data-chipbar="prices"></div><div id="prices"></div>
 <div class="order" data-blok="semua"><b>TAMBAH PAKET PORTAL</b>
 <div class="grid2">
@@ -1750,7 +1773,7 @@ if(document.body.classList.contains('authed')&&!$('chatCard').hidden)
 <script>
 // Panel Admin CRM/HRM: sidebar drawer, dashboard, CRM, HRM.
 (function () {
-  var SECTIONS = ['overviewCard','vmBackupCard','userCard','testCard','directClerkCard','logAppCard','hrmCard','ordersCard',
+  var SECTIONS = ['overviewCard','vmBackupCard','userCard','testCard','directClerkCard','logAppCard','hrmCard','ordersCard','giveAwayCard',
     'chatCard','bcCard','forumCard','logCard','usageCard','priceCard','deviceCard','snkCard',
     'qrCard','layoutCard','opsCard','waCard','auditCard'];
   var viewAktif = 'overviewCard';
@@ -1804,6 +1827,7 @@ if(document.body.classList.contains('authed')&&!$('chatCard').hidden)
     if (id === 'logCard' && typeof loadLoginLog === 'function')
       loadLoginLog();
     if (id === 'userCard' && window.renderUsers) renderUsers();
+    if (id === 'giveAwayCard' && window.loadGiveAway) loadGiveAway();
     if (id === 'hrmCard' && window.renderHrmAdmin) renderHrmAdmin();
     if (id === 'priceCard' && typeof renderNewPriceMenuDisable === 'function')
       renderNewPriceMenuDisable();
@@ -2781,7 +2805,88 @@ setInterval(function(){
  loadDirectLog(false);
 },10000);
 })();
-</script><script>
+</script>
+<script>
+// MANAGE GIVE AWAY: dashboard, aktif/nonaktif, periode, kategori,
+// kuota per kategori, peserta, acak, konfirmasi, approved.
+(function(){
+var labelKat={freeBasic:'Free > Basic',freeMedium:'Free > Medium',
+ basicMediumPremium:'Basic/Medium > Premium',
+ premiumAdd:'Premium > Add 1 Bulan'};
+var labelStatus={claim:'CLAIM',menang:'MENANG',konfirmasi:'KONFIRMASI',
+ approved:'APPROVED','tidak-menang':'TIDAK MENANG'};
+function renderGa(d){
+ var c=d.config||{},g=d.ringkas||{};
+ $('gaAktif').value=c.aktif?'1':'0';
+ $('gaKategori').value=c.kategori||'';
+ $('gaMulai').value=c.mulai||'';
+ $('gaSelesai').value=c.selesai||'';
+ $('gaKuotaFreeBasic').value=(c.kuota||{}).freeBasic||0;
+ $('gaKuotaFreeMedium').value=(c.kuota||{}).freeMedium||0;
+ $('gaKuotaBasicMediumPremium').value=(c.kuota||{}).basicMediumPremium||0;
+ $('gaKuotaPremiumAdd').value=(c.kuota||{}).premiumAdd||0;
+ $('gaDash').innerHTML=[['Peserta',g.total],['Claim',g.claim],
+  ['Menang',g.menang],['Konfirmasi',g.konfirmasi],
+  ['Approved',g.approved],['Tidak Menang',g.tidakMenang]]
+  .map(function(x){return '<div class="stat"><div class="n">'+
+   Number(x[1]||0)+'</div><div class="t">'+x[0]+'</div></div>'}).join('');
+ var rows=d.peserta||[];
+ $('gaPeserta').innerHTML=rows.length?rows.map(function(r){
+  var pill=r.status==='approved'?'<span class="pill on">APPROVED</span>'
+   :r.status==='menang'||r.status==='konfirmasi'
+    ?'<span class="pill warn">'+labelStatus[r.status]+'</span>'
+   :r.status==='tidak-menang'?'<span class="pill off">TIDAK MENANG</span>'
+   :'<span class="pill info">CLAIM</span>';
+  var judul=pill+' '+esc(r.nik)+' · '+esc(r.nama||'-');
+  var ringkas=esc(r.jabatan||'-')+' · '+esc(r.kodeToko||'-')+' '+
+   esc(r.namaToko||'')+' · Paket '+esc((r.paketAwal||'-').toUpperCase())+
+   (r.kategoriHadiah?' · '+esc(labelKat[r.kategoriHadiah]||r.kategoriHadiah):'');
+  var detail='<div class="dlist">'+
+   '<div class="drow"><span>Claim</span><b>'+esc(waktuWib(r.claimPada))+'</b></div>'+
+   '<div class="drow"><span>Status</span><b>'+esc(labelStatus[r.status]||r.status)+'</b></div>'+
+   (r.expiry?'<div class="drow"><span>Masa Aktif</span><b>'+esc(String(r.expiry).slice(0,10))+'</b></div>':'')+
+   '</div>'+
+   (r.status==='menang'
+    ?'<div class="actions"><button class="ghost" data-ga-konfirmasi="'+esc(r.nik)+'">KONFIRMASI</button><button data-ga-approve="'+esc(r.nik)+'">APPROVED</button><button class="red" data-ga-tolak="'+esc(r.nik)+'">TOLAK</button></div>'
+    :r.status==='konfirmasi'
+    ?'<div class="actions"><button data-ga-approve="'+esc(r.nik)+'">APPROVED</button><button class="red" data-ga-tolak="'+esc(r.nik)+'">TOLAK</button></div>'
+    :'');
+  return itemHtml(judul,ringkas,detail);
+ }).join(''):'<div class="muted">Belum ada data.</div>';
+ document.querySelectorAll('[data-ga-approve]').forEach(function(b){
+  b.onclick=function(){aksiGa({aksi:'approve',nik:b.dataset.gaApprove})}});
+ document.querySelectorAll('[data-ga-konfirmasi]').forEach(function(b){
+  b.onclick=function(){aksiGa({aksi:'konfirmasi',nik:b.dataset.gaKonfirmasi})}});
+ document.querySelectorAll('[data-ga-tolak]').forEach(function(b){
+  b.onclick=function(){aksiGa({aksi:'tolak',nik:b.dataset.gaTolak})}});
+ var badge=$('badgeGiveAway');
+ if(badge)badge.textContent=(g.menang||0)+(g.konfirmasi||0)||'';
+}
+async function loadGiveAway(){
+ try{renderGa(await api('/api/portal/admin/give-away'))}
+ catch(e){$('gaMsg').textContent=e.message;$('gaMsg').className='msg err'}
+}
+async function aksiGa(body){
+ try{
+  var d=await api('/api/portal/admin/give-away',
+   {method:'POST',body:JSON.stringify(body)});
+  $('gaMsg').textContent='Berhasil';$('gaMsg').className='msg ok';
+  if(d.config||d.peserta)renderGa(d);else loadGiveAway();
+ }catch(e){$('gaMsg').textContent=e.message;$('gaMsg').className='msg err'}
+}
+window.loadGiveAway=loadGiveAway;
+$('btnGaRefresh').onclick=loadGiveAway;
+$('btnGaSimpan').onclick=function(){aksiGa({aksi:'simpan',config:{
+ aktif:$('gaAktif').value==='1',kategori:$('gaKategori').value.trim(),
+ mulai:$('gaMulai').value,selesai:$('gaSelesai').value,
+ kuota:{freeBasic:Number($('gaKuotaFreeBasic').value)||0,
+  freeMedium:Number($('gaKuotaFreeMedium').value)||0,
+  basicMediumPremium:Number($('gaKuotaBasicMediumPremium').value)||0,
+  premiumAdd:Number($('gaKuotaPremiumAdd').value)||0}}})};
+$('btnGaAcak').onclick=function(){aksiGa({aksi:'acak'})};
+})();
+</script>
+<script>
 (function(){let dev='admin';try{dev=localStorage.getItem('portal_device_id')||dev}catch(e){}
 async function beat(){if(document.hidden)return;try{const r=await fetch('/api/portal/online',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:dev})});const d=await r.json();const el=document.getElementById('onlinePin');if(el&&d.ok){el.textContent='● '+d.online+' ONLINE';if(d.detail)el.title=d.detail.map(x=>x.nik+(x.nama?' '+x.nama:'')+(x.kodeToko?' '+x.kodeToko:'')+' ('+x.detikLalu+'d)').join('\n')}}catch(e){}}
 beat();setInterval(beat,30000);document.addEventListener('visibilitychange',beat)})();

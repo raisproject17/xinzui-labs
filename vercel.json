@@ -198,6 +198,10 @@
       "destination": "/app/cctv/index.html"
     },
     {
+      "source": "/xinzui-labs/app/give-away/",
+      "destination": "/app/give-away/index.html"
+    },
+    {
       "source": "/xinzui-labs/app/forum/",
       "destination": "/app/forum/index.html"
     },

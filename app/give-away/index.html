@@ -1,0 +1,84 @@
+<!doctype html><html lang="id"><head>
+<script src="/xinzui-labs/assets/pages-api.js?v=102"></script><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GIVE AWAY | XINZUI.LABS</title><link rel="icon" href="/xinzui-labs/assets/icon-192.png"><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1c2128;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px));background:radial-gradient(1100px 620px at -10% -5%,rgba(255,214,190,.85),transparent 60%),radial-gradient(900px 600px at 110% 8%,rgba(190,242,220,.8),transparent 60%),linear-gradient(160deg,#f6efe9,#eef4f1 48%,#e9eff7);background-attachment:fixed}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.55);backdrop-filter:blur(20px) saturate(165%);border-bottom:1px solid rgba(255,255,255,.8);padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 14px;display:flex;align-items:center;gap:12px}
+.topbar img{width:44px;height:44px;border-radius:12px}.topbar h1{font-size:19px;margin:0}.portal-brand{font-size:12px;font-weight:900}.toko{font-size:12px;color:#5b6572;font-weight:700}
+.wrap{width:min(980px,100%);margin:0 auto;padding:16px 12px}
+.card{background:rgba(255,255,255,.62);backdrop-filter:blur(16px) saturate(155%);border:1.5px solid rgba(255,255,255,.85);border-radius:22px;box-shadow:0 12px 28px rgba(28,33,40,.10);padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 12px;font-size:20px}
+button{width:100%;margin-top:14px;padding:14px;border:0;border-radius:99px;background:#14181d;color:#fff;font-size:15px;font-weight:900;cursor:pointer}
+button:disabled{opacity:.45}
+.status{font-size:14px;font-weight:800;line-height:1.5}.status.err{color:#b91c1c}.status.ok{color:#15803d}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.9);border-radius:16px;padding:14px;text-align:center}
+.stat .n{font-size:26px;font-weight:900}.stat .t{font-size:12px;font-weight:800;color:#5b6572}
+.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid rgba(20,26,46,.08);font-weight:800;font-size:14px}
+.row:last-child{border-bottom:0}
+.bar{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:50;display:flex;gap:8px;background:rgba(255,255,255,.72);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.9);border-radius:99px;padding:8px;box-shadow:0 12px 28px rgba(28,33,40,.16)}
+.bar a{flex:1;text-align:center;padding:12px;border-radius:99px;color:#14181d;font-weight:900;text-decoration:none;font-size:14px}
+.bar a.aktif{background:#14181d;color:#fff}
+</style></head><body>
+<header class="topbar"><img src="/xinzui-labs/assets/icon-192.png" alt="Logo XINZUI.LABS"><div><div class="portal-brand">PORTAL XINZUI.LABS 2026 V1.1.3</div><h1>GIVE AWAY</h1><div class="toko" id="subJudul">Give Away</div></div></header>
+<main class="wrap">
+<section class="card">
+<h2 id="judul">GIVE AWAY</h2>
+<div class="row"><span>Status</span><span id="stAktif">Memuat…</span></div>
+<div class="row"><span>Periode</span><span id="stPeriode">-</span></div>
+<div class="row"><span>Kategori</span><span id="stKategori">-</span></div>
+<div class="row"><span>Paket Saya</span><span id="stPaket">-</span></div>
+<div class="row"><span>Status Saya</span><span id="stSaya">-</span></div>
+<p class="status" id="pesan"></p>
+<button type="button" id="btnClaim" disabled>CLAIM GIVE AWAY</button>
+</section>
+<section class="card">
+<h2>KUOTA</h2>
+<div id="kuotaList"></div>
+</section>
+<section class="card">
+<h2>DASHBOARD</h2>
+<div class="grid" id="dash"></div>
+</section>
+</main>
+<nav class="bar"><a href="/xinzui-labs/#beranda">Beranda</a><a class="aktif" href="/xinzui-labs/app/give-away/">Give Away</a><a href="/xinzui-labs/#chat">Live Chat</a></nav>
+<script>(function(){
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var labelStatus={claim:'CLAIM',menang:'MENANG',konfirmasi:'KONFIRMASI','approved':'APPROVED','tidak-menang':'TIDAK MENANG'};
+async function muat(){
+ try{
+  var r=await fetch('/app/give-away/api/status');var j=await r.json();
+  if(!j.ok)throw new Error(j.pesan||'Gagal memuat');
+  $('stAktif').textContent=j.aktif?'AKTIF':'NONAKTIF';
+  $('stPeriode').textContent=(j.mulai||'-')+' s/d '+(j.selesai||'-');
+  $('stKategori').textContent=j.kategori||'-';
+  $('subJudul').textContent=j.kategori||'Give Away';
+  $('stPaket').textContent=(j.paketAwal||'-').toUpperCase();
+  $('stSaya').textContent=j.saya?(labelStatus[j.saya.status]||j.saya.status)+(j.saya.hadiah?' · '+j.saya.hadiah:''):'BELUM CLAIM';
+  $('kuotaList').innerHTML=(j.kategoriList||[]).map(function(k){
+   return '<div class="row"><span>'+esc(k.label)+'</span><span>'+Number(k.kuota||0)+' qty</span></div>'}).join('');
+  var g=j.ringkas||{};
+  $('dash').innerHTML=[['Peserta',g.total],['Claim',g.claim],['Menang',g.menang],['Konfirmasi',g.konfirmasi],['Approved',g.approved],['Tidak Menang',g.tidakMenang]]
+   .map(function(x){return '<div class="stat"><div class="n">'+Number(x[1]||0)+'</div><div class="t">'+x[0]+'</div></div>'}).join('');
+  var btn=$('btnClaim');
+  if(j.saya){btn.disabled=true;btn.textContent='SUDAH CLAIM';}
+  else if(!j.aktif){btn.disabled=true;btn.textContent='GIVE AWAY NONAKTIF';}
+  else if(!j.boleh){btn.disabled=true;btn.textContent='HANYA ACOS/COS';}
+  else{btn.disabled=false;btn.textContent='CLAIM GIVE AWAY';}
+ }catch(e){$('pesan').className='status err';$('pesan').textContent=e.message}
+}
+$('btnClaim').addEventListener('click',async function(){
+ var btn=$('btnClaim');btn.disabled=true;
+ try{
+  var r=await fetch('/app/give-away/api/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+  var j=await r.json();
+  $('pesan').className='status '+(j.ok?'ok':'err');
+  $('pesan').textContent=j.pesan||(j.ok?'Claim berhasil':'Claim gagal');
+ }catch(e){$('pesan').className='status err';$('pesan').textContent=e.message}
+ muat();
+});
+muat();
+})();</script>
+</body></html>
